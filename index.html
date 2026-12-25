@@ -97,6 +97,7 @@ button[hidden]{display:none}
 .dlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.3);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px}
 .dlg form{background:#fff;border-radius:24px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px;max-height:84vh;overflow:auto}
 .dlg label[hidden]{display:none}
+.sst{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.sst>b{width:28px;height:28px;border-radius:50%;background:#eef1f5;text-align:center;line-height:28px;font-size:14px}.sst button{grid-column:2;justify-self:start}.sst button:not(.pri){border:1px solid var(--line);border-radius:22px;padding:0 16px}.sst button:disabled{opacity:.4}.sp{margin:0;white-space:pre-line;color:var(--mute);overflow-wrap:anywhere}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .dlg input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;color:var(--ink)}
 .dlg .row{justify-content:flex-end}.dlg .pri{background:var(--acc);color:#fff}
@@ -152,7 +153,7 @@ button[hidden]{display:none}
   <div class="chips" id="lchips"></div>
   <div id="llist"></div>
  </div></div>
- <div class="lbar" id="lbarF"><div><select id="fComp" aria-label="Komponist"></select><select id="fProj" aria-label="Projekt"></select><select id="fPart" aria-label="Stimme"></select><button class="pri" id="ladd">+ Noten</button></div></div>
+ <div class="lbar" id="lbarF"><div><select id="fComp" aria-label="Komponist"></select><select id="fProj" aria-label="Projekt"></select><select id="fPart" aria-label="Stimme"></select><button id="lsort">Sortieren</button><button class="pri" id="ladd">+ Noten</button></div></div>
  <div class="lbar" id="lbarS" hidden><div><button id="lall">Alle angezeigten</button><button id="ledit">Bearbeiten</button><button id="ldel">Löschen</button><button class="pri" id="ldone">Fertig</button></div></div>
  <input type="file" id="libIn" accept="application/pdf,.pdf" multiple hidden>
 </div>
@@ -160,6 +161,16 @@ button[hidden]{display:none}
  <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><button class="tog" id="vsharp">Scharf</button><button id="vedit">Bearbeiten</button></div>
  <div class="vpages" id="vpages"></div>
 </div>
+<div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
+ <b>Noten automatisch sortieren</b>
+ <p class="sp" id="sInfo"></p>
+ <div class="sst"><b>1</b><span>Liste erstellen. Sie enthält Dateinamen und kleine Vorschaubilder der ersten Seiten.</span><button type="button" class="pri" id="sMake">Liste erstellen</button></div>
+ <div class="sst"><b>2</b><span>Liste an Claude schicken.</span><button type="button" id="sShare" disabled>Teilen oder sichern</button></div>
+ <div class="sst"><b>3</b><span>Die Sortierung von Claude hier laden.</span><button type="button" id="sLoad">Sortierung laden</button></div>
+ <p class="sp" id="sStat" role="status"></p>
+ <div class="row"><button type="button" id="sClose">Schließen</button></div>
+ <input type="file" id="sIn" accept="application/json,.json" multiple hidden>
+</form></div>
 <div class="dlg" id="dlg" hidden><form id="dform">
  <b id="dhead"></b>
  <label id="dTitleL">Titel<input type="text" id="dTitle"></label>
@@ -520,6 +531,38 @@ async function openView(x){closeView();viewId=x.id;$("vtitle").textContent=x.tit
   const d=await pdfjsLib.getDocument({data:new Uint8Array(v.buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;
   const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0}
  catch(e){if(viewId===x.id)$("vpages").textContent="Ließ sich nicht öffnen: "+(e.message||errName(e))}}
+// Sortieren: Liste mit Vorschau für Claude, Zuordnung wieder einlesen
+let sFiles=[],sStop=false;
+const sstat=t=>$("sStat").textContent=t;
+async function openSort(){if(!libLoaded)await loadLib();let q="";try{const e=await navigator.storage.estimate();q=`\nBelegt: ${(e.usage/1e9).toFixed(1)} GB, möglich etwa ${(e.quota/1e9).toFixed(0)} GB.`}catch(e){}
+ $("sInfo").textContent=`${LIB.length} eigene PDFs in der App, ${LIB.filter(unsorted).length} noch unsortiert.`+q;$("sMake").disabled=!LIB.length;$("sdlg").hidden=false}
+async function firstPage(id){const v=await dbGet("libpdf-"+id);if(!v)throw new Error("Datei fehlt");const d=await pdfjsLib.getDocument({data:new Uint8Array(v.buf)}).promise;
+ try{const pg=await d.getPage(1),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:420/v1.width}),c=document.createElement("canvas");c.width=420;c.height=Math.round(Math.min(vp.height,vp.width*.62));
+  await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;const bild=c.toDataURL("image/jpeg",.5);c.width=c.height=0;
+  let text="";try{text=(await pg.getTextContent()).items.map(i=>i.str).join(" ").replace(/\s+/g," ").trim().slice(0,300)}catch(e){}
+  return{seiten:d.numPages,text,bild}}finally{d.destroy()}}
+async function makeList(){if(busy)return;busy=true;sStop=false;sFiles=[];$("sShare").disabled=true;$("sMake").textContent="Abbrechen";
+ const L=LIB.slice().sort((a,b)=>a.file.localeCompare(b.file,"de",{numeric:true})),out=[];let i=0,bad=0;
+ for(const x of L){if(sStop)break;i++;sstat(`PDF ${i} von ${L.length} … App bitte offen lassen.`);
+  const e={id:x.id,datei:x.file,groesse:x.size,titel:x.title,komponist:x.composer,stimme:x.part,projekt:x.project,tags:x.tags};
+  try{Object.assign(e,await limit(firstPage(x.id),30000))}catch(err){bad++;e.fehler=errName(err)}
+  out.push(e);await new Promise(r=>setTimeout(r))}
+ busy=false;$("sMake").textContent="Liste erstellen";if(sStop){sstat("Abgebrochen.");return}
+ const N=250,t=Math.ceil(out.length/N);for(let k=0;k<t;k++)sFiles.push(new File([JSON.stringify({typ:"horn-liste",teil:k+1,von:t,eintraege:out.slice(k*N,k*N+N)})],`Notenliste${t>1?" "+(k+1)+" von "+t:""}.json`,{type:"application/json"}));
+ $("sShare").disabled=false;sstat(`Fertig: ${out.length} PDFs in ${t} Datei${t===1?"":"en"} (${(sFiles.reduce((a,f)=>a+f.size,0)/1e6).toFixed(1)} MB).${bad?` Bei ${bad} fehlt die Vorschau.`:""}`)}
+async function shareList(){if(!sFiles.length)return;
+ try{if(navigator.canShare&&navigator.canShare({files:sFiles})){await navigator.share({files:sFiles});return}}catch(e){if(e&&e.name==="AbortError")return}
+ for(const f of sFiles){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);await new Promise(r=>setTimeout(r,400))}}
+async function loadSort(files){if(!libLoaded)await loadLib();const T=v=>String(v??"").trim().slice(0,200);let n=0,miss=0,ch=[];
+ try{for(const f of files){const d=JSON.parse(await f.text());if(d.typ!=="horn-sortierung"||!Array.isArray(d.eintraege))throw new Error(`${f.name} ist keine Sortierung.`);
+   for(const e of d.eintraege){const x=LIB.find(q=>q.id===e.id)||LIB.find(q=>q.file===e.datei&&q.size===e.groesse);if(!x){miss++;continue}
+    ch.push(Object.assign({},x,{title:T(e.titel)||x.title,composer:T(e.komponist),part:T(e.stimme),project:T(e.projekt),tags:Array.isArray(e.tags)?[...new Set(e.tags.map(T).filter(Boolean))].slice(0,12):x.tags}));n++}}
+  if(ch.length)await tx(s=>ch.forEach(m=>s.put(m,"libmeta-"+m.id)));const M=new Map(ch.map(m=>[m.id,m]));LIB=LIB.map(x=>M.get(x.id)||x);renderLib();
+  sstat(`✓ ${n} PDFs sortiert.${miss?` ${miss} Einträge gehören zu PDFs, die hier nicht geladen sind.`:""}`)}
+ catch(e){sstat("Das hat nicht geklappt: "+(e.message||errName(e)))}}
+$("lsort").onclick=openSort;$("sClose").onclick=()=>{sStop=true;$("sdlg").hidden=true};
+$("sMake").onclick=()=>{if($("sMake").textContent==="Abbrechen"){sStop=true;return}makeList()};$("sShare").onclick=shareList;
+$("sLoad").onclick=()=>$("sIn").click();$("sIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)loadSort(f)};
 $("libBtn").onclick=openLib;$("lclose").onclick=closeLib;
 $("ladd").onclick=()=>$("libIn").click();
 $("libIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
