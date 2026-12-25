@@ -97,6 +97,7 @@ button[hidden]{display:none}
 .dlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.3);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px}
 .dlg form{background:#fff;border-radius:24px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px;max-height:84vh;overflow:auto}
 .dlg label[hidden]{display:none}
+.lprog{background:#eef4ff;border-radius:20px;padding:14px 16px;margin-top:14px}.lpt{display:flex;justify-content:space-between;align-items:center;gap:12px}.lpt span{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lpC{flex:none}.lpb{height:12px;border-radius:6px;background:#d5e2f8;overflow:hidden;margin:8px 0}.lpb i{display:block;height:100%;width:0;border-radius:6px;background:#0b57d0}
 .sst{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.sst>b{width:28px;height:28px;border-radius:50%;background:#eef1f5;text-align:center;line-height:28px;font-size:14px}.sst button{grid-column:2;justify-self:start}.sst button:not(.pri){border:1px solid var(--line);border-radius:22px;padding:0 16px}.sst button:disabled{opacity:.4}.sp{margin:0;white-space:pre-line;color:var(--mute);overflow-wrap:anywhere}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .dlg input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;color:var(--ink)}
@@ -149,13 +150,14 @@ button[hidden]{display:none}
 <div class="lib" id="lib" hidden>
  <div class="lscroll" id="lscroll"><div class="lwrap">
   <div class="lhead"><input class="lsearch" id="lq" type="search" placeholder="Stück, Komponist oder Stichwort" aria-label="Suchen"><button id="lsel">Auswählen</button><button id="lclose" aria-label="Schließen">✕</button></div>
+  <div class="lprog" id="lprog" hidden><div class="lpt"><b id="lpA"></b><button id="lpStop">Anhalten</button></div><div class="lpb"><i id="lpI"></i></div><div class="lpt"><span id="lpB"></span><span id="lpC"></span></div></div>
   <div class="lstat" id="lstat" role="status" hidden></div>
   <div class="chips" id="lchips"></div>
   <div id="llist"></div>
  </div></div>
  <div class="lbar" id="lbarF"><div><select id="fComp" aria-label="Komponist"></select><select id="fProj" aria-label="Projekt"></select><select id="fPart" aria-label="Stimme"></select><button id="lsort">Sortieren</button><button class="pri" id="ladd">+ Noten</button></div></div>
  <div class="lbar" id="lbarS" hidden><div><button id="lall">Alle angezeigten</button><button id="ledit">Bearbeiten</button><button id="ldel">Löschen</button><button class="pri" id="ldone">Fertig</button></div></div>
- <input type="file" id="libIn" accept="application/pdf,.pdf" multiple hidden>
+ <input type="file" id="libIn" accept="application/pdf,.pdf,application/zip,.zip" multiple hidden>
 </div>
 <div class="view" id="view" hidden>
  <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><button class="tog" id="vsharp">Scharf</button><button id="vedit">Bearbeiten</button></div>
@@ -500,19 +502,43 @@ async function dropTwins(){const g={};LIB.forEach(x=>(g[x.size]??=[]).push(x));c
  if(weg.length){await tx(s=>weg.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id)}));await pdfDel(weg);LIB=LIB.filter(x=>!weg.includes(x.id))}return weg.length}
 const stem=x=>plain(x.file).replace(/(\.pdf)+$/,"").replace(/[ _]*(\(\d+\)|[-_ ]?(kopie|copy)( ?\d+)?)$/,"").replace(/[^a-z0-9]+/g," ").trim();
 let dupIds=new Set();const findDup=()=>{const g={},all=new Set(LIB.map(stem));LIB.forEach(x=>{let k=stem(x);const o=k.replace(/ \d$/,"");if(o!==k&&all.has(o))k=o;(g[k]??=[]).push(x.id)});dupIds=new Set(Object.values(g).filter(l=>l.length>1).flat())};
+// ZIP lesen: nur die gerade nötige Datei kommt in den Speicher
+async function zipList(z){const rd=async(a,b)=>new DataView(await z.slice(a,b).arrayBuffer()),n=z.size,o=Math.max(0,n-66000),t=await rd(o,n);let e=-1;
+ for(let i=t.byteLength-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error("Das ZIP ist unvollständig.");
+ let cnt=t.getUint16(e+10,true),len=t.getUint32(e+12,true),pos=t.getUint32(e+16,true);
+ if((cnt===65535||pos===0xffffffff||len===0xffffffff)&&e>=20&&t.getUint32(e-20,true)===0x07064b50){const q=Number(t.getBigUint64(e-12,true)),d=await rd(q,q+56);cnt=Number(d.getBigUint64(32,true));len=Number(d.getBigUint64(40,true));pos=Number(d.getBigUint64(48,true))}
+ const d=await rd(pos,pos+len),out=[];let p=0;
+ for(let k=0;k<cnt&&p+46<=d.byteLength;k++){if(d.getUint32(p,true)!==0x02014b50)break;const m=d.getUint16(p+10,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true);let cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),lo=d.getUint32(p+42,true);
+  const path=new TextDecoder().decode(new Uint8Array(d.buffer,p+46,nl)).normalize("NFC");
+  for(let x=p+46+nl,xe=x+xl;x+4<=xe;){const id=d.getUint16(x,true),sz=d.getUint16(x+2,true);if(id===1){let y=x+4;const g=()=>{const v=Number(d.getBigUint64(y,true));y+=8;return v};if(us===0xffffffff)us=g();if(cs===0xffffffff)cs=g();if(lo===0xffffffff)lo=g()}x+=4+sz}
+  p+=46+nl+xl+cl;const name=path.split("/").pop();if(!/\.pdf$/i.test(name)||name.startsWith("._")||path.startsWith("__MACOSX"))continue;
+  out.push({name,size:us,ordner:path.split("/").slice(0,-1).join("/"),get:async()=>{const h=await rd(lo,lo+30),a=lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=z.slice(a,a+cs);
+   if(m===0)return new File([raw],name,{type:"application/pdf"});if(m!==8)throw new Error("ZIP-Art nicht lesbar");
+   const b=await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();if(b.size!==us)throw new Error("Datei im ZIP beschädigt");return new File([b],name,{type:"application/pdf"})}})}
+ return out}
+const dauer=s=>s<50?"gleich fertig":s<90?"noch etwa 1 Min.":`noch etwa ${Math.round(s/60)} Min.`;
+let impStop=false;
 // Import: nacheinander, nichts wird dabei gerendert
-async function importPdfs(files){
- if(busy){lstat("Es läuft schon ein Import.",true);return}busy=true;
+async function importPdfs(sel){
+ if(busy){lstat("Es läuft schon ein Import.",true);return}busy=true;impStop=false;
  if($("lib").hidden)await openLib();if(!libLoaded)await loadLib();
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+ let wake=null;try{wake=await navigator.wakeLock?.request("screen")}catch(e){}
+ lstat("");$("lprog").hidden=false;$("lpA").textContent="Dateien werden gelesen …";$("lpB").textContent=$("lpC").textContent="";$("lpI").style.width="0";$("lpStop").disabled=false;
+ let files=[];try{for(const f of sel){if(/\.zip$/i.test(f.name)||/zip/.test(f.type))files.push(...await zipList(f));else files.push({name:f.name,size:f.size,get:async()=>f})}}
+ catch(e){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}lstat(e.message||errName(e),true);return}
+ if(!files.length){busy=false;$("lprog").hidden=true;lstat("Da waren keine PDFs drin.",true);return}
+ const ges=files.reduce((a,f)=>a+f.size,0),t0=Date.now();let done=0,work=0;
  const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[];let ok=0,dup=0,twins=0,i=0,row=0,stop="";
- for(const f of files){i++;
-  if(have.has(f.name+"|"+f.size)){dup++;continue}
-  lstat(`Importiere ${i} von ${files.length} … App bitte offen lassen.`);await new Promise(r=>setTimeout(r));
+ for(const src of files){if(impStop){stop="Angehalten.";break}i++;done+=src.size;let f=src;
+  $("lpI").style.width=(100*done/ges).toFixed(1)+"%";$("lpA").textContent=`${i} von ${files.length}`;$("lpB").textContent=src.name;
+  if(have.has(f.name+"|"+f.size)){dup++;if(i%40===0)await new Promise(r=>setTimeout(r));continue}
+  work+=src.size;if(ok>4)$("lpC").textContent=dauer((Date.now()-t0)/1e3/work*(ges-done));await new Promise(r=>setTimeout(r));
   const id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
-  try{if(await twin(f)){twins++;continue}
+  try{f=await src.get();if(await twin(f)){twins++;row=0;continue}
    if(!new TextDecoder("latin1").decode(await f.slice(0,1024).arrayBuffer()).includes("%PDF"))throw new Error("kein PDF");
-   const meta=Object.assign({id,file:f.name,size:f.size,added:Date.now()},guess(f.name));
+   const meta=Object.assign({id,file:f.name,size:f.size,added:Date.now(),ordner:src.ordner||""},guess(f.name));
    let e1;for(const w of [0,500,2000]){if(w)await new Promise(r=>setTimeout(r,w));try{await pdfPut(id,f);e1=null;break}catch(e){e1=e;if(e.name==="QuotaExceededError")break}}
    if(e1)throw e1;
    await tx(s=>s.put(meta,"libmeta-"+id));
@@ -521,10 +547,10 @@ async function importPdfs(files){
    fail.push(f.name);row++;if(e&&e.name==="QuotaExceededError"){stop="Der Speicher ist voll.";break}
    if(row>=3){stop=`Das iPad nimmt gerade nichts mehr an (${errName(e)}${e&&e.message?": "+e.message:""}).`;break}}
   if(ok&&ok%50===0)renderLib()}
- if(!stop)try{lstat("Suche nach doppelten …");twins+=await dropTwins()}catch(e){}
- busy=false;renderLib();
+ if(!stop)try{$("lpA").textContent="Suche nach doppelten …";$("lpB").textContent=$("lpC").textContent="";twins+=await dropTwins()}catch(e){}
+ busy=false;$("lprog").hidden=true;try{wake?.release()}catch(e){}renderLib();
  const rest=Math.max(0,files.length-i);
- lstat(`${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}${twins?`, ${twins} doppelte weggelassen`:""}. Insgesamt sind ${LIB.length} in der App.`+(stop?`\n${stop} Schließ die App ganz, öffne sie neu und wähle dieselben Dateien nochmal aus. Was schon drin ist, wird übersprungen (${rest+row} fehlen noch).`:"")+(!stop&&fail.length?`\nNicht gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!(stop||fail.length))}
+ lstat(`${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}${twins?`, ${twins} doppelte weggelassen`:""}. Insgesamt sind ${LIB.length} in der App.`+(stop==="Angehalten."?`\nAngehalten, ${rest} fehlen noch. Wähl zum Weitermachen dasselbe nochmal aus.`:stop?`\n${stop} Schließ die App ganz, öffne sie neu und wähle dieselben Dateien nochmal aus. Was schon drin ist, wird übersprungen (${rest+row} fehlen noch).`:"")+(!stop&&fail.length?`\nNicht gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!(stop&&stop!=="Angehalten."||fail.length))}
 // Bearbeiten
 let editing=[];
 function openDlg(ids){editing=LIB.filter(x=>ids.includes(x.id));if(!editing.length)return;const one=editing.length===1,x=editing[0];
@@ -570,7 +596,7 @@ async function firstPage(id){const buf=await pdfGet(id);if(!buf)throw new Error(
 async function makeList(){if(busy)return;busy=true;sStop=false;sFiles=[];$("sShare").disabled=true;$("sMake").textContent="Abbrechen";
  const L=LIB.slice().sort((a,b)=>a.file.localeCompare(b.file,"de",{numeric:true})),out=[];let i=0,bad=0;
  for(const x of L){if(sStop)break;i++;sstat(`PDF ${i} von ${L.length} … App bitte offen lassen.`);
-  const e={id:x.id,datei:x.file,groesse:x.size,titel:x.title,komponist:x.composer,stimme:x.part,projekt:x.project,tags:x.tags};
+  const e={id:x.id,datei:x.file,ordner:x.ordner||"",groesse:x.size,titel:x.title,komponist:x.composer,stimme:x.part,projekt:x.project,tags:x.tags};
   try{Object.assign(e,await limit(firstPage(x.id),30000))}catch(err){bad++;e.fehler=errName(err)}
   out.push(e);await new Promise(r=>setTimeout(r))}
  busy=false;$("sMake").textContent="Liste erstellen";if(sStop){sstat("Abgebrochen.");return}
@@ -590,7 +616,9 @@ $("lsort").onclick=openSort;$("sClose").onclick=()=>{sStop=true;$("sdlg").hidden
 $("sMake").onclick=()=>{if($("sMake").textContent==="Abbrechen"){sStop=true;return}makeList()};$("sShare").onclick=shareList;
 $("sLoad").onclick=()=>$("sIn").click();$("sIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)loadSort(f)};
 $("libBtn").onclick=openLib;$("lclose").onclick=closeLib;
-$("ladd").onclick=()=>$("libIn").click();
+$("lpStop").onclick=()=>{impStop=true;$("lpStop").disabled=true};
+$("ladd").onclick=()=>{if(busy)return;lstat("Das iPad kopiert die Auswahl zuerst selbst, so lange bleibt das Dateien-Fenster offen. Am schnellsten geht es mit einem ZIP: in der Dateien-App den Notenordner gedrückt halten → „Komprimieren“ und hier nur die ZIP-Datei wählen.");$("libIn").click()};
+$("libIn").addEventListener("cancel",()=>lstat(""));
 $("libIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
 let qt;$("lq").oninput=()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)};
 for(const id of ["fComp","fProj","fPart"])$(id).onchange=renderLib;
