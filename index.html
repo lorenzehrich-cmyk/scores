@@ -240,7 +240,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 10:06 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 10:25 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -1011,7 +1011,7 @@ $("mClose").onclick=()=>$("mdlg").hidden=true;$("mEdit").onclick=()=>{$("mdlg").
 const va=$("va");va.preservesPitch=true;let vu=null,vb=null,vlA=null,vlB=null;
 const akey=id=>"audio-lib-"+id;
 // Fertige Begleitungen, die in der App liegen
-const FERTIG=[];
+const FERTIG=[{re:/strauss?.*(op ?13|introdu[a-z]*.*thema|thema und variationen|theme and variations)|(op ?13).*strauss?/,nicht:/sch(o|oe)nberg|richard/,url:"begleitung/strauss-op13",name:"Klavierbegleitung"}];
 const fertig=x=>{const t=plain([x.composer,x.title,x.file].join(" ")).replace(/[^a-z0-9]+/g," ");return FERTIG.find(f=>f.re.test(t)&&!f.nicht.test(t))};
 const vBar=()=>st.pb&&viewing()&&!!viewId;
 function vDock(){const x=LIB.find(e=>e.id===viewId),on=vBar()&&x&&(vu||fertig(x));$("vdock").hidden=!on;if(!on)return;$("vPl").hidden=!vu;$("vGet").hidden=!!vu;if(!vu)$("vGet").textContent=fertig(x).name+" laden";vUi()}
