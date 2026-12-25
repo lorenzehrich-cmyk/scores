@@ -120,6 +120,8 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 .inking.fing .desk,.inking.fing .vpages{touch-action:none}
 .inking .m{pointer-events:none;background:none;box-shadow:none;outline:0}.inking .page,.inking .vp{cursor:crosshair}
 .inking .vhead button{visibility:hidden}
+.vdock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;padding:6px 12px;border-radius:34px;width:max-content;max-width:calc(100vw - 16px)}.vdock[hidden],.vdock [hidden]{display:none!important}.vdock .play{width:52px;height:52px}.vdock .now{width:190px}.vdock .prog{display:block;margin:2px 10px 6px}.vdock select{appearance:none;-webkit-appearance:none;border:0;background:#f3f3f6;border-radius:22px;min-height:44px;padding:0 12px;text-align:center}.vdock .pri{background:var(--acc);color:#fff;font-weight:600;padding:0 22px}#vWo{max-width:120px}
+.clean .vdock,.inking .vdock{display:none}
 .zoom #stack,.zoom .vp{max-width:none;width:190%}
 .ibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;flex-direction:column;gap:4px;border-radius:28px;padding:8px 10px;width:max-content;max-width:calc(100vw - 16px)}
 .ibar[hidden],.ipal[hidden],#tip[hidden]{display:none}
@@ -203,12 +205,13 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 <div class="view" id="view" hidden>
  <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button class="tog" id="vsharp">Scharf</button><button id="vink"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/></svg><span>Eintragen</span></button><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button></div>
  <div class="vpages" id="vpages"></div>
+ <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vLoop">Schleife</button></div></div></div>
 </div>
 <div class="card ibar" id="ibar" role="toolbar" aria-label="Eintragen" hidden><div class="ipal" id="iPal"></div><div class="row" id="iCtx"></div><div class="row" id="iTools"></div></div>
 <div id="tip" role="status" hidden></div>
 <div id="drop" hidden><b>PDF hier loslassen</b></div>
 <div class="dlg" id="tdlg" hidden><form id="tform"><label>Text für die Noten<input type="text" id="tIn" autocomplete="off" maxlength="80"></label><div class="row"><button type="button" id="tNo">Abbrechen</button><button class="pri">Einfügen</button></div></form></div>
-<div class="dlg" id="mdlg" hidden><form class="menu" onsubmit="return false"><b id="mTitle"></b><button type="button" class="pri" id="mPdf">Als PDF verschicken</button><button type="button" id="mInk" hidden>Mit meinen Eintragungen verschicken</button><button type="button" id="mEdit">Titel und Stichwörter bearbeiten</button><button type="button" class="rot" id="mDel">Löschen</button><p class="sp" id="mStat" role="status" hidden></p><button type="button" id="mClose">Schließen</button></form></div>
+<div class="dlg" id="mdlg" hidden><form class="menu" onsubmit="return false"><b id="mTitle"></b><button type="button" class="pri" id="mPdf">Als PDF verschicken</button><button type="button" id="mInk" hidden>Mit meinen Eintragungen verschicken</button><button type="button" class="pri" id="mFe" hidden></button><button type="button" id="mAu" hidden></button><input type="file" id="mAuIn" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden><button type="button" class="sw" id="mPb" hidden>Playback</button><button type="button" id="mEdit">Titel und Stichwörter bearbeiten</button><button type="button" class="rot" id="mDel">Löschen</button><p class="sp" id="mStat" role="status" hidden></p><button type="button" id="mClose">Schließen</button></form></div>
 <div class="dlg" id="odlg" hidden><form class="menu" onsubmit="return false"><b>Einstellungen</b>
  <button type="button" class="sw" id="oPb">Playback (Aufnahme, Schleife, Tempo)</button>
  <button type="button" class="sw" id="sharp">Scharfe Noten</button>
@@ -231,7 +234,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 9:24 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 9:29 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -252,7 +255,7 @@ PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einf�
  <label>Stichwörter (antippen oder selbst schreiben, mit Komma trennen)<input type="text" id="dTags"></label><div class="arow" id="dAreas"></div>
  <div class="row"><button type="button" id="dDel">Löschen</button><button type="button" id="dCancel">Abbrechen</button><button class="pri">Speichern</button></div>
 </form></div>
-<audio id="au" preload="auto"></audio>
+<audio id="au" preload="auto"></audio><audio id="va" preload="auto"></audio>
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 
@@ -571,11 +574,11 @@ const RKEY="horn-recent";
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return []}};
 const used=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recent().filter(x=>x!==id)].slice(0,4)))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function loadLib(){try{LIB=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);libLoaded=true;const ks=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("ink-","ink-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);ks.forEach(k=>inkIds.add(k.slice(4)));await retag()}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
+async function loadLib(){try{LIB=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);libLoaded=true;const ks=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("ink-","ink-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);ks.forEach(k=>inkIds.add(k.slice(4)));(await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("audio-lib-","audio-lib-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000)).forEach(k=>recIds.add(k.slice(10)));await retag()}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
 function lstat(t,bad){const el=$("lstat");el.textContent=t;el.classList.toggle("bad",!!bad);el.hidden=!t}
 const unsorted=x=>!x.tags.length;
 const items=()=>BUILTIN.concat(LIB.slice().sort((a,b)=>(a.composer||"\uffff").localeCompare(b.composer||"\uffff","de")||a.title.localeCompare(b.title,"de",{numeric:true})));
-const hasRec=x=>x.pi&&(urls[x.pi]||marks()[dbKey(x.pi)]);
+const recIds=new Set();const hasRec=x=>x.pi?(urls[x.pi]||marks()[dbKey(x.pi)]):recIds.has(x.id);
 const sub=x=>[x.composer||(unsorted(x)?"Ohne Stichwort":""),x.project,x.part].filter(Boolean).join(" · ")||x.tags.join(" · ");
 function matches(x){
  const c=$("fComp").value,p=$("fProj").value,h=$("fPart").value;
@@ -609,8 +612,8 @@ function openItem(id){used(id);const x=items().find(e=>e.id===id);if(!x)return;
 // Doppelte: gleicher Inhalt fliegt raus, ähnliche Namen werden nur zum Prüfen angezeigt
 const same=(a,b)=>{if(!a||!b||a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
 async function twin(f){const c=LIB.filter(x=>x.size===f.size);if(!c.length)return null;const b=await f.arrayBuffer();for(const x of c)if(same(b,await pdfGet(x.id)))return x;return null}
-async function dropTwins(){const g={};LIB.forEach(x=>(g[x.size]??=[]).push(x));const weg=[];
- for(const k in g){const l=g[k].sort((a,b)=>inkIds.has(b.id)-inkIds.has(a.id)||a.added-b.added);if(l.length<2)continue;const keep=[];for(const x of l){const b=await pdfGet(x.id);if(!b){keep.push([x,b]);continue}if(!inkIds.has(x.id)&&keep.some(([,q])=>same(b,q)))weg.push(x.id);else keep.push([x,b])}}
+const wert=id=>inkIds.has(id)||recIds.has(id);async function dropTwins(){const g={};LIB.forEach(x=>(g[x.size]??=[]).push(x));const weg=[];
+ for(const k in g){const l=g[k].sort((a,b)=>wert(b.id)-wert(a.id)||a.added-b.added);if(l.length<2)continue;const keep=[];for(const x of l){const b=await pdfGet(x.id);if(!b){keep.push([x,b]);continue}if(!wert(x.id)&&keep.some(([,q])=>same(b,q)))weg.push(x.id);else keep.push([x,b])}}
  if(weg.length){await tx(s=>weg.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id)}));await pdfDel(weg);LIB=LIB.filter(x=>!weg.includes(x.id))}return weg.length}
 const stem=x=>plain(x.file).replace(/(\.pdf)+$/,"").replace(/[ _]*(\(\d+\)|[-_ ]?(kopie|copy)( ?\d+)?)$/,"").replace(/[^a-z0-9]+/g," ").trim();
 let dupIds=new Set();const findDup=()=>{const g={},all=new Set(LIB.map(stem));LIB.forEach(x=>{let k=stem(x);const o=k.replace(/ \d$/,"");if(o!==k&&all.has(o))k=o;(g[k]??=[]).push(x.id)});dupIds=new Set(Object.values(g).filter(l=>l.length>1).flat())};
@@ -676,13 +679,13 @@ $("dform").onsubmit=async e=>{e.preventDefault();const one=editing.length===1,v=
  try{await tx(s=>next.forEach(n=>s.put(n,"libmeta-"+n.id)));next.forEach(n=>{LIB[LIB.findIndex(x=>x.id===n.id)]=n});$("dlg").hidden=true;selMode=false;sel.clear();if(viewId)$("vtitle").textContent=LIB.find(x=>x.id===viewId)?.title||"";renderLib()}
  catch(err){$("dhead").textContent=`Speichern fehlgeschlagen (${errName(err)}).`}};
 async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses PDF aus der App löschen?":`${ids.length} PDFs aus der App löschen?`))return;
- try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id);s.delete("ink-"+id)}));ids.forEach(id=>{const D=DOCS[id];if(D){D.dirty=false;clearTimeout(D.t);delete DOCS[id]}inkIds.delete(id)});await pdfDel(ids);LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
+ try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id);s.delete("ink-"+id);s.delete("audio-lib-"+id)}));ids.forEach(id=>{recIds.delete(id);const D=DOCS[id];if(D){D.dirty=false;clearTimeout(D.t);delete DOCS[id]}inkIds.delete(id)});await pdfDel(ids);LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
  catch(e){lstat(`Löschen fehlgeschlagen (${errName(e)}).`,true);$("dlg").hidden=true}}
 // Anzeige eigener PDFs: Seiten erst rendern, wenn sie in die Nähe kommen
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
 const renderWidth=(vw,vh,cssW)=>{const want=st.scharf?Math.min(2600,Math.max(2000,Math.round(cssW*(window.devicePixelRatio||1)*1.4))):1400;return Math.min(want,Math.floor(Math.sqrt(16e6*vw/vh)))};
 function freeView(){vgen++;vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
-function closeView(){inkOff();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;viewId=null;$("view").hidden=true}
+function closeView(){inkOff();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true}
 async function drawPage(el,gen){if(gen!==vgen||!el.dataset.near||el.querySelector("canvas"))return;
  const pg=await vdoc.getPage(+el.dataset.n);if(gen!==vgen)return;const v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:renderWidth(v1.width,v1.height,el.clientWidth)/v1.width});
  el.style.aspectRatio=v1.width+"/"+v1.height;const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
@@ -694,7 +697,7 @@ function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle
 let vratio="1/1.414";const vNo=()=>{$("vno").textContent=vdoc?`${curPage()+1} / ${vdoc.numPages}`:""};let vnT;$("vpages").addEventListener("scroll",()=>{if(!vnT)vnT=setTimeout(()=>{vnT=0;if(viewId)vNo()},120)},{passive:true});
 async function openView(x){closeView();viewId=x.id;$("vtitle").textContent=x.title;$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
  try{const buf=await pdfGet(x.id);if(gen!==vgen||viewId!==x.id)return;if(!buf)throw new Error("Die Datei ist nicht mehr im Speicher. Bitte neu importieren.");
-  const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;
+  const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;vLoad(x.id);
   const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0;once("turn","Rechts tippen blättert weiter, links zurück. In der Mitte tippen blendet die Leiste aus und wieder ein.",6500)}
  catch(e){if(viewId===x.id)$("vpages").textContent="Ließ sich nicht öffnen: "+(e.message||errName(e))}}
 // Sortieren: Liste mit Vorschau für Claude, Zuordnung wieder einlesen
@@ -920,7 +923,7 @@ const inPage=i=>{const e=pageEls()[i];return e?(root().scrollTop-yOf(e))/e.offse
 function goPage(i,f=0){const e=pageEls()[i];if(e)root().scrollTop=yOf(e)+f*e.offsetWidth}
 // Hochkant passt immer eine ganze Seite auf den Bildschirm
 function fit(){const r=root(),els=pageEls();if(!els.length||(!viewing()&&(st.pb||inkOn))){r.style.removeProperty("--mw");return}
- const W=r.clientWidth-(document.body.classList.contains("clean")?0:16),H=r.clientHeight-padTop()-2;let h=1.414;
+ const W=r.clientWidth-(document.body.classList.contains("clean")?0:16),H=r.clientHeight-padTop()-2-(viewing()&&!$("vdock").hidden&&!document.body.classList.contains("clean")?$("vdock").offsetHeight+10:0);let h=1.414;
  if(viewing()){const [a,b]=vratio.split("/").map(Number);h=b/a}else h=Math.max(...P.parts[partIdx()].pages.map(p=>p.h));
  let w=Math.min(1200,W);if(innerHeight>innerWidth&&!inkOn){const m=H/h;if(m>W*.72)w=Math.min(w,m)}r.style.setProperty("--mw",Math.floor(w)+"px")}
 function refit(i=curPage(),f){fit();goPage(i,f)}
@@ -955,7 +958,7 @@ document.addEventListener("pointerup",awake,{passive:true});document.addEventLis
 let menuId=null,mFile=null;
 const mstat=t=>{$("mStat").textContent=t;$("mStat").hidden=!t};
 async function openMenu(id){menuId=id;mFile=null;const own=!id.startsWith("b:"),x=own?LIB.find(e=>e.id===id):null;if(own&&!x)return;
- $("mTitle").textContent=own?x.title:`${P.title}, ${P.parts[partIdx()].name}`;mstat("");$("mEdit").hidden=$("mDel").hidden=!own;$("mInk").hidden=true;$("mPdf").textContent="Als PDF verschicken";$("mInk").textContent="Mit meinen Eintragungen verschicken";$("mPdf").disabled=$("mInk").disabled=false;$("mdlg").hidden=false;
+ $("mTitle").textContent=own?x.title:`${P.title}, ${P.parts[partIdx()].name}`;mstat("");$("mEdit").hidden=$("mDel").hidden=!own;const F=own&&fertig(x);$("mFe").hidden=!F||recIds.has(id);if(F)$("mFe").textContent=F.name+" laden";$("mAu").hidden=!own;$("mAu").textContent=recIds.has(id)?"Aufnahme entfernen":"Aufnahme oder Begleitung hinzufügen";$("mPb").hidden=!viewing();$("mPb").classList.toggle("on",st.pb);$("mInk").hidden=true;$("mPdf").textContent="Als PDF verschicken";$("mInk").textContent="Mit meinen Eintragungen verschicken";$("mPdf").disabled=$("mInk").disabled=false;$("mdlg").hidden=false;
  const D=await inkGet(id);if(menuId===id)$("mInk").hidden=!(D.ok&&hasInk(D))}
 const script=(src,ok)=>ok()?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ok()?res():rej(new Error("Der PDF-Baustein fehlt."));s.onerror=()=>rej(new Error("Der PDF-Baustein ließ sich nicht laden. Bitte einmal mit Internet versuchen."));document.head.appendChild(s)});
 const rgb=c=>PDFLib.rgb(...[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255));
@@ -990,6 +993,39 @@ async function send(btn,ink){const id=menuId;try{if(!mFile||mFile.ink!==ink){$("
  catch(e){$("mPdf").disabled=$("mInk").disabled=false;if(e?.name==="AbortError"){mstat("");return}if(e?.name==="NotAllowedError"&&mFile){btn.textContent="PDF ist fertig, jetzt verschicken";mstat("");return}mstat("Das hat nicht geklappt: "+(e.message||errName(e)))}}
 $("mPdf").onclick=()=>send($("mPdf"),false);$("mInk").onclick=()=>send($("mInk"),true);
 $("mClose").onclick=()=>$("mdlg").hidden=true;$("mEdit").onclick=()=>{$("mdlg").hidden=true;openDlg([menuId])};$("mDel").onclick=()=>{$("mdlg").hidden=true;removeItems([menuId])};
+// ---------- Aufnahme oder Begleitung zu eigenen Noten ----------
+const va=$("va");va.preservesPitch=true;let vu=null,vb=null,vlA=null,vlB=null;
+const akey=id=>"audio-lib-"+id;
+// Fertige Begleitungen, die in der App liegen
+const FERTIG=[];
+const fertig=x=>{const t=plain([x.composer,x.title,x.file].join(" ")).replace(/[^a-z0-9]+/g," ");return FERTIG.find(f=>f.re.test(t)&&!f.nicht.test(t))};
+const vBar=()=>st.pb&&viewing()&&!!viewId;
+function vDock(){const x=LIB.find(e=>e.id===viewId),on=vBar()&&x&&(vu||fertig(x));$("vdock").hidden=!on;if(!on)return;$("vPl").hidden=!vu;$("vGet").hidden=!!vu;if(!vu)$("vGet").textContent=fertig(x).name+" laden";vUi()}
+function vStop(){va.pause();if(vu)URL.revokeObjectURL(vu);vu=vb=vlA=vlB=null;va.removeAttribute("src");va.load();$("vdock").hidden=true}
+async function vLoad(id){vStop();let v=null;try{if(recIds.has(id))v=await dbGet(akey(id))}catch(e){tip(`Die Aufnahme ist gerade nicht lesbar (${errName(e)}).`)}
+ if(viewId!==id)return;if(v?.buf){vu=URL.createObjectURL(new Blob([v.buf],{type:v.type||"audio/mpeg"}));vb=v.takte||null;va.src=vu;va.load();vSpeed();
+  $("vWo").hidden=!vb;if(vb)$("vWo").innerHTML=`<option value="">Stelle ▾</option>`+vb.stellen.map(s=>`<option value="${s.t}">${esc(s.name)}</option>`).join("")}
+ vDock();if(!inkOn){const i=curPage();fit();goPage(i)}}
+const vSpeed=()=>{st.vsp=st.vsp||{};const s=st.vsp[viewId]||100;va.playbackRate=s/100;va.preservesPitch=true;$("vSp").value=s};
+const vTakt=t=>{if(!vb)return null;let r=null;for(const b of vb.takte){if(b.t>t+.02)break;r=b}return r};
+function vUi(){if(!vu)return;const d=va.duration||0,t=va.currentTime||0,b=vTakt(t);$("vPlay").innerHTML=va.paused?PLAY:PAUSE;$("vPlay").setAttribute("aria-label",va.paused?"Abspielen":"Pause");
+ $("vT").textContent=b?`${b.satz} · T. ${b.takt}`:fmt(t);$("vD").textContent=fmt(t)+" / "+fmt(d);$("vFill").style.width=(d?100*t/d:0)+"%";
+ const L=v=>{const q=vTakt(v);return q?"T. "+q.takt:fmt(v)};$("vLoop").textContent=vlA==null?"Schleife":vlB==null?`ab ${L(vlA)} … Ende?`:`${L(vlA)}–${L(Math.max(vlA,vlB-.05))} ✕`;$("vLoop").classList.toggle("on",vlA!=null)}
+function vTick(){if(vlB!=null&&va.currentTime>=vlB)va.currentTime=vlA;vUi();if(!va.paused)requestAnimationFrame(vTick)}
+va.addEventListener("play",()=>{if(!vBar()){va.pause();return}au.pause();vTick()});for(const n of ["pause","seeked","loadedmetadata"])va.addEventListener(n,vUi);
+$("vPlay").onclick=()=>{if(va.paused)va.play().catch(e=>tip(`Lässt sich nicht abspielen (${errName(e)}).`));else va.pause()};
+$("vBack").onclick=()=>{if(vb){const l=vb.takte,i=l.indexOf(vTakt(va.currentTime));va.currentTime=l[Math.max(0,i-2)].t}else va.currentTime=Math.max(0,va.currentTime-5)};
+$("vSp").onchange=e=>{(st.vsp=st.vsp||{})[viewId]=+e.target.value;save();va.playbackRate=e.target.value/100};
+$("vWo").onchange=e=>{if(e.target.value)va.currentTime=+e.target.value;e.target.value=""};
+$("vLoop").onclick=()=>{const t=va.currentTime,b=vTakt(t);if(vlA==null)vlA=b?b.t:t;else if(vlB==null){let e=t;if(b){const l=vb.takte;e=l[l.indexOf(b)+1]?.t??va.duration}if(e-vlA<.5){tip("Das Ende muss nach dem Anfang liegen.");return}vlB=e;va.currentTime=vlA}else vlA=vlB=null;vUi()};
+$("vProg").addEventListener("pointerdown",e=>{const r=e.currentTarget.getBoundingClientRect();if(va.duration)va.currentTime=(e.clientX-r.left)/r.width*va.duration});
+async function anhaengen(id,buf,type,name,takte){try{await dbPut(akey(id),{buf,type,name,takte:takte||null});const b=await dbGet(akey(id));if(b?.buf?.byteLength!==buf.byteLength)throw new DOMException("nicht wieder lesbar","DataError");recIds.add(id);if(viewId===id)await vLoad(id);if(!$("lib").hidden)renderLib();return true}catch(e){tip(`Ließ sich nicht speichern (${errName(e)}).`,6000);return false}}
+async function holFertig(id,f,sag){sag("Wird geladen …");try{const [m,j]=await Promise.all([fetch(f.url+".mp3"),fetch(f.url+".json")]);if(!m.ok||!j.ok)throw new Error("nicht gefunden");const ok=await anhaengen(id,await m.arrayBuffer(),"audio/mpeg",f.name,await j.json());sag(ok?"":f.name+" laden");return ok}catch(e){sag("Nochmal laden");tip("Die Begleitung ließ sich nicht laden. Dafür brauchst du einmal Internet.",5000);return false}}
+$("vGet").onclick=()=>{const x=LIB.find(e=>e.id===viewId),f=x&&fertig(x);if(f)holFertig(x.id,f,t=>{if(t)$("vGet").textContent=t})};
+$("mAu").onclick=async()=>{const id=menuId;if(recIds.has(id)){if(!confirm("Die Aufnahme zu diesem Stück entfernen?"))return;try{await tx(s=>s.delete(akey(id)));recIds.delete(id);if(viewId===id)await vLoad(id);if(!$("lib").hidden)renderLib()}catch(e){mstat("Das hat nicht geklappt: "+errName(e));return}$("mdlg").hidden=true}else $("mAuIn").click()};
+$("mAuIn").onchange=async e=>{const f=e.target.files[0],id=menuId;e.target.value="";if(!f)return;mstat("Wird gespeichert …");if(await anhaengen(id,await f.arrayBuffer(),f.type||"audio/mpeg",f.name)){$("mdlg").hidden=true;tip("Aufnahme ist dabei. Die Abspielleiste ist unten in den Noten.")}else mstat("")};
+$("mFe").onclick=async()=>{const id=menuId,f=fertig(LIB.find(x=>x.id===id));if(await holFertig(id,f,t=>{if(t)$("mFe").textContent=t})){$("mdlg").hidden=true;tip("Begleitung ist dabei. Die Abspielleiste ist unten in den Noten.")}};
+$("mPb").onclick=()=>{setPb(!st.pb);$("mdlg").hidden=true;if(!st.pb)va.pause();vDock();if(viewing()&&!inkOn){const i=curPage();fit();goPage(i)}};
 // ---------- PDFs aus anderen Apps: Zwischenablage (Kurzbefehl), Einsetzen, Reinziehen ----------
 const b64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 function clipFiles(t){t=String(t||"").trim();if(t[0]==="{")return[new File([t],"Sortierung.json",{type:"application/json"})];
@@ -1006,7 +1042,7 @@ document.addEventListener("paste",async e=>{if(/INPUT|TEXTAREA/.test(e.target.ta
 const mitDatei=e=>[...(e.dataTransfer?.types||[])].includes("Files");
 document.addEventListener("dragover",e=>{if(mitDatei(e)){e.preventDefault();e.dataTransfer.dropEffect="copy";$("drop").hidden=false}});
 for(const n of ["dragleave","dragend"])document.addEventListener(n,e=>{if(!e.relatedTarget)$("drop").hidden=true});
-document.addEventListener("drop",e=>{$("drop").hidden=true;const f=[...(e.dataTransfer?.files||[])];if(!f.length)return;e.preventDefault();$("ndlg").hidden=true;if(viewing())closeView();inkOff();takeFiles(f)});
+document.addEventListener("drop",e=>{$("drop").hidden=true;const f=[...(e.dataTransfer?.files||[])];if(!f.length)return;e.preventDefault();$("ndlg").hidden=true;if(viewing()&&f.every(q=>/^audio/.test(q.type))){f[0].arrayBuffer().then(b=>anhaengen(viewId,b,f[0].type,f[0].name));return}if(viewing())closeView();inkOff();takeFiles(f)});
 
 au.muted=st.mute;document.body.classList.toggle("nopb",!st.pb);applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
 // Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
