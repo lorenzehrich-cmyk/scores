@@ -120,6 +120,8 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 .inking.fing .desk,.inking.fing .vpages{touch-action:none}
 .inking .m{pointer-events:none;background:none;box-shadow:none;outline:0}.inking .page,.inking .vp{cursor:crosshair}
 .inking .vhead button{visibility:hidden}
+.cpop{position:absolute;right:12px;top:calc(68px + env(safe-area-inset-top));z-index:6;flex-direction:column;align-items:stretch;border-radius:26px;padding:8px 14px;width:min(460px,calc(100vw - 24px))}.cpop[hidden],.cpop [hidden]{display:none}.cpop .row{justify-content:flex-start;flex-wrap:nowrap}.cpop .row span{flex:1;font-weight:600}.cpop button.on{background:var(--acc);color:#fff}.cpop label{display:flex;align-items:center;gap:12px;min-height:46px}.cpop label input{flex:1;accent-color:var(--acc);height:40px}.cpop output{width:3.6em;text-align:right;font-variant-numeric:tabular-nums}#cRe label{white-space:nowrap}#cRe label::first-line{color:var(--ink)}.inking .cpop,.clean .cpop{display:none}
+.vp{overflow:hidden}.vi{position:absolute;left:0;top:0;width:100%;height:100%}
 .vdock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;padding:6px 12px;border-radius:34px;width:max-content;max-width:calc(100vw - 16px)}.vdock[hidden],.vdock [hidden]{display:none!important}.vdock .play{width:52px;height:52px}.vdock .now{width:190px}.vdock .prog{display:block;margin:2px 10px 6px}.vdock select{appearance:none;-webkit-appearance:none;border:0;background:#f3f3f6;border-radius:22px;min-height:44px;padding:0 12px;text-align:center}.vdock .pri{background:var(--acc);color:#fff;font-weight:600;padding:0 22px}#vWo{max-width:120px}
 .clean .vdock,.inking .vdock{display:none}
 .zoom #stack,.zoom .vp{max-width:none;width:190%}
@@ -203,15 +205,17 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <input type="file" id="zipIn" hidden>
 </div>
 <div class="view" id="view" hidden>
- <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button class="tog" id="vsharp">Scharf</button><button id="vink"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/></svg><span>Eintragen</span></button><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button></div>
+ <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button class="tog" id="vcrop" aria-haspopup="true" title="Ränder abschneiden">Größer</button><button id="vink"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/></svg><span>Eintragen</span></button><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button></div>
  <div class="vpages" id="vpages"></div>
+ <div class="card cpop" id="cpop" hidden><div class="row"><span>Rand abschneiden</span><button data-m="aus">Aus</button><button data-m="auto">Auto</button><button data-m="selbst">Selbst</button><button id="cX" aria-label="Schließen">✕</button></div>
+  <div id="cRe" hidden><label>Seiten<input type="range" id="cS" min="0" max="20" step="0.5"><output id="cSv"></output></label><label>Oben und unten<input type="range" id="cO" min="0" max="20" step="0.5"><output id="cOv"></output></label></div></div>
  <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vLoop">Schleife</button></div></div></div>
 </div>
 <div class="card ibar" id="ibar" role="toolbar" aria-label="Eintragen" hidden><div class="ipal" id="iPal"></div><div class="row" id="iCtx"></div><div class="row" id="iTools"></div></div>
 <div id="tip" role="status" hidden></div>
 <div id="drop" hidden><b>PDF hier loslassen</b></div>
 <div class="dlg" id="tdlg" hidden><form id="tform"><label>Text für die Noten<input type="text" id="tIn" autocomplete="off" maxlength="80"></label><div class="row"><button type="button" id="tNo">Abbrechen</button><button class="pri">Einfügen</button></div></form></div>
-<div class="dlg" id="mdlg" hidden><form class="menu" onsubmit="return false"><b id="mTitle"></b><button type="button" class="pri" id="mPdf">Als PDF verschicken</button><button type="button" id="mInk" hidden>Mit meinen Eintragungen verschicken</button><button type="button" class="pri" id="mFe" hidden></button><button type="button" id="mAu" hidden></button><input type="file" id="mAuIn" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden><button type="button" class="sw" id="mPb" hidden>Playback</button><button type="button" id="mEdit">Titel und Stichwörter bearbeiten</button><button type="button" class="rot" id="mDel">Löschen</button><p class="sp" id="mStat" role="status" hidden></p><button type="button" id="mClose">Schließen</button></form></div>
+<div class="dlg" id="mdlg" hidden><form class="menu" onsubmit="return false"><b id="mTitle"></b><button type="button" class="pri" id="mPdf">Als PDF verschicken</button><button type="button" id="mInk" hidden>Mit meinen Eintragungen verschicken</button><button type="button" class="pri" id="mFe" hidden></button><button type="button" id="mAu" hidden></button><input type="file" id="mAuIn" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden><button type="button" class="sw" id="mPb" hidden>Playback</button><button type="button" class="sw" id="vsharp" hidden>Scharfe Noten</button><button type="button" id="mEdit">Titel und Stichwörter bearbeiten</button><button type="button" class="rot" id="mDel">Löschen</button><p class="sp" id="mStat" role="status" hidden></p><button type="button" id="mClose">Schließen</button></form></div>
 <div class="dlg" id="odlg" hidden><form class="menu" onsubmit="return false"><b>Einstellungen</b>
  <button type="button" class="sw" id="oPb">Playback (Aufnahme, Schleife, Tempo)</button>
  <button type="button" class="sw" id="sharp">Scharfe Noten</button>
@@ -234,7 +238,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 9:29 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 9:49 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -685,13 +689,13 @@ async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses 
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
 const renderWidth=(vw,vh,cssW)=>{const want=st.scharf?Math.min(2600,Math.max(2000,Math.round(cssW*(window.devicePixelRatio||1)*1.4))):1400;return Math.min(want,Math.floor(Math.sqrt(16e6*vw/vh)))};
 function freeView(){vgen++;vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
-function closeView(){inkOff();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true}
+function closeView(){$("cpop").hidden=true;inkOff();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true}
 async function drawPage(el,gen){if(gen!==vgen||!el.dataset.near||el.querySelector("canvas"))return;
  const pg=await vdoc.getPage(+el.dataset.n);if(gen!==vgen)return;const v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:renderWidth(v1.width,v1.height,el.clientWidth)/v1.width});
- el.style.aspectRatio=v1.width+"/"+v1.height;const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
- await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;if(gen!==vgen||!el.dataset.near){c.width=c.height=0;return}el.prepend(c)}
-function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle("scharf",st.scharf);$("vsharp").classList.toggle("on",st.scharf);
- box.innerHTML=Array.from({length:vdoc.numPages},(_,i)=>`<div class="vp" data-n="${i+1}" style="aspect-ratio:${ratio}"></div>`).join("");
+ const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+ await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;if(gen!==vgen||!el.dataset.near){c.width=c.height=0;return}const vi=el.querySelector(".vi");if(!vi)return;vi.prepend(c);el.dataset.q=v1.height/v1.width;const kb=viewId+":"+el.dataset.n;if(!boxes[kb])try{boxes[kb]=findBox(c)}catch(e){}const rr=$("vpages"),vor=el.offsetHeight,ueb=el.getBoundingClientRect().bottom<=rr.getBoundingClientRect().top+4;fitOne(el);if(ueb)rr.scrollTop+=el.offsetHeight-vor}
+function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle("scharf",st.scharf);$("vsharp").classList.toggle("on",st.scharf);cUi();
+ box.innerHTML=Array.from({length:vdoc.numPages},(_,i)=>`<div class="vp" data-n="${i+1}" style="aspect-ratio:${ratio}"><div class="vi"></div></div>`).join("");
  vobs=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){el.dataset.near="1";vchain=vchain.then(()=>drawPage(el,gen)).catch(err=>{if(gen===vgen)el.textContent="Seite nicht darstellbar."})}else{delete el.dataset.near;const c=el.querySelector("canvas");if(c){c.width=c.height=0;c.remove()}}}),{root:box,rootMargin:"100% 0px"});
  fit();box.querySelectorAll(".vp").forEach(e=>vobs.observe(e));inkMount();vNo()}
 let vratio="1/1.414";const vNo=()=>{$("vno").textContent=vdoc?`${curPage()+1} / ${vdoc.numPages}`:""};let vnT;$("vpages").addEventListener("scroll",()=>{if(!vnT)vnT=setTimeout(()=>{vnT=0;if(viewId)vNo()},120)},{passive:true});
@@ -808,7 +812,7 @@ function moved(it,dx,dy){const n=Object.assign({},it);if(n.d)n.d=n.d.map((v,i)=>
 function scaled(it,k){const n=Object.assign({},it),b=bbox(it),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
  if(n.d)n.d=n.d.map((v,i)=>r1((i%2?cy:cx)+(v-(i%2?cy:cx))*k));else if(n.x2!=null){n.x=r1(cx+(n.x-cx)*k);n.x2=r1(cx+(n.x2-cx)*k);if(n.s)n.s=r1(n.s*k)}else n.s=Math.max(12,Math.min(160,r1(n.s*k)));return n}
 // Zeichnen auf der Seite
-function layer(el){let s=el.querySelector("svg.ink");if(!s){s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","ink");s.setAttribute("viewBox","0 0 1000 1000");s.setAttribute("aria-hidden","true");el.appendChild(s)}return s}
+function layer(el){el=innen(el);let s=el.querySelector("svg.ink");if(!s){s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","ink");s.setAttribute("viewBox","0 0 1000 1000");s.setAttribute("aria-hidden","true");el.appendChild(s)}return s}
 function paint(i,extra){const el=pageEls()[i];if(!el)return;const D=DOCS[docId()],a=(D&&D.pages[i])||[];
  let s=a.map((it,j)=>act&&act.hide===j&&act.i===i?"":svgOf(it)).join("")+(extra?svgOf(extra):"");
  const cur=extra&&act&&act.hide!=null?extra:selJ&&selJ.i===i?a[selJ.j]:null;
@@ -820,7 +824,8 @@ const cur=()=>DOCS[docId()];
 function commit(i,arr){const D=cur();D.undo.push([i,D.pages[i]||[]]);if(D.undo.length>200)D.undo.shift();D.redo=[];D.pages[i]=arr;touch(D);paint(i);ibar()}
 function hist(a,b){const D=cur(),q=D[a].pop();if(!q)return;D[b].push([q[0],D.pages[q[0]]||[]]);D.pages[q[0]]=q[1];selJ=null;touch(D);paintAll();ibar()}
 // Bedienung
-const pos=(e,el)=>{const r=el.getBoundingClientRect(),k=1000/r.width;return[r1((e.clientX-r.left)*k),r1((e.clientY-r.top)*k)]};
+const innen=el=>el.querySelector(".vi")||el;
+const pos=(e,el)=>{const r=innen(el).getBoundingClientRect(),k=1000/r.width;return[r1((e.clientX-r.left)*k),r1((e.clientY-r.top)*k)]};
 const tch=new Map();let pan=null;
 let vorher="pen",tap=null,tap1=null,penT=0;
 function swapEra(){const I=st.ink;if(I.tool==="era")I.tool=vorher;else{vorher=I.tool==="sel"?"pen":I.tool;I.tool="era"}save();if(selJ){const i=selJ.i;selJ=null;paint(i)}ibar();tip(I.tool==="era"?"Radierer":{pen:"Stift",mark:"Marker",sym:"Zeichen",text:"Text"}[I.tool],900)}
@@ -922,10 +927,11 @@ function curPage(){const r=root(),y=r.scrollTop+(r.clientHeight-padTop())*.4;let
 const inPage=i=>{const e=pageEls()[i];return e?(root().scrollTop-yOf(e))/e.offsetWidth:0};
 function goPage(i,f=0){const e=pageEls()[i];if(e)root().scrollTop=yOf(e)+f*e.offsetWidth}
 // Hochkant passt immer eine ganze Seite auf den Bildschirm
-function fit(){const r=root(),els=pageEls();if(!els.length||(!viewing()&&(st.pb||inkOn))){r.style.removeProperty("--mw");return}
- const W=r.clientWidth-(document.body.classList.contains("clean")?0:16),H=r.clientHeight-padTop()-2-(viewing()&&!$("vdock").hidden&&!document.body.classList.contains("clean")?$("vdock").offsetHeight+10:0);let h=1.414;
- if(viewing()){const [a,b]=vratio.split("/").map(Number);h=b/a}else h=Math.max(...P.parts[partIdx()].pages.map(p=>p.h));
- let w=Math.min(1200,W);if(innerHeight>innerWidth&&!inkOn){const m=H/h;if(m>W*.72)w=Math.min(w,m)}r.style.setProperty("--mw",Math.floor(w)+"px")}
+const masse=()=>{const r=root(),c=document.body.classList.contains("clean");return[r.clientWidth-(c?0:16),r.clientHeight-padTop()-2-(viewing()&&!$("vdock").hidden&&!c&&!inkOn?$("vdock").offsetHeight+10:0),innerHeight>innerWidth&&!inkOn]};
+const fitOne=el=>frame(el,...masse());
+function fit(){const r=root(),els=pageEls();if(viewing()){const m=masse();for(const e of els)frame(e,...m);const z=els[els.length-1];if(z&&!inkOn)r.style.paddingBottom=Math.max(40,innerHeight-m[1]>0?r.clientHeight-padTop()-z.offsetHeight-2:40)+"px";else r.style.paddingBottom="";return}
+ if(!els.length||st.pb||inkOn){r.style.removeProperty("--mw");return}
+ const [W,H,port]=masse(),h=Math.max(...P.parts[partIdx()].pages.map(p=>p.h));let w=Math.min(1200,W);if(port){const m=H/h;if(m>W*.72)w=Math.min(w,m)}r.style.setProperty("--mw",Math.floor(w)+"px")}
 function refit(i=curPage(),f){fit();goPage(i,f)}
 function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.clientHeight-padTop(),y=r.scrollTop,S=[];
  for(const e of els){const t=yOf(e);S.push(t);if(e.offsetHeight>H*1.12)S.push(t+e.offsetHeight/2)}
@@ -933,7 +939,7 @@ function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.cl
 function bars(){const i=curPage(),f=innerHeight>innerWidth?0:inPage(i);document.body.classList.toggle("clean");refit(i,f)}
 const zoomIn=()=>(window.visualViewport?.scale||1)>1.05;
 for(const id of ["desk","vpages"]){const c=$(id);let s=null;
- c.addEventListener("click",e=>{if(!reading()||zoomIn()||e.target.closest("button,label,a,input,.toast,.store,.nonotes"))return;const x=e.clientX/innerWidth;if(x<.3)turn(-1);else if(x>.7)turn(1);else bars()});
+ c.addEventListener("click",e=>{if(!reading()||zoomIn()||e.target.closest("button,label,a,input,.toast,.store,.nonotes"))return;if(!$("cpop").hidden){$("cpop").hidden=true;return}const x=e.clientX/innerWidth;if(x<.3)turn(-1);else if(x>.7)turn(1);else bars()});
  c.addEventListener("touchstart",e=>{s=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY,Date.now()]:null},{passive:true});
  c.addEventListener("touchend",e=>{if(!s||!reading()||zoomIn())return;const t=e.changedTouches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];if(Math.abs(dx)>70&&Math.abs(dy)<45&&Date.now()-s[2]<700)turn(dx<0?1:-1);s=null},{passive:true})}
 // Blätter-Pedale melden sich als Tastatur
@@ -958,7 +964,7 @@ document.addEventListener("pointerup",awake,{passive:true});document.addEventLis
 let menuId=null,mFile=null;
 const mstat=t=>{$("mStat").textContent=t;$("mStat").hidden=!t};
 async function openMenu(id){menuId=id;mFile=null;const own=!id.startsWith("b:"),x=own?LIB.find(e=>e.id===id):null;if(own&&!x)return;
- $("mTitle").textContent=own?x.title:`${P.title}, ${P.parts[partIdx()].name}`;mstat("");$("mEdit").hidden=$("mDel").hidden=!own;const F=own&&fertig(x);$("mFe").hidden=!F||recIds.has(id);if(F)$("mFe").textContent=F.name+" laden";$("mAu").hidden=!own;$("mAu").textContent=recIds.has(id)?"Aufnahme entfernen":"Aufnahme oder Begleitung hinzufügen";$("mPb").hidden=!viewing();$("mPb").classList.toggle("on",st.pb);$("mInk").hidden=true;$("mPdf").textContent="Als PDF verschicken";$("mInk").textContent="Mit meinen Eintragungen verschicken";$("mPdf").disabled=$("mInk").disabled=false;$("mdlg").hidden=false;
+ $("mTitle").textContent=own?x.title:`${P.title}, ${P.parts[partIdx()].name}`;mstat("");$("mEdit").hidden=$("mDel").hidden=!own;const F=own&&fertig(x);$("mFe").hidden=!F||recIds.has(id);if(F)$("mFe").textContent=F.name+" laden";$("mAu").hidden=!own;$("mAu").textContent=recIds.has(id)?"Aufnahme entfernen":"Aufnahme oder Begleitung hinzufügen";$("mPb").hidden=!viewing();$("vsharp").hidden=!viewing();$("mPb").classList.toggle("on",st.pb);$("mInk").hidden=true;$("mPdf").textContent="Als PDF verschicken";$("mInk").textContent="Mit meinen Eintragungen verschicken";$("mPdf").disabled=$("mInk").disabled=false;$("mdlg").hidden=false;
  const D=await inkGet(id);if(menuId===id)$("mInk").hidden=!(D.ok&&hasInk(D))}
 const script=(src,ok)=>ok()?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ok()?res():rej(new Error("Der PDF-Baustein fehlt."));s.onerror=()=>rej(new Error("Der PDF-Baustein ließ sich nicht laden. Bitte einmal mit Internet versuchen."));document.head.appendChild(s)});
 const rgb=c=>PDFLib.rgb(...[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255));
@@ -1026,6 +1032,42 @@ $("mAu").onclick=async()=>{const id=menuId;if(recIds.has(id)){if(!confirm("Die A
 $("mAuIn").onchange=async e=>{const f=e.target.files[0],id=menuId;e.target.value="";if(!f)return;mstat("Wird gespeichert …");if(await anhaengen(id,await f.arrayBuffer(),f.type||"audio/mpeg",f.name)){$("mdlg").hidden=true;tip("Aufnahme ist dabei. Die Abspielleiste ist unten in den Noten.")}else mstat("")};
 $("mFe").onclick=async()=>{const id=menuId,f=fertig(LIB.find(x=>x.id===id));if(await holFertig(id,f,t=>{if(t)$("mFe").textContent=t})){$("mdlg").hidden=true;tip("Begleitung ist dabei. Die Abspielleiste ist unten in den Noten.")}};
 $("mPb").onclick=()=>{setPb(!st.pb);$("mdlg").hidden=true;if(!st.pb)va.pause();vDock();if(viewing()&&!inkOn){const i=curPage();fit();goPage(i)}};
+// ---------- Größer: leere Ränder je Seite wegschneiden ----------
+const boxes={};
+function findBox(c){const W=600,H=Math.max(1,Math.round(W*c.height/c.width)),k=document.createElement("canvas");k.width=W;k.height=H;const x=k.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(c,0,0,W,H);const d=x.getImageData(0,0,W,H).data;k.width=k.height=0;
+ const his=new Uint32Array(256);for(let i=0;i<d.length;i+=16)his[(d[i]*3+d[i+1]*6+d[i+2])/10|0]++;let s=0,half=his.reduce((a,b)=>a+b)/2,med=255;for(let i=0;i<256;i++){s+=his[i];if(s>=half){med=i;break}}
+ const lim=Math.min(med-55,175),D=new Uint8Array(W*H);for(let i=0;i<W*H;i++)D[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10<lim?1:0;
+ // dunkle Scannerkanten außen löschen
+ const cut=(n,f,len)=>{let e=0;for(let i=0;i<n*.06;i++)if(f(i)>len*.3)e=i+3;return e},ct=(a,b,q)=>{let n=0;for(let i=0;i<b;i++)n+=D[q(a,i)];return n};
+ const kl=cut(W,a=>ct(a,H,(a,i)=>i*W+a),H),kr=cut(W,a=>ct(a,H,(a,i)=>i*W+W-1-a),H),ko=cut(H,a=>ct(a,W,(a,i)=>a*W+i),W),ku=cut(H,a=>ct(a,W,(a,i)=>(H-1-a)*W+i),W);
+ for(let y=0;y<H;y++)for(let x2=0;x2<W;x2++)if(x2<kl||x2>=W-kr||y<ko||y>=H-ku)D[y*W+x2]=0;
+ // zusammenhängende Teile suchen, Flecken weglassen
+ const st2=new Int32Array(W*H),T=[];for(let p=0;p<W*H;p++)if(D[p]===1){let n=0,m=1,a=W,b=0,o=H,u=0;st2[0]=p;D[p]=2;while(n<m){const q=st2[n++],qx=q%W,qy=(q-qx)/W;if(qx<a)a=qx;if(qx>b)b=qx;if(qy<o)o=qy;if(qy>u)u=qy;
+   for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const nx=qx+dx,ny=qy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const r=ny*W+nx;if(D[r]===1){D[r]=2;st2[m++]=r}}}if(m>=14&&Math.max(b-a,u-o)>=5)T.push([a,o,b+1,u+1])}
+ if(!T.length)return{x:0,y:0,w:1,h:1};
+ // Zeilenblöcke: Seitenzahl oben und Verlagszeile unten zählen nicht, wenn sie frei stehen
+ T.sort((a,b)=>a[1]-b[1]);const B=[];for(const t of T){const l=B[B.length-1];if(l&&t[1]<=l[3]+H*.012){l[0]=Math.min(l[0],t[0]);l[2]=Math.max(l[2],t[2]);l[3]=Math.max(l[3],t[3])}else B.push(t.slice())}
+ while(B.length>1){const l=B[B.length-1],v=B[B.length-2];if(l[1]>H*.88&&l[3]-l[1]<H*.025&&l[1]-v[3]>H*.02)B.pop();else break}
+ while(B.length>1){const l=B[0],v=B[1];if(l[3]<H*.1&&l[3]-l[1]<H*.025&&l[2]-l[0]<W*.07&&v[1]-l[3]>H*.012)B.shift();else break}
+ const g=6,M=.25,l=Math.min(W*M,Math.max(0,Math.min(...B.map(b=>b[0]))-g)),r=Math.min(W*M,Math.max(0,W-Math.max(...B.map(b=>b[2]))-g)),t=Math.min(H*M,Math.max(0,B[0][1]-g)),b=Math.min(H*M,Math.max(0,H-Math.max(...B.map(b=>b[3]))-g));
+ return{x:l/W,y:t/H,w:1-(l+r)/W,h:1-(t+b)/H}}
+// Einstellung je Stück: aus, auto oder selbst (Seiten und oben/unten in Prozent). Neue Stücke nehmen die letzte Wahl aus/auto.
+const cset=()=>(st.cr||(st.cr={}))[viewId]||{m:st.crop?"auto":"aus",s:5,o:4};
+const boxOf=el=>{const C=cset();if(C.m==="aus")return null;if(C.m==="selbst")return{x:C.s/100,y:C.o/100,w:1-C.s/50,h:1-C.o/50};const b=boxes[viewId+":"+el.dataset.n];if(!b)return null;
+ // eigene Eintragungen am Rand nie abschneiden
+ let l=b.x,t=b.y,r=b.x+b.w,u=b.y+b.h;const q=+el.dataset.q||1.414;for(const it of DOCS[viewId]?.pages[el.dataset.n-1]||[]){const v=bbox(it);l=Math.min(l,v[0]/1000-.008);r=Math.max(r,v[2]/1000+.008);t=Math.min(t,v[1]/1000/q-.006);u=Math.max(u,v[3]/1000/q+.006)}
+ l=Math.max(0,l);t=Math.max(0,t);return{x:l,y:t,w:Math.min(1,r)-l,h:Math.min(1,u)-t}};
+function frame(el,W,H,port){const i=el.firstElementChild;if(!i||!i.classList.contains("vi"))return;const q=+el.dataset.q||(()=>{const [a,b]=vratio.split("/").map(Number);return b/a})(),b=boxOf(el),h=b?q*b.h/b.w:q;
+ el.style.aspectRatio="1/"+h;i.style.cssText=b?`width:${100/b.w}%;height:${100/b.h}%;left:${-100*b.x/b.w}%;top:${-100*b.y/b.h}%`:"";
+ let w=Math.min(1200,W);if(port){const m=H/h;if(m>W*.72)w=Math.min(w,m)}el.style.setProperty("--mw",Math.floor(w)+"px")}
+let cRaf=0;
+function cUi(){const C=cset();$("vcrop").classList.toggle("on",C.m!=="aus");$("cpop").querySelectorAll("[data-m]").forEach(b=>{const on=b.dataset.m===C.m;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});$("cRe").hidden=C.m!=="selbst";$("cS").value=C.s;$("cO").value=C.o;$("cSv").textContent=C.s+" %";$("cOv").textContent=C.o+" %"}
+function cSet(n){const i=curPage(),C=Object.assign({},cset(),n);st.cr[viewId]=C;if(C.m!=="selbst")st.crop=C.m==="auto";save();cUi();cancelAnimationFrame(cRaf);cRaf=requestAnimationFrame(()=>{if(viewing())refit(i)})}
+$("vcrop").onclick=()=>{$("cpop").hidden=!$("cpop").hidden;cUi()};$("cX").onclick=()=>$("cpop").hidden=true;
+$("cpop").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const C=cset(),n={m:b.dataset.m};
+ // beim ersten „Selbst“ mit dem Auto-Wert der Seite anfangen
+ if(n.m==="selbst"&&!C.eigen){const a=boxes[viewId+":"+(curPage()+1)];if(a){n.s=Math.max(0,Math.floor(200*Math.min(a.x,1-a.x-a.w))/2);n.o=Math.max(0,Math.floor(200*Math.min(a.y,1-a.y-a.h))/2)}n.eigen=1}cSet(n)};
+$("cS").oninput=e=>cSet({s:+e.target.value});$("cO").oninput=e=>cSet({o:+e.target.value});
 // ---------- PDFs aus anderen Apps: Zwischenablage (Kurzbefehl), Einsetzen, Reinziehen ----------
 const b64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 function clipFiles(t){t=String(t||"").trim();if(t[0]==="{")return[new File([t],"Sortierung.json",{type:"application/json"})];
