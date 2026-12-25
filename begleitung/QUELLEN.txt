@@ -2,3 +2,5 @@ Franz Strauss, Introduction, Thema und Variationen op. 13 (gemeinfrei, Erstausga
 Klavierbegleitung aus dem Notentext neu erzeugt, mit eigenem Tempo, Einzählern und Pausen.
 Klavierklang: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0
 https://creativecommons.org/licenses/by/3.0/
+Hornklang (Fassung mit Solo): tonejs-instruments, French Horn, CC BY 3.0
+https://github.com/nbrosowsky/tonejs-instruments

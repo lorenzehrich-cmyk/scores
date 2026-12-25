@@ -211,7 +211,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <div class="vpages" id="vpages"></div>
  <div class="card cpop" id="cpop" hidden><div class="row"><span>Rand abschneiden</span><button data-m="aus">Aus</button><button data-m="auto">Auto</button><button data-m="selbst">Selbst</button><button id="cX" aria-label="Schließen">✕</button></div>
   <div id="cRe" hidden><label>Seiten<input type="range" id="cS" min="0" max="20" step="0.5"><output id="cSv"></output></label><label>Oben und unten<input type="range" id="cO" min="0" max="20" step="0.5"><output id="cOv"></output></label></div></div>
- <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vLoop">Schleife</button></div></div></div>
+ <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vSolo" aria-pressed="false" hidden>Mit Solo</button><button class="tog" id="vLoop">Schleife</button></div></div></div>
 </div>
 <div class="card ibar" id="ibar" role="toolbar" aria-label="Eintragen" hidden><div class="ipal" id="iPal"></div><div class="row" id="iCtx"></div><div class="row" id="iTools"></div></div>
 <div id="tip" role="status" hidden></div>
@@ -240,7 +240,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 10:25 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 11:51 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -689,7 +689,7 @@ $("dform").onsubmit=async e=>{e.preventDefault();const one=editing.length===1,v=
  try{await tx(s=>next.forEach(n=>s.put(n,"libmeta-"+n.id)));next.forEach(n=>{LIB[LIB.findIndex(x=>x.id===n.id)]=n});$("dlg").hidden=true;selMode=false;sel.clear();if(viewId)$("vtitle").textContent=LIB.find(x=>x.id===viewId)?.title||"";renderLib()}
  catch(err){$("dhead").textContent=`Speichern fehlgeschlagen (${errName(err)}).`}};
 async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses PDF aus der App löschen?":`${ids.length} PDFs aus der App löschen?`))return;
- try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id);s.delete("ink-"+id);s.delete("audio-lib-"+id)}));ids.forEach(id=>{recIds.delete(id);const D=DOCS[id];if(D){D.dirty=false;clearTimeout(D.t);delete DOCS[id]}inkIds.delete(id)});await pdfDel(ids);LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
+ try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id);s.delete("ink-"+id);s.delete("audio-lib-"+id);s.delete("solo-"+id)}));ids.forEach(id=>{recIds.delete(id);const D=DOCS[id];if(D){D.dirty=false;clearTimeout(D.t);delete DOCS[id]}inkIds.delete(id)});await pdfDel(ids);LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
  catch(e){lstat(`Löschen fehlgeschlagen (${errName(e)}).`,true);$("dlg").hidden=true}}
 // Anzeige eigener PDFs: Seiten erst rendern, wenn sie in die Nähe kommen
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
@@ -1008,16 +1008,25 @@ async function send(btn,ink){const id=menuId;try{if(!mFile||mFile.ink!==ink){$("
 $("mPdf").onclick=()=>send($("mPdf"),false);$("mInk").onclick=()=>send($("mInk"),true);
 $("mClose").onclick=()=>$("mdlg").hidden=true;$("mEdit").onclick=()=>{$("mdlg").hidden=true;openDlg([menuId])};$("mDel").onclick=()=>{$("mdlg").hidden=true;removeItems([menuId])};
 // ---------- Aufnahme oder Begleitung zu eigenen Noten ----------
-const va=$("va");va.preservesPitch=true;let vu=null,vb=null,vlA=null,vlB=null;
+const va=$("va");va.preservesPitch=true;let vu=null,vBuf=null,vSoloDa=false,vSoloL=false,vb=null,vlA=null,vlB=null;
 const akey=id=>"audio-lib-"+id;
 // Fertige Begleitungen, die in der App liegen
-const FERTIG=[{re:/strauss?.*(op ?13|introdu[a-z]*.*thema|thema und variationen|theme and variations)|(op ?13).*strauss?/,nicht:/sch(o|oe)nberg|richard/,url:"begleitung/strauss-op13",name:"Klavierbegleitung"}];
+const FERTIG=[{re:/strauss?.*(op ?13|introdu[a-z]*.*thema|thema und variationen|theme and variations)|(op ?13).*strauss?/,nicht:/sch(o|oe)nberg|richard/,url:"begleitung/strauss-op13",name:"Klavierbegleitung",solo:1}];
 const fertig=x=>{const t=plain([x.composer,x.title,x.file].join(" ")).replace(/[^a-z0-9]+/g," ");return FERTIG.find(f=>f.re.test(t)&&!f.nicht.test(t))};
+// Solostimme: zweite Fassung mit gleichem Timing, wird erst beim Einschalten geladen
+const skey=id=>"solo-"+id;
+const vMitSolo=()=>!!(st.vsolo||{})[viewId];
+function vSoloUi(){const b=$("vSolo");b.hidden=!vSoloDa;b.disabled=vSoloL;b.textContent=vSoloL?"Solo lädt …":"Mit Solo";const on=vSoloDa&&vMitSolo()&&!vSoloL;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+function vQuelle(v,weiter){const t=va.currentTime||0,lief=!va.paused&&!va.ended,alt=vu;va.pause();vu=URL.createObjectURL(new Blob([v.buf],{type:v.type||"audio/mpeg"}));if(weiter)va.addEventListener("loadedmetadata",()=>{va.currentTime=t;vSpeed();if(lief)va.play().catch(()=>tip("Zum Weiterspielen nochmal auf Play tippen."))},{once:true});va.src=vu;va.load();vSpeed();if(alt)URL.revokeObjectURL(alt)}
+async function vSoloKlick(){const id=viewId,x=LIB.find(e=>e.id===id),f=x&&fertig(x);if(!f||!vSoloDa||vSoloL)return;const an=!vMitSolo();let v=null;
+ if(an){vSoloL=true;vSoloUi();try{v=await dbGet(skey(id));if(!v?.buf){const m=await fetch(f.url+"-solo.mp3");if(!m.ok)throw new Error("nicht gefunden");v={buf:await m.arrayBuffer(),type:"audio/mpeg"};try{await dbPut(skey(id),v)}catch(e){tip("Das Solo spielt, ließ sich aber nicht speichern. Beim nächsten Mal brauchst du wieder Internet.",5000)}}}catch(e){v=null;tip("Das Solo ließ sich nicht laden. Dafür brauchst du einmal Internet.",5000)}
+  if(viewId!==id||!vu)return;vSoloL=false;if(!v){vSoloUi();return}}else v=vBuf;
+ (st.vsolo=st.vsolo||{})[id]=an;save();vQuelle(v,true);vSoloUi()}
 const vBar=()=>st.pb&&viewing()&&!!viewId;
 function vDock(){const x=LIB.find(e=>e.id===viewId),on=vBar()&&x&&(vu||fertig(x));$("vdock").hidden=!on;if(!on)return;$("vPl").hidden=!vu;$("vGet").hidden=!!vu;if(!vu)$("vGet").textContent=fertig(x).name+" laden";vUi()}
-function vStop(){va.pause();if(vu)URL.revokeObjectURL(vu);vu=vb=vlA=vlB=null;va.removeAttribute("src");va.load();$("vdock").hidden=true}
+function vStop(){va.pause();if(vu)URL.revokeObjectURL(vu);vu=vBuf=vb=vlA=vlB=null;vSoloDa=vSoloL=false;va.removeAttribute("src");va.load();$("vdock").hidden=true}
 async function vLoad(id){vStop();let v=null;try{if(recIds.has(id))v=await dbGet(akey(id))}catch(e){tip(`Die Aufnahme ist gerade nicht lesbar (${errName(e)}).`)}
- if(viewId!==id)return;if(v?.buf){vu=URL.createObjectURL(new Blob([v.buf],{type:v.type||"audio/mpeg"}));vb=v.takte||null;va.src=vu;va.load();vSpeed();
+ if(viewId!==id)return;if(v?.buf){const F=fertig(LIB.find(e=>e.id===id)||{}),da=!!(F?.solo&&v.name===F.name&&v.takte);let q=v;if(da&&vMitSolo()){try{q=await dbGet(skey(id))}catch(e){q=null}if(viewId!==id)return;if(!q?.buf){q=v;st.vsolo[id]=false}}vBuf=v;vSoloDa=da;vb=v.takte||null;vQuelle(q);vSoloUi();
   $("vWo").hidden=!vb;if(vb)$("vWo").innerHTML=`<option value="">Stelle ▾</option>`+vb.stellen.map(s=>`<option value="${s.t}">${esc(s.name)}</option>`).join("")}
  vDock();if(!inkOn){const i=curPage();fit();goPage(i)}}
 const vSpeed=()=>{st.vsp=st.vsp||{};const s=st.vsp[viewId]||100;va.playbackRate=s/100;va.preservesPitch=true;$("vSp").value=s};
@@ -1027,6 +1036,7 @@ function vUi(){if(!vu)return;const d=va.duration||0,t=va.currentTime||0,b=vTakt(
  const L=v=>{const q=vTakt(v);return q?"T. "+q.takt:fmt(v)};$("vLoop").textContent=vlA==null?"Schleife":vlB==null?`ab ${L(vlA)} … Ende?`:`${L(vlA)}–${L(Math.max(vlA,vlB-.05))} ✕`;$("vLoop").classList.toggle("on",vlA!=null)}
 function vTick(){if(vlB!=null&&va.currentTime>=vlB)va.currentTime=vlA;vUi();if(!va.paused)requestAnimationFrame(vTick)}
 va.addEventListener("play",()=>{if(!vBar()){va.pause();return}au.pause();vTick()});for(const n of ["pause","seeked","loadedmetadata"])va.addEventListener(n,vUi);
+$("vSolo").onclick=vSoloKlick;
 $("vPlay").onclick=()=>{if(va.paused)va.play().catch(e=>tip(`Lässt sich nicht abspielen (${errName(e)}).`));else va.pause()};
 $("vBack").onclick=()=>{if(vb){const l=vb.takte,i=l.indexOf(vTakt(va.currentTime));va.currentTime=l[Math.max(0,i-2)].t}else va.currentTime=Math.max(0,va.currentTime-5)};
 $("vSp").onchange=e=>{(st.vsp=st.vsp||{})[viewId]=+e.target.value;save();va.playbackRate=e.target.value/100};
@@ -1036,7 +1046,7 @@ $("vProg").addEventListener("pointerdown",e=>{const r=e.currentTarget.getBoundin
 async function anhaengen(id,buf,type,name,takte){try{await dbPut(akey(id),{buf,type,name,takte:takte||null});const b=await dbGet(akey(id));if(b?.buf?.byteLength!==buf.byteLength)throw new DOMException("nicht wieder lesbar","DataError");recIds.add(id);if(viewId===id)await vLoad(id);if(!$("lib").hidden)renderLib();return true}catch(e){tip(`Ließ sich nicht speichern (${errName(e)}).`,6000);return false}}
 async function holFertig(id,f,sag){sag("Wird geladen …");try{const [m,j]=await Promise.all([fetch(f.url+".mp3"),fetch(f.url+".json")]);if(!m.ok||!j.ok)throw new Error("nicht gefunden");const ok=await anhaengen(id,await m.arrayBuffer(),"audio/mpeg",f.name,await j.json());sag(ok?"":f.name+" laden");return ok}catch(e){sag("Nochmal laden");tip("Die Begleitung ließ sich nicht laden. Dafür brauchst du einmal Internet.",5000);return false}}
 $("vGet").onclick=()=>{const x=LIB.find(e=>e.id===viewId),f=x&&fertig(x);if(f)holFertig(x.id,f,t=>{if(t)$("vGet").textContent=t})};
-$("mAu").onclick=async()=>{const id=menuId;if(recIds.has(id)){if(!confirm("Die Aufnahme zu diesem Stück entfernen?"))return;try{await tx(s=>s.delete(akey(id)));recIds.delete(id);if(viewId===id)await vLoad(id);if(!$("lib").hidden)renderLib()}catch(e){mstat("Das hat nicht geklappt: "+errName(e));return}$("mdlg").hidden=true}else $("mAuIn").click()};
+$("mAu").onclick=async()=>{const id=menuId;if(recIds.has(id)){if(!confirm("Die Aufnahme zu diesem Stück entfernen?"))return;try{await tx(s=>{s.delete(akey(id));s.delete(skey(id))});recIds.delete(id);if(viewId===id)await vLoad(id);if(!$("lib").hidden)renderLib()}catch(e){mstat("Das hat nicht geklappt: "+errName(e));return}$("mdlg").hidden=true}else $("mAuIn").click()};
 $("mAuIn").onchange=async e=>{const f=e.target.files[0],id=menuId;e.target.value="";if(!f)return;mstat("Wird gespeichert …");if(await anhaengen(id,await f.arrayBuffer(),f.type||"audio/mpeg",f.name)){$("mdlg").hidden=true;tip("Aufnahme ist dabei. Die Abspielleiste ist unten in den Noten.")}else mstat("")};
 $("mFe").onclick=async()=>{const id=menuId,f=fertig(LIB.find(x=>x.id===id));if(await holFertig(id,f,t=>{if(t)$("mFe").textContent=t})){$("mdlg").hidden=true;tip("Begleitung ist dabei. Die Abspielleiste ist unten in den Noten.")}};
 $("mPb").onclick=()=>{setPb(!st.pb);$("mdlg").hidden=true;if(!st.pb)va.pause();vDock();if(viewing()&&!inkOn){const i=curPage();fit();goPage(i)}};
