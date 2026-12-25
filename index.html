@@ -98,6 +98,7 @@ button[hidden]{display:none}
 .dlg form{background:#fff;border-radius:24px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px;max-height:84vh;overflow:auto}
 .dlg label[hidden]{display:none}
 .lprog{background:#eef4ff;border-radius:20px;padding:14px 16px;margin-top:14px}.lpt{display:flex;justify-content:space-between;align-items:center;gap:12px}.lpt span{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lpC{flex:none}.lpb{height:12px;border-radius:6px;background:#d5e2f8;overflow:hidden;margin:8px 0}.lpb i{display:block;height:100%;width:0;border-radius:6px;background:#0b57d0}
+#ndlg form>button{min-height:52px;font-size:17px;justify-content:center;border-radius:26px}#ndlg .alt{border:1px solid var(--line)}#ndlg .row{justify-content:space-between;align-items:center}
 .sst{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.sst>b{width:28px;height:28px;border-radius:50%;background:#eef1f5;text-align:center;line-height:28px;font-size:14px}.sst button{grid-column:2;justify-self:start}.sst button:not(.pri){border:1px solid var(--line);border-radius:22px;padding:0 16px}.sst button:disabled{opacity:.4}.sp{margin:0;white-space:pre-line;color:var(--mute);overflow-wrap:anywhere}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .dlg input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;color:var(--ink)}
@@ -119,7 +120,7 @@ button[hidden]{display:none}
    <button id="here" title="Zum aktuellen Takt" aria-label="Zum aktuellen Takt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
    <button class="tog on" id="follow" aria-pressed="true">Mitlaufen</button>
    <button class="tog on" id="sharp" aria-pressed="true">Scharf</button>
-   <span class="fl"><input type="file" id="fileIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,application/pdf,.pdf" multiple><label for="fileIn" id="fileLbl">Dateien…</label></span>
+   <span class="fl"><input type="file" id="fileIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,application/pdf,.pdf,application/zip,.zip" multiple><label for="fileIn" id="fileLbl">Dateien…</label></span>
   </div>
  </div>
  <nav class="letters card" id="letGrid" aria-label="Zu Buchstabe springen"></nav>
@@ -145,7 +146,7 @@ button[hidden]{display:none}
   <span id="loopHint" class="hint"></span>
  </div>
  <div class="card sheet" id="sheet"><span>Tempo</span><input type="range" id="speed" min="40" max="100" step="5" value="100" aria-label="Tempo in Prozent"></div>
- <div class="fl" id="pdfBox" hidden><input type="file" id="pdfIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,application/pdf,.pdf" multiple><label for="pdfIn" id="pdfLbl">Noten…</label></div>
+ <div class="fl" id="pdfBox" hidden><input type="file" id="pdfIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,application/pdf,.pdf,application/zip,.zip" multiple><label for="pdfIn" id="pdfLbl">Noten…</label></div>
 </footer>
 <div class="lib" id="lib" hidden>
  <div class="lscroll" id="lscroll"><div class="lwrap">
@@ -157,12 +158,21 @@ button[hidden]{display:none}
  </div></div>
  <div class="lbar" id="lbarF"><div><select id="fComp" aria-label="Komponist"></select><select id="fProj" aria-label="Projekt"></select><select id="fPart" aria-label="Stimme"></select><button id="lsort">Sortieren</button><button class="pri" id="ladd">+ Noten</button></div></div>
  <div class="lbar" id="lbarS" hidden><div><button id="lall">Alle angezeigten</button><button id="ledit">Bearbeiten</button><button id="ldel">Löschen</button><button class="pri" id="ldone">Fertig</button></div></div>
- <input type="file" id="libIn" accept="application/pdf,.pdf,application/zip,.zip" multiple hidden>
+ <input type="file" id="libIn" accept="application/pdf,.pdf" multiple hidden>
+ <input type="file" id="zipIn" hidden>
 </div>
 <div class="view" id="view" hidden>
  <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><button class="tog" id="vsharp">Scharf</button><button id="vedit">Bearbeiten</button></div>
  <div class="vpages" id="vpages"></div>
 </div>
+<div class="dlg" id="ndlg" hidden><form onsubmit="return false">
+ <b>Noten hinzufügen</b>
+ <button type="button" class="pri" id="nZip">ZIP-Datei auswählen</button>
+ <p class="sp">Für viele Noten auf einmal. Im nächsten Fenster „Datei auswählen“ tippen und die ZIP-Datei antippen. Den Fortschritt siehst du dann hier in der App.</p>
+ <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
+ <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 9:00 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+</form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
  <p class="sp" id="sInfo"></p>
@@ -383,6 +393,7 @@ async function audioPiece(f){const n=pieceOf(f.name||"");if(n)return n;const d=a
 // Eine Auswahl für alles: MP3 und PDFs zusammen, Zuordnung nach Typ, Name und Länge
 const builtinPdf=f=>/brahms.*(klavierkonzert|piano.?concerto)|lady.?in.?the.?dark|weill.*horn/i.test((f.name||"").replace(/[_]+/g," "));
 async function takeFiles(files,forPiece){
+ const zips=files.filter(f=>/\.zip$/i.test(f.name||"")||/zip/.test(f.type||""));if(zips.length){await importPdfs(zips);files=files.filter(f=>!zips.includes(f));if(!files.length)return}
  const isPdf=f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name||"");
  const all=files.filter(isPdf),auds=files.filter(f=>!isPdf(f));
  const pdfs=forPiece?all:all.filter(builtinPdf),other=all.filter(f=>!pdfs.includes(f));
@@ -526,7 +537,7 @@ async function importPdfs(sel){
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
  let wake=null;try{wake=await navigator.wakeLock?.request("screen")}catch(e){}
  lstat("");$("lprog").hidden=false;$("lpA").textContent="Dateien werden gelesen …";$("lpB").textContent=$("lpC").textContent="";$("lpI").style.width="0";$("lpStop").disabled=false;
- let files=[];try{for(const f of sel){if(/\.zip$/i.test(f.name)||/zip/.test(f.type))files.push(...await zipList(f));else files.push({name:f.name,size:f.size,get:async()=>f})}}
+ let files=[];try{for(const f of sel){const k=new Uint8Array(await f.slice(0,4).arrayBuffer());if(k[0]===80&&k[1]===75&&!/\.pdf$/i.test(f.name))files.push(...await zipList(f));else files.push({name:f.name,size:f.size,get:async()=>f})}}
  catch(e){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}lstat(e.message||errName(e),true);return}
  if(!files.length){busy=false;$("lprog").hidden=true;lstat("Da waren keine PDFs drin.",true);return}
  const ges=files.reduce((a,f)=>a+f.size,0),t0=Date.now();let done=0,work=0;
@@ -617,8 +628,9 @@ $("sMake").onclick=()=>{if($("sMake").textContent==="Abbrechen"){sStop=true;retu
 $("sLoad").onclick=()=>$("sIn").click();$("sIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)loadSort(f)};
 $("libBtn").onclick=openLib;$("lclose").onclick=closeLib;
 $("lpStop").onclick=()=>{impStop=true;$("lpStop").disabled=true};
-$("ladd").onclick=()=>{if(busy)return;lstat("Das iPad kopiert die Auswahl zuerst selbst, so lange bleibt das Dateien-Fenster offen. Am schnellsten geht es mit einem ZIP: in der Dateien-App den Notenordner gedrückt halten → „Komprimieren“ und hier nur die ZIP-Datei wählen.");$("libIn").click()};
-$("libIn").addEventListener("cancel",()=>lstat(""));
+$("ladd").onclick=()=>{if(!busy)$("ndlg").hidden=false};$("nClose").onclick=()=>$("ndlg").hidden=true;
+$("nPdf").onclick=()=>{$("ndlg").hidden=true;$("libIn").click()};$("nZip").onclick=()=>{$("ndlg").hidden=true;$("zipIn").click()};
+$("zipIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
 $("libIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
 let qt;$("lq").oninput=()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)};
 for(const id of ["fComp","fProj","fPart"])$(id).onchange=renderLib;
@@ -635,7 +647,10 @@ $("vback").onclick=()=>{closeView();openLib()};$("vedit").onclick=()=>openDlg([v
 $("vsharp").onclick=()=>{toggleSharp();if(vdoc){const p=$("vpages"),r=p.scrollTop;freeView();layoutView(vratio);p.scrollTop=r}};
 
 applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
+if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&$("ndlg").hidden&&$("view").hidden){neu=false;location.reload()}};
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hatte){hatte=true;return}neu=true;los()});setInterval(los,4000);
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(g=>{const u=()=>g.update().catch(()=>{});u();document.addEventListener("visibilitychange",()=>{if(!document.hidden)u()})}).catch(()=>{})}
 }
 </script>
 </body>
