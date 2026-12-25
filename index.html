@@ -143,6 +143,8 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 #muteBtn.on{background:#fdeceb;color:#b3261e}
 #vno{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips+.chips{margin-top:8px}.chips.sub button{background:#f5f5f8;border-color:transparent}.chips.sub button.on{background:var(--acc)}
+#drop{position:fixed;inset:12px;z-index:50;border:3px dashed var(--acc);border-radius:28px;background:rgba(238,244,255,.94);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--acc);pointer-events:none}#drop[hidden],#nHow[hidden]{display:none}
+#nHelp{min-height:44px;padding:0 6px;color:var(--acc);font-weight:600}#nHow{background:#f5f5f8;border-radius:16px;padding:12px 14px}
 #optBtn,#vedit,.li .ed{font-size:22px;font-weight:700}
 </style>
 </head>
@@ -204,6 +206,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 </div>
 <div class="card ibar" id="ibar" role="toolbar" aria-label="Eintragen" hidden><div class="ipal" id="iPal"></div><div class="row" id="iCtx"></div><div class="row" id="iTools"></div></div>
 <div id="tip" role="status" hidden></div>
+<div id="drop" hidden><b>PDF hier loslassen</b></div>
 <div class="dlg" id="tdlg" hidden><form id="tform"><label>Text für die Noten<input type="text" id="tIn" autocomplete="off" maxlength="80"></label><div class="row"><button type="button" id="tNo">Abbrechen</button><button class="pri">Einfügen</button></div></form></div>
 <div class="dlg" id="mdlg" hidden><form class="menu" onsubmit="return false"><b id="mTitle"></b><button type="button" class="pri" id="mPdf">Als PDF verschicken</button><button type="button" id="mInk" hidden>Mit meinen Eintragungen verschicken</button><button type="button" id="mEdit">Titel und Stichwörter bearbeiten</button><button type="button" class="rot" id="mDel">Löschen</button><p class="sp" id="mStat" role="status" hidden></p><button type="button" id="mClose">Schließen</button></form></div>
 <div class="dlg" id="odlg" hidden><form class="menu" onsubmit="return false"><b>Einstellungen</b>
@@ -216,9 +219,19 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <b>Noten hinzufügen</b>
  <button type="button" class="pri" id="nZip">ZIP-Datei auswählen</button>
  <p class="sp">Für viele Noten auf einmal. Im nächsten Fenster „Datei auswählen“ tippen und die ZIP-Datei antippen. Den Fortschritt siehst du dann hier in der App.</p>
+ <button type="button" class="alt" id="nClip">Geteiltes PDF einfügen</button>
+ <p class="sp"><span id="nCs"></span> Für PDFs aus Mail, WhatsApp und anderen Apps. <button type="button" id="nHelp">So geht's</button></p>
+ <div class="sp" id="nHow" hidden><b>Einmal einrichten</b> (App „Kurzbefehle“, auf + tippen)
+1. Aktion „Archiv erstellen“ hinzufügen
+2. Aktion „Base64“ hinzufügen, auf Codieren
+3. Aktion „In die Zwischenablage kopieren“ hinzufügen
+4. In den Details (ⓘ) „Im Share-Sheet anzeigen“ einschalten und den Kurzbefehl „An Noten-App“ nennen
+
+<b>Danach jedes Mal</b>
+PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 9:15 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 9:24 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -490,7 +503,7 @@ $("prog").addEventListener("pointerdown",e=>{if(!hasAudio())return;target=null;c
 document.addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName)||inkOn||!st.pb||document.querySelector(".dlg:not([hidden])")||!$("lib").hidden||!$("view").hidden)return;if(e.code==="Space"){e.preventDefault();$("playBtn").click()}else if(e.key==="ArrowLeft")$("back").click()});
 
 // ---------- Bibliothek ----------
-const COMPOSERS=[["Bach","bach"],["Barber","barber"],["Bartók","bartok"],["Beethoven","beethoven"],["Bellini","bellini"],["Berlioz","berlioz"],["Bernstein","bernstein"],["Bizet","bizet"],["Borodin","borodin"],["Brahms","brahms"],["Britten","britten"],["Bruckner","bruckner"],["Chatschaturjan","chatschaturjan|khachaturian"],["Cherubini","cherubini"],["Chopin","chopin"],["Copland","copland"],["Danzi","danzi"],["Dauprat","dauprat"],["Debussy","debussy"],["de Meij","de ?meij"],["Donizetti","donizetti"],["Dukas","dukas"],["Dvořák","dvorak|dvorzak"],["Elgar","elgar"],["Fauré","faure"],["Franck","franck"],["Françaix","francaix"],["Gallay","gallay"],["Gershwin","gershwin"],["Glasunow","gla[sz]uno[wv]"],["Glière","gliere|glier"],["Gluck","gluck"],["Gounod","gounod"],["Grieg","grieg"],["Händel","handel|haendel"],["Haydn","haydn"],["Hindemith","hindemith"],["Holst","holst"],["Hummel","hummel"],["Humperdinck","humperdinck"],["Ibert","ibert"],["Janáček","janacek"],["John Williams","john williams|j ?williams"],["Kopprasch","kopprasch"],["Korngold","korngold"],["Lehár","lehar"],["Liszt","liszt"],["Lortzing","lortzing"],["Mahler","mahler"],["Márquez","marquez"],["Maxime Alphonse","maxime ?alphonse"],["Mendelssohn","mendelssohn"],["Milhaud","milhaud"],["Mozart","mozart"],["Mussorgsky","mu?o?uss?orgsk[yi]|musorgsk[yi]|mussorgski"],["Nicolai","nicolai"],["Nielsen","nielsen"],["Offenbach","offenbach"],["Orff","orff"],["Poulenc","poulenc"],["Prokofjew","prokofje[wv]|prokofiev|prokofieff"],["Puccini","puccini"],["Punto","punto"],["Rachmaninow","rach?k?maninoff?|rachmanino[wv]|rakhmaninov"],["Ravel","ravel"],["Reicha","reicha"],["Reinecke","reinecke"],["Rimski-Korsakow","rimsk[yi][ -]?korsako(w|v|ff)|rimsk[yi]"],["Rosetti","rosetti"],["Rossini","rossini"],["Saint-Saëns","saint[ -]?saens"],["Schostakowitsch","schostakowitsch|shostakovi(ch|tch)"],["Schubert","schubert"],["Schumann","schumann"],["Sibelius","sibelius"],["Smetana","smetana"],["Sousa","sousa"],["Sparke","sparke"],["Strauss","strauss?"],["Strawinsky","stra[wv]insk[yi]"],["Suppé","suppe"],["Telemann","telemann"],["Tschaikowsky","tschaikowsk[yij]+|tchaikovsk[yi]|chaikovsk[yi]|ciaikovski"],["Vaughan Williams","vaughan ?williams"],["Verdi","verdi"],["Vivaldi","vivaldi"],["Wagner","wagner"],["Weber","weber"],["Weill","weill"],["Whitacre","whitacre"]].map(([n,p])=>[n,new RegExp("(^|[^a-z])("+p+")(s?)($|[^a-z])")]);
+const COMPOSERS=[["Bach","bach"],["Barber","barber"],["Bartók","bartok"],["Beethoven","beethoven"],["Bellini","bellini"],["Berlioz","berlioz"],["Bernstein","bernstein"],["Bizet","bizet"],["Borodin","borodin"],["Brahms","brahms"],["Britten","britten"],["Bruckner","bruckner"],["Chatschaturjan","chatschaturjan|khachaturian"],["Cherubini","cherubini"],["Chopin","chopin"],["Copland","copland"],["Danzi","danzi"],["Dauprat","dauprat"],["Debussy","debussy"],["de Meij","de ?meij"],["Donizetti","donizetti"],["Dukas","dukas"],["Dvořák","dvorak|dvorzak"],["Elgar","elgar"],["Fauré","faure"],["Franck","franck"],["Françaix","francaix"],["Gallay","gallay"],["Gershwin","gershwin"],["Glasunow","gla[sz]uno[wv]"],["Glière","gliere|glier"],["Gluck","gluck"],["Gounod","gounod"],["Grieg","grieg"],["Händel","handel|haendel"],["Haydn","haydn"],["Hindemith","hindemith"],["Holst","holst"],["Hummel","hummel"],["Humperdinck","humperdinck"],["Ibert","ibert"],["Janáček","janacek"],["John Williams","john williams|j ?williams"],["Kopprasch","kopprasch"],["Korngold","korngold"],["Lehár","lehar"],["Liszt","liszt"],["Lortzing","lortzing"],["Mahler","mahler"],["Márquez","marquez"],["Maxime Alphonse","maxime ?alphonse"],["Mendelssohn","mendelssohn"],["Milhaud","milhaud"],["Mozart","mozart"],["Mussorgsky","mu?o?uss?orgsk[yi]|musorgsk[yi]|mussorgski"],["Nicolai","nicolai"],["Nielsen","nielsen"],["Offenbach","offenbach"],["Orff","orff"],["Poulenc","poulenc"],["Prokofjew","prokofje[wv]|prokofiev|prokofieff"],["Puccini","puccini"],["Punto","punto"],["Rachmaninow","rach?k?maninoff?|rachmanino[wv]|rakhmaninov"],["Ravel","ravel"],["Reicha","reicha"],["Reinecke","reinecke"],["Rimski-Korsakow","rimsk[yi][ -]?korsako(w|v|ff)|rimsk[yi]"],["Rosetti","rosetti"],["Rossini","rossini"],["Saint-Saëns","saint[ -]?saens"],["Schostakowitsch","schostakowitsch|shostakovi(ch|tch)"],["Schubert","schubert"],["Schumann","schumann"],["Sibelius","sibelius"],["Smetana","smetana"],["Sousa","sousa"],["Sparke","sparke"],["Franz Strauss","franz strauss?|strauss?[ _,-]+franz"],["Strauss","strauss?"],["Reed","reed"],["Barnes","barnes"],["de Haan","de ?haan"],["Maslanka","maslanka"],["Rudin","rudin"],["Navarro","navarro"],["Anderson","anderson"],["Shaw","shaw|fripper(y|ies)"],["Atterberg","atterberg"],["Bozza","bozza"],["Schönberg","sch(oe|o)nberg"],["Bläck Fööss","black fooss|veedel"],["Mackey","mackey"],["Menken","menken"],["Strawinsky","stra[wv]insk[yi]"],["Suppé","suppe"],["Telemann","telemann"],["Tschaikowsky","tschaikowsk[yij]+|tchaikovsk[yi]|chaikovsk[yi]|ciaikovski"],["Vaughan Williams","vaughan ?williams"],["Verdi","verdi"],["Vivaldi","vivaldi"],["Wagner","wagner"],["Weber","weber"],["Weill","weill"],["Whitacre","whitacre"]].map(([n,p])=>[n,new RegExp("(^|[^a-z])("+p+")(s?)($|[^a-z])")]);
 const KEYS=[["Konzert","[a-z]*konzert|concerto|concertino"],["Symphonie","s[iy]mphon(ie|y)|sinfoni[ea]"],["Ouvertüre","ouv[ea]rtu[e]?re|overture"],["Etüde","etu(e)?de[ns]?|etudes|studien?|studies|u(e)?bungen"],["Sonate","sonat[ea]|sonatine"],["Quintett","quintett?e?"],["Quartett","quartett?e?"],["Trio","trios?"],["Duett","duos?|duett?e?"],["Sextett","sextett?"],["Septett","septett?"],["Oktett","oktett|octet"],["Nonett","nonett?"],["Suite","suite"],["Serenade","serenade"],["Variationen","variation(s|en)?"],["Marsch","[a-z]*marsch|march"],["Walzer","walzer|waltz"],["Polka","polka"],["Romanze","romanze|romance"],["Rondo","rondo"],["Fantasie","fanta[sz]ie|fantasy"],["Divertimento","divertimento"],["Messe","messe|mass|requiem"],["Oper","oper|opera"],["Jazz","jazz|swing|blues|bossa|ragtime"],["Solo","solo"],["Orchesterstellen","orchesterstellen|excerpts?|probespiel"],["Tonleitern","tonleitern?|scales"],["Weihnachten","weihnacht[a-z]*|christmas|xmas|advent[a-z]*"],["Filmmusik","filmmusik|soundtrack|movie"]].map(([n,p])=>[n,new RegExp("(^|[^a-z])("+p+")($|[^a-z])")]);
 const plain=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss");
 const ROMN={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8};
@@ -519,7 +532,7 @@ function guess(name){
 
 const BUILTIN=[{id:"b:karneval",pi:"karneval",title:"Karneval-Ouvertüre",composer:"Dvořák",part:"Horn 1–4",tags:["Orchester","Ouvertüre"],project:""},{id:"b:brahms1",pi:"brahms1",title:"Klavierkonzert Nr. 1",composer:"Brahms",part:"Horn 1–4",tags:["Orchester","Konzert"],project:""},{id:"b:lady",pi:"lady",title:"Lady in the Dark",composer:"Weill",part:"Horn 1–4",tags:["Film & Musical"],project:""}];
 // Bereiche: wofür das Stück ist. Erkennung nach Dateiname, bekanntem Repertoire und Stimme
-const AREAS=["Solohorn","Etüden","Orchesterstellen","Hornensemble","Kammermusik","Orchester","Blasorchester","Film & Musical","Jazz & Pop","Klavier","Weihnachten"];
+const AREAS=["Solohorn","Etüden","Orchesterstellen","Hornensemble","Kammermusik","Orchester","Blasorchester","Film & Musical","Jazz & Pop","Karneval","Chor & Gesang","Klavier","Weihnachten","Theorie & Schule"];
 const ANDERE="klavier|piano|violin|geigen|cello|violoncello|floten|flote|flute|klarinetten|klarinette|clarinet|trompeten|trompete|trumpet|oboen|oboe|fagott|bassoon|posaunen|posaune|trombone|tuba|saxophon|saxofon|marimba|viola|bratschen|kontrabass|harfen|harfe|orgel|gitarren|akkordeon|doppel|tripel";
 const HO="(?:wald|natur)?(?:horn|horns|cor|corno)";
 const SOLO=[["mozart","konzert|concert|concerto|rondo|kv ?(412|417|447|495|371|370b?)"],["haydn","konzert|concerto"],["strauss","konzert(?!walzer)|concerto|nocturno|op ?1[13]?$|op ?11|op ?8|op ?13|andante|empfindungen|les adieux|theme and var|thema und var|introduktion|alphorn"],["rosetti|punto|telemann|forster|foerster|stich|graun|quantz|knechtl","konzert|concerto"],["gliere?|glier","konzert|concerto|intermezzo|nocturne|romance|romanze|op ?91|op ?35|stucke|pieces|valse"],["saint saens","morceau|romance|romanze|op ?94|op ?36|op ?67"],["hindemith","sonat|konzert|concerto"],["beethoven","op ?17|horn ?sonat"],["schumann","adagio (und|and|et|e|u) allegro|op ?70"],["weber","concertino|op ?45"],["poulenc","elegie|elegy"],["francaix","divertimento|canon"],["arnold","fantas|konzert|concerto"],["rheinberger","sonat|op ?178"],["danzi|ries|krufft|cherubini|turner|heiden|madsen","sonat|konzert|concerto"],["skrjabin|scriabin|skrjabin","romance|romanze"],["glasunow|glazunov|glasunov","reverie|traumerei|op ?24"],["rossini","prelude|rendez"],["britten","serenade"],["nielsen","canto"],["jacob","konzert|concerto"],["larsson","concertino"],["schubert","auf dem strom"],["chabrier","larghetto"],["bach","cello ?suite|suites?.*(cello|violoncello)"],["wilder","sonat|suite"],["bernstein","elegy"],["williams","horn ?(concerto|konzert)"],["kirchner","poemi|lamento"],["gounod","melod"],["mendelssohn","tarantella"],["faure","apres un reve"]].map(([a,b])=>[new RegExp("\\b("+a+")\\b"),new RegExp("\\b("+b+")")]);
@@ -543,6 +556,8 @@ function areas(name,part,composer,forms){const t=(" "+plain(name).replace(/[^a-z
  else if(pre("blasorchester|concert band|wind band|wind orchestra|symphonic band|sjbo|jugendblas|harmonie ?orkest|de meij|sparke|van der roost|alfred reed|grainger|ticheli|maslanka|hazo|whitacre|schwarz")||["Marsch","Polka"].some(f=>forms.includes(f)))out.push("Blasorchester");
  else if(n||["Symphonie","Ouvertüre","Oper","Messe"].some(f=>forms.includes(f))||pre("till eulenspiegel|don juan|heldenleben|zarathustra|alpensinfonie|scheherazade|bilder einer|pictures at|feuervogel|firebird|nussknacker|nutcracker|schwanensee|swan lake|peer gynt|planeten|planets|finlandia|romeo|carmen|slawische|ungarische|moldau|tannhauser|lohengrin|meistersinger|freischutz|oberon|hansel|bolero|daphnis|requiem|oratorium|passion|ballett|orchester"))out.push("Orchester");
  else if(part==="Klavier")out.push("Klavier");
+ if(has("veedel|koelle|kolle|kolsch|koelsch|karneval|rosenmontag|funken|trommelche|stammbaum|dom en")&&!has("klezmer|ouverture"))out.push("Karneval");
+ if(has("satb|sab|ssa|ttbb|chor|choir|gesang"))out.push("Chor & Gesang");
  if(forms.includes("Weihnachten"))out.push("Weihnachten");return out}
 const formsOf=s=>KEYS.filter(([,re])=>re.test(s)).map(k=>k[0]);
 const tagsFor=(name,part,composer)=>{const q=plain(cleanName(name)),f=formsOf(q);for(const [k,p] of [["Quintett","quintett"],["Quartett","quartett"],["Trio","horntrio|blasertrio|klaviertrio"],["Duett","hornduett"]])if(!f.includes(k)&&new RegExp(p).test(q))f.push(k);const a=areas(cleanName(name),part,composer,f),o=a.concat(FORMS.filter(x=>f.includes(x)));if(a[0]==="Solohorn"&&o.length===1)o.push("Solostück");return o};
@@ -627,7 +642,7 @@ async function importPdfs(sel){
  catch(e){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}lstat(e.message||errName(e),true);return}
  if(!files.length){busy=false;$("lprog").hidden=true;lstat("Da waren keine PDFs drin.",true);return}
  const ges=files.reduce((a,f)=>a+f.size,0),t0=Date.now();let done=0,work=0;
- const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[];let ok=0,dup=0,twins=0,i=0,row=0,stop="";
+ const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[],neu=[];let ok=0,dup=0,twins=0,i=0,row=0,stop="";
  for(const src of files){if(impStop){stop="Angehalten.";break}i++;done+=src.size;let f=src;
   $("lpI").style.width=(100*done/ges).toFixed(1)+"%";$("lpA").textContent=`${i} von ${files.length}`;$("lpB").textContent=src.name;
   if(have.has(f.name+"|"+f.size)){dup++;if(i%40===0)await new Promise(r=>setTimeout(r));continue}
@@ -639,13 +654,13 @@ async function importPdfs(sel){
    let e1;for(const w of [0,500,2000]){if(w)await new Promise(r=>setTimeout(r,w));try{await pdfPut(id,f);e1=null;break}catch(e){e1=e;if(e.name==="QuotaExceededError")break}}
    if(e1)throw e1;
    await tx(s=>s.put(meta,"libmeta-"+id));
-   LIB.push(meta);have.add(f.name+"|"+f.size);ok++;row=0}
+   LIB.push(meta);neu.push(id);have.add(f.name+"|"+f.size);ok++;row=0}
   catch(e){await pdfDel([id]);if(e&&e.message==="kein PDF"){fail.push(f.name+" (kein PDF)");continue}
    fail.push(f.name);row++;if(e&&e.name==="QuotaExceededError"){stop="Der Speicher ist voll.";break}
    if(row>=3){stop=`Das iPad nimmt gerade nichts mehr an (${errName(e)}${e&&e.message?": "+e.message:""}).`;break}}
   if(ok&&ok%50===0)renderLib()}
  if(!stop)try{$("lpA").textContent="Suche nach doppelten …";$("lpB").textContent=$("lpC").textContent="";twins+=await dropTwins()}catch(e){}
- busy=false;$("lprog").hidden=true;try{wake?.release()}catch(e){}renderLib();
+ busy=false;$("lprog").hidden=true;try{wake?.release()}catch(e){}if(neu.length<5)neu.filter(id=>LIB.some(x=>x.id===id)).forEach(used);renderLib();
  const rest=Math.max(0,files.length-i);
  lstat(`${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}${twins?`, ${twins} doppelte weggelassen`:""}. Insgesamt sind ${LIB.length} in der App.`+(stop==="Angehalten."?`\nAngehalten, ${rest} fehlen noch. Wähl zum Weitermachen dasselbe nochmal aus.`:stop?`\n${stop} Schließ die App ganz, öffne sie neu und wähle dieselben Dateien nochmal aus. Was schon drin ist, wird übersprungen (${rest+row} fehlen noch).`:"")+(!stop&&fail.length?`\nNicht gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!(stop&&stop!=="Angehalten."||fail.length))}
 // Bearbeiten
@@ -804,12 +819,17 @@ function hist(a,b){const D=cur(),q=D[a].pop();if(!q)return;D[b].push([q[0],D.pag
 // Bedienung
 const pos=(e,el)=>{const r=el.getBoundingClientRect(),k=1000/r.width;return[r1((e.clientX-r.left)*k),r1((e.clientY-r.top)*k)]};
 const tch=new Map();let pan=null;
+let vorher="pen",tap=null,tap1=null,penT=0;
+function swapEra(){const I=st.ink;if(I.tool==="era")I.tool=vorher;else{vorher=I.tool==="sel"?"pen":I.tool;I.tool="era"}save();if(selJ){const i=selJ.i;selJ=null;paint(i)}ibar();tip(I.tool==="era"?"Radierer":{pen:"Stift",mark:"Marker",sym:"Zeichen",text:"Text"}[I.tool],900)}
+function tapDown(e){tap=tch.size===1&&!act&&Date.now()-penT>500&&(e.width||0)<60?{id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}:null;if(!tap)tap1=null}
+function tapUp(e){const a=tap,n=Date.now();tap=null;if(!a||a.id!==e.pointerId||n-a.t>250||Math.hypot(e.clientX-a.x,e.clientY-a.y)>12){tap1=null;return}
+ if(tap1&&n-tap1.t<420&&Math.hypot(a.x-tap1.x,a.y-tap1.y)<60){tap1=null;swapEra()}else tap1={x:a.x,y:a.y,t:n}}
 function find(i,x,y,tol,only){const a=cur().pages[i]||[];for(let j=a.length-1;j>=0;j--)if((!only||only.includes(a[j].t))&&hit(a[j],x,y,tol))return j;return -1}
 function inkDown(e){if(!inkOn||e.button>0||!cur()?.ok)return;
- if(e.pointerType==="pen"&&!st.ink.pen){st.ink.pen=true;st.ink.finger=false;save();ibar();tip("Stift erkannt: Mit dem Stift schreibst du, mit dem Finger verschiebst du die Seite.",5000)}
- if(e.pointerType==="touch"){tch.set(e.pointerId,[e.clientX,e.clientY]);if(!st.ink.finger)return;
+ if(e.pointerType==="pen"&&!st.ink.pen){st.ink.pen=true;st.ink.finger=false;save();ibar();tip("Stift erkannt: Der Stift schreibt, der Finger verschiebt die Seite. Doppelt mit dem Finger tippen: Radierer und zurück.",7000)}
+ if(e.pointerType==="touch"){tch.set(e.pointerId,[e.clientX,e.clientY]);if(!st.ink.finger){tapDown(e);return}
   if(tch.size===2&&!(act&&act.pen)){if(act){const i=act.i;act=null;paint(i)}pan=mid();return}if(tch.size>1)return}
- if(act)return;const el=e.target.closest?.(".page,.vp");if(!el)return;const i=pageEls().indexOf(el);if(i<0)return;
+ if(e.pointerType==="pen")tap=tap1=null;if(act)return;const el=e.target.closest?.(".page,.vp");if(!el)return;const i=pageEls().indexOf(el);if(i<0)return;
  const [x,y]=pos(e,el),T=st.ink.tool,I=st.ink;try{root().setPointerCapture(e.pointerId)}catch(_){}
  act={id:e.pointerId,el,i,x,y,pen:e.pointerType==="pen",tool:T,hide:null,it:null};
  const grab=j=>{const it=cur().pages[i][j],old=selJ;selJ={i,j};act.tool="sel";act.hide=j;act.o=act.it=it;if(old&&old.i!==i)paint(old.i);paint(i,it);ibar()};
@@ -830,7 +850,7 @@ function inkMove(e){if(!inkOn)return;if(tch.has(e.pointerId)){tch.set(e.pointerI
  if(act.new&&act.tool==="text")return;if(!act.it)return;
  if(!act.mv&&Math.hypot(dx,dy)<3)return;act.mv=true;
  if(act.tool!=="sel"&&(act.it.t==="h"||act.it.t==="s"))act.it=Object.assign({},act.it,{x2:x,y2:Math.abs(dy)<14?act.o.y:y});else act.it=moved(act.o,dx,dy);paint(act.i,act.it)}
-function inkUp(e,cancel){tch.delete(e.pointerId);if(tch.size<2)pan=null;if(!act||e.pointerId!==act.id)return;const A=act,i=A.i,a=cur().pages[i]||[];act=null;
+function inkUp(e,cancel){if(e.pointerType==="pen")penT=Date.now();else if(!st.ink.finger){if(cancel)tap=tap1=null;else tapUp(e)}tch.delete(e.pointerId);if(tch.size<2)pan=null;if(!act||e.pointerId!==act.id)return;const A=act,i=A.i,a=cur().pages[i]||[];act=null;
  if(cancel){paint(i);return}
  if(A.live)return commit(i,a.concat(A.it));
  if(A.tool==="era"){if(A.a.length!==A.n){selJ=null;commit(i,A.a)}else paint(i);return}
@@ -879,9 +899,10 @@ $("iCtx").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.
  save();ibar()};
 $("iPal").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;st.ink.k=b.dataset.k;save();if(selJ){const i=selJ.i;selJ=null;paint(i)}ibar();if(/^[hs]/.test(st.ink.k))once("drag","Gabeln und Bögen ziehst du vom Anfang bis zum Ende.")};
 $("iTools").onclick=e=>{const b=e.target.closest("button");if(!b)return;const {t,a}=b.dataset;
- if(t){st.ink.tool=t;save();if(selJ&&t!=="sel"){const i=selJ.i;selJ=null;paint(i)}if(t==="sym")once("sym","Zeichen wählen, dann in die Noten tippen. Gedrückt halten und ziehen verschiebt es.")}
+ if(t==="era")swapEra();
+ else if(t){st.ink.tool=t;save();if(selJ&&t!=="sel"){const i=selJ.i;selJ=null;paint(i)}if(t==="sym")once("sym","Zeichen wählen, dann in die Noten tippen. Gedrückt halten und ziehen verschiebt es.")}
  else if(a==="undo")hist("undo","redo");else if(a==="redo")hist("redo","undo");else if(a==="lupe")setZoom(!zoomed);
- else if(a==="fin"){st.ink.finger=!st.ink.finger;save();tip(st.ink.finger?"Der Finger schreibt jetzt. Mit zwei Fingern verschiebst du die Seite.":"Nur der Stift schreibt. Mit dem Finger verschiebst du die Seite.")}
+ else if(a==="fin"){st.ink.finger=!st.ink.finger;save();tip(st.ink.finger?"Der Finger schreibt jetzt. Mit zwei Fingern verschiebst du die Seite.":"Nur der Stift schreibt. Mit dem Finger verschiebst du die Seite, doppelt tippen wechselt zum Radierer und zurück.")}
  else if(a==="done")inkOff();ibar()};
 function setZoom(z){if(z===zoomed)return;const r=root(),i=curPage(),el=pageEls()[i];if(!el){zoomed=false;return}const a=el.getBoundingClientRect(),c=r.getBoundingClientRect(),fy=(c.top+c.height*.35-a.top)/a.width;zoomed=z;document.body.classList.toggle("zoom",z);const b=el.getBoundingClientRect();r.scrollTop+=b.top+fy*b.width-(c.top+c.height*.35);r.scrollLeft=z?(b.width-c.width)/2:0}
 async function inkStart(){if(inkOn)return;if(!pageEls().length||(!viewing()&&P.local&&!scans[sk(P.id,P.parts[partIdx()].n)])){tip("Hier sind noch keine Noten geladen.");return}
@@ -969,6 +990,23 @@ async function send(btn,ink){const id=menuId;try{if(!mFile||mFile.ink!==ink){$("
  catch(e){$("mPdf").disabled=$("mInk").disabled=false;if(e?.name==="AbortError"){mstat("");return}if(e?.name==="NotAllowedError"&&mFile){btn.textContent="PDF ist fertig, jetzt verschicken";mstat("");return}mstat("Das hat nicht geklappt: "+(e.message||errName(e)))}}
 $("mPdf").onclick=()=>send($("mPdf"),false);$("mInk").onclick=()=>send($("mInk"),true);
 $("mClose").onclick=()=>$("mdlg").hidden=true;$("mEdit").onclick=()=>{$("mdlg").hidden=true;openDlg([menuId])};$("mDel").onclick=()=>{$("mdlg").hidden=true;removeItems([menuId])};
+// ---------- PDFs aus anderen Apps: Zwischenablage (Kurzbefehl), Einsetzen, Reinziehen ----------
+const b64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+function clipFiles(t){t=String(t||"").trim();if(t[0]==="{")return[new File([t],"Sortierung.json",{type:"application/json"})];
+ t=t.replace(/^data:[^,]*,/,"").replace(/\s+/g,"").replace(/-/g,"+").replace(/_/g,"/");if(t.length<40||/[^A-Za-z0-9+/=]/.test(t))return[];
+ // mehrere aneinandergehängte Dateien: jede fängt mit %PDF- oder PK an, davor steht meist =
+ const teile=t.split(/(?<==)(?=[A-Za-z0-9])/),out=[];const d=new Date(),z=n=>String(n).padStart(2,"0"),nm=`Geteilt ${z(d.getDate())}.${z(d.getMonth()+1)}. ${z(d.getHours())}.${z(d.getMinutes())}`;
+ for(const p of teile){let u;try{u=b64(p)}catch(e){continue}const k=String.fromCharCode(...u.slice(0,5));if(k==="%PDF-")out.push(new File([u],`${nm}${out.length?" "+(out.length+1):""}.pdf`,{type:"application/pdf"}));else if(k.startsWith("PK"))out.push(new File([u],nm+".zip",{type:"application/zip"}))}
+ return out}
+async function takeClip(t){const f=clipFiles(t);if(!f.length)return false;if(f[0].type==="application/json"){await loadSort(f);await openLib();lstat($("sStat").textContent);return true}await importPdfs(f);return true}
+$("nClip").onclick=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch(e){$("nCs").textContent="Das iPad hat die Zwischenablage nicht freigegeben. Tippe nochmal und dann auf „Einsetzen“.";return}
+ $("nCs").textContent="Wird gelesen …";if(await takeClip(t)){$("nCs").textContent="";$("ndlg").hidden=true}else $("nCs").textContent="In der Zwischenablage ist kein PDF. Teile es zuerst über den Kurzbefehl."};
+$("nHelp").onclick=()=>{$("nHow").hidden=!$("nHow").hidden};
+document.addEventListener("paste",async e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName||""))return;const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();$("ndlg").hidden=true;takeFiles(f);return}takeClip(e.clipboardData?.getData("text/plain"))});
+const mitDatei=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+document.addEventListener("dragover",e=>{if(mitDatei(e)){e.preventDefault();e.dataTransfer.dropEffect="copy";$("drop").hidden=false}});
+for(const n of ["dragleave","dragend"])document.addEventListener(n,e=>{if(!e.relatedTarget)$("drop").hidden=true});
+document.addEventListener("drop",e=>{$("drop").hidden=true;const f=[...(e.dataTransfer?.files||[])];if(!f.length)return;e.preventDefault();$("ndlg").hidden=true;if(viewing())closeView();inkOff();takeFiles(f)});
 
 au.muted=st.mute;document.body.classList.toggle("nopb",!st.pb);applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
 // Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
