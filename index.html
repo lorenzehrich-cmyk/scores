@@ -85,7 +85,7 @@ button[hidden]{display:none}
 .chips button,.lbar button,.lbar select{min-height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;padding:0 14px}
 .chips button.on,.lbar .pri,.lbar select.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .lsec{font-size:13px;font-weight:700;color:var(--mute);margin:22px 0 10px}
-.li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:20px;margin-bottom:10px;padding:6px 8px 6px 4px;content-visibility:auto;contain-intrinsic-size:auto 76px}
+.li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:20px;margin-bottom:10px;padding:6px 8px 6px 4px;content-visibility:auto;contain-intrinsic-size:auto 62px}
 .li.sel{border-color:var(--acc);background:#eef4ff}
 .li .open{flex:1;display:block;text-align:left;border-radius:16px;padding:8px 14px;white-space:normal;overflow-wrap:anywhere}
 .li b{display:block;font-size:18px;font-weight:600}.li small{display:block;font-size:14px;color:var(--mute);margin-top:3px}
@@ -147,6 +147,8 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 #muteBtn.on{background:#fdeceb;color:#b3261e}
 #vno{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips+.chips{margin-top:8px}.chips.sub button{background:#f5f5f8;border-color:transparent}.chips.sub button.on{background:var(--acc)}
+
+.seg2{display:inline-flex;background:#f0f0f4;border-radius:24px;padding:3px;margin-top:14px}.seg2 button{min-height:44px;border-radius:21px;padding:0 18px;color:var(--mute)}.seg2 button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 5px rgba(0,0,0,.14)}.chips small{opacity:.65;margin-left:3px}
 #drop{position:fixed;inset:12px;z-index:50;border:3px dashed var(--acc);border-radius:28px;background:rgba(238,244,255,.94);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--acc);pointer-events:none}#drop[hidden],#nHow[hidden]{display:none}
 #nHelp{min-height:44px;padding:0 6px;color:var(--acc);font-weight:600}#nHow{background:#f5f5f8;border-radius:16px;padding:12px 14px}
 #optBtn,#vedit,.li .ed{font-size:22px;font-weight:700}
@@ -196,7 +198,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
   <div class="lhead"><input class="lsearch" id="lq" type="search" placeholder="Stück, Komponist oder Stichwort" aria-label="Suchen"><button id="lsel">Auswählen</button><button id="lclose" aria-label="Schließen">✕</button></div>
   <div class="lprog" id="lprog" hidden><div class="lpt"><b id="lpA"></b><button id="lpStop">Anhalten</button></div><div class="lpb"><i id="lpI"></i></div><div class="lpt"><span id="lpB"></span><span id="lpC"></span></div></div>
   <div class="lstat" id="lstat" role="status" hidden></div>
-  <div class="chips" id="lchips"></div><div class="chips sub" id="lchips2" hidden></div>
+  <div class="seg2" id="lmode" role="tablist"><button role="tab" data-l="art">Nach Art</button><button role="tab" data-l="projekt">Nach Projekt</button></div><div class="chips" id="lchips"></div><div class="chips sub" id="lchips2" hidden></div>
   <div id="llist"></div>
  </div></div>
  <div class="lbar" id="lbarF"><div><select id="fComp" aria-label="Komponist"></select><select id="fProj" aria-label="Projekt"></select><select id="fPart" aria-label="Stimme"></select><button id="lsort">Sortieren</button><button class="pri" id="ladd">+ Noten</button></div></div>
@@ -238,7 +240,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 9:49 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 10:06 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -255,7 +257,7 @@ PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einf�
  <label id="dTitleL">Titel<input type="text" id="dTitle"></label>
  <label>Komponist<input type="text" id="dComp" list="compList" autocomplete="off"></label><datalist id="compList"></datalist>
  <label>Stimme<input type="text" id="dPart"></label>
- <label>Projekt<input type="text" id="dProj"></label>
+ <label>Projekt (mehrere mit Semikolon trennen)<input type="text" id="dProj" list="projList" autocomplete="off"></label><datalist id="projList"></datalist>
  <label>Stichwörter (antippen oder selbst schreiben, mit Komma trennen)<input type="text" id="dTags"></label><div class="arow" id="dAreas"></div>
  <div class="row"><button type="button" id="dDel">Löschen</button><button type="button" id="dCancel">Abbrechen</button><button class="pri">Speichern</button></div>
 </form></div>
@@ -537,7 +539,7 @@ function guess(name){
  const seg=base.split(/\s+[-–—]\s+/),keep=seg.filter(x=>{const p=plain(x);const onlyC=COMPOSERS.some(([,re])=>re.test(p))&&p.replace(/[^a-z ]/g," ").trim().split(/\s+/).length<=2&&!KEYS.some(([,re])=>re.test(p));const onlyP=guessPart(p)&&/^((f|es|eb) ?)?([1-8]\.? ?)?(wald|french )?(solo ?horn|horn ?solo|horn|hrn|hn|cor|corno|klavier|piano|partitur)( (in )?(f|es|eb))?( ?([1-8]|i{1,3}|iv))?$/.test(p.trim());return !onlyC&&!onlyP});
  return {title:(keep.length?keep.join(" – "):base)||"PDF",composer,part,tags,project:""}}
 
-const BUILTIN=[{id:"b:karneval",pi:"karneval",title:"Karneval-Ouvertüre",composer:"Dvořák",part:"Horn 1–4",tags:["Orchester","Ouvertüre"],project:""},{id:"b:brahms1",pi:"brahms1",title:"Klavierkonzert Nr. 1",composer:"Brahms",part:"Horn 1–4",tags:["Orchester","Konzert"],project:""},{id:"b:lady",pi:"lady",title:"Lady in the Dark",composer:"Weill",part:"Horn 1–4",tags:["Film & Musical"],project:""}];
+const BUILTIN=[{id:"b:karneval",pi:"karneval",title:"Karneval-Ouvertüre",composer:"Dvořák",part:"Horn 1–4",tags:["Orchester","Ouvertüre"],project:"Junge Sinfoniker 2026/27"},{id:"b:brahms1",pi:"brahms1",title:"Klavierkonzert Nr. 1",composer:"Brahms",part:"Horn 1–4",tags:["Orchester","Konzert"],project:"Junge Sinfoniker 2026/27"},{id:"b:lady",pi:"lady",title:"Lady in the Dark",composer:"Weill",part:"Horn 1–4",tags:["Film & Musical"],project:"Junge Sinfoniker 2026/27"}];
 // Bereiche: wofür das Stück ist. Erkennung nach Dateiname, bekanntem Repertoire und Stimme
 const AREAS=["Solohorn","Etüden","Orchesterstellen","Hornensemble","Kammermusik","Orchester","Blasorchester","Film & Musical","Jazz & Pop","Karneval","Chor & Gesang","Klavier","Weihnachten","Theorie & Schule"];
 const ANDERE="klavier|piano|violin|geigen|cello|violoncello|floten|flote|flute|klarinetten|klarinette|clarinet|trompeten|trompete|trumpet|oboen|oboe|fagott|bassoon|posaunen|posaune|trombone|tuba|saxophon|saxofon|marimba|viola|bratschen|kontrabass|harfen|harfe|orgel|gitarren|akkordeon|doppel|tripel";
@@ -583,11 +585,14 @@ function lstat(t,bad){const el=$("lstat");el.textContent=t;el.classList.toggle("
 const unsorted=x=>!x.tags.length;
 const items=()=>BUILTIN.concat(LIB.slice().sort((a,b)=>(a.composer||"\uffff").localeCompare(b.composer||"\uffff","de")||a.title.localeCompare(b.title,"de",{numeric:true})));
 const recIds=new Set();const hasRec=x=>x.pi?(urls[x.pi]||marks()[dbKey(x.pi)]):recIds.has(x.id);
-const sub=x=>[x.composer||(unsorted(x)?"Ohne Stichwort":""),x.project,x.part].filter(Boolean).join(" · ")||x.tags.join(" · ");
+const projs=x=>String(x.project||"").split(";").map(s=>s.trim()).filter(Boolean);
+// neueste Projekte zuerst: Jahr und Jahreszeit aus dem Namen
+const pzeit=p=>{const j=p.match(/(20\d\d)(?:\/(\d\d))?/);if(!j)return 0;const y=j[2]?2000+ +j[2]:+j[1],q=plain(p);return y+(j[2]?.02:/feb/.test(q)?.12:/marz/.test(q)?.2:/fruh|april|mai/.test(q)?.35:/juni/.test(q)?.45:/juli/.test(q)?.5:/sommer/.test(q)?.6:/stadtfest/.test(q)?.68:/herbst/.test(q)?.82:/nov/.test(q)?.88:/dez/.test(q)?.95:/bis /.test(q)?0:.3)};
+const sub=x=>[x.composer||(unsorted(x)?"Ohne Stichwort":""),x.part,projs(x).join(", ")].filter(Boolean).join(" · ")||x.tags.join(" · ");
 function matches(x){
  const c=$("fComp").value,p=$("fProj").value,h=$("fPart").value;
  if(c&&(c==="?"?x.composer:x.composer!==c))return false;
- if(p&&x.project!==p)return false;if(h&&x.part!==h)return false;
+ if(p&&!projs(x).includes(p))return false;if(h&&x.part!==h)return false;
  if(chip==="?rec"){if(!hasRec(x))return false}else if(chip==="?dup"){if(!dupIds.has(x.id))return false}else if(chip==="?uns"){if(!unsorted(x))return false}else if(chip&&!x.tags.includes(chip))return false;if(chip2&&!x.tags.includes(chip2))return false;
  const q=plain($("lq").value).trim();if(q){const hay=plain([x.title,x.composer||"unsortiert",x.part,x.project,x.tags.join(" ")].join(" "));if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}
  return true}
@@ -596,14 +601,15 @@ function fill(id,label,vals,extra=""){const el=$(id),v=el.value;el.innerHTML=`<o
 function renderLib(){
  const all=items();findDup();
  fill("fComp","Komponist",all.map(x=>x.composer),all.some(x=>!x.composer)?'<option value="?">Unsortiert</option>':"");
- fill("fProj","Projekt",all.map(x=>x.project));fill("fPart","Stimme",all.map(x=>x.part));
+ fill("fProj","Projekt",all.flatMap(projs));fill("fPart","Stimme",all.map(x=>x.part));
  const cnt={};all.forEach(x=>x.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
  const chips=[["","Alle"],...AREAS.filter(t=>cnt[t]).map(t=>[t,t])],known=new Set(AREAS.concat(FORMS,"Solostück")),extra=Object.keys(cnt).filter(t=>!known.has(t)).sort((a,b)=>cnt[b]-cnt[a]).slice(0,5);extra.forEach(t=>chips.push([t,t]));
  const rest=all.filter(x=>!x.tags.length).length;if(rest)chips.push(["?uns","Ohne Stichwort"]);if(dupIds.size)chips.push(["?dup","Doppelt?"]);else if(chip==="?dup")chip="";if(st.pb&&all.some(hasRec))chips.push(["?rec","mit Aufnahme"]);
  if(!chips.some(c=>c[0]===chip)){chip="";chip2=""}
  const c2={};if(AREAS.includes(chip))all.forEach(x=>{if(x.tags.includes(chip))x.tags.forEach(t=>{if(t!==chip)c2[t]=(c2[t]||0)+1})});const L2=Object.keys(c2).sort((a,b)=>c2[b]-c2[a]).slice(0,8);if(chip2&&!L2.includes(chip2))chip2="";
  $("lchips2").hidden=!L2.length;$("lchips2").innerHTML=L2.map(t=>`<button data-c="${esc(t)}" class="${chip2===t?"on":""}">${esc(t)} ${c2[t]}</button>`).join("");
- $("lchips").innerHTML=chips.map(([v,l])=>`<button data-c="${esc(v)}" class="${chip===v?"on":""}">${esc(l)}</button>`).join("");
+ const pm=st.lm==="projekt",pc={};if(pm)all.forEach(x=>projs(x).forEach(p=>pc[p]=(pc[p]||0)+1));const pl=Object.keys(pc).sort((a,b)=>pzeit(b)-pzeit(a)||a.localeCompare(b,"de"));$("lmode").querySelectorAll("button").forEach(b=>{const on=(b.dataset.l==="projekt")===pm;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+ if(pm){$("lchips2").hidden=true;const cur=$("fProj").value;$("lchips").innerHTML=pl.length?`<button data-p="" class="${cur?"":"on"}">${cur?"← Alle Projekte":"Alle"}</button>`+pl.filter(p=>!cur||p===cur).map(p=>`<button data-p="${esc(p)}" class="${cur===p?"on":""}">${esc(p)} <small>${pc[p]}</small></button>`).join(""):`<span class="sp">Noch keine Projekte. Trag sie bei einem Stück über ⋯ ein.</span>`}else $("lchips").innerHTML=chips.map(([v,l])=>`<button data-c="${esc(v)}" class="${chip===v?"on":""}">${esc(l)}</button>`).join("");
  const list=(chip==="?dup"?all.slice().sort((a,b)=>stem({file:a.file||""}).localeCompare(stem({file:b.file||""}))):all).filter(matches),plainView=!chip&&!$("lq").value.trim()&&!$("fComp").value&&!$("fProj").value&&!$("fPart").value&&!selMode;
  const rec=plainView?recent().map(id=>all.find(x=>x.id===id)).filter(Boolean):[];
  $("llist").innerHTML=(rec.length?`<div class="lsec">ZULETZT GEÖFFNET</div>${rec.map(card).join("")}`:"")+`<div class="lsec">${plainView?"ALLE STÜCKE":"TREFFER"} · ${list.length}</div>`+list.map(card).join("");
@@ -675,7 +681,7 @@ let editing=[];
 function openDlg(ids){editing=LIB.filter(x=>ids.includes(x.id));if(!editing.length)return;const one=editing.length===1,x=editing[0];
  $("dhead").textContent=one?"Bearbeiten":`${editing.length} Stücke bearbeiten (leere Felder bleiben, Stichwörter kommen dazu)`;
  $("dTitleL").hidden=!one;$("dTitle").value=one?x.title:"";$("dComp").value=one?x.composer:"";$("dPart").value=one?x.part:"";$("dProj").value=one?x.project:"";$("dTags").value=one?x.tags.join(", "):"";
- $("dAreas").innerHTML=AREAS.map(a=>`<button type="button" data-a="${esc(a)}">${esc(a)}</button>`).join("");areaOn();$("compList").innerHTML=COMPOSERS.map(c=>`<option value="${esc(c[0])}">`).join("");$("dlg").hidden=false}
+ $("dAreas").innerHTML=AREAS.map(a=>`<button type="button" data-a="${esc(a)}">${esc(a)}</button>`).join("");areaOn();$("projList").innerHTML=[...new Set(LIB.flatMap(projs))].sort((a,b)=>pzeit(b)-pzeit(a)).map(p=>`<option value="${esc(p)}">`).join("");$("compList").innerHTML=COMPOSERS.map(c=>`<option value="${esc(c[0])}">`).join("");$("dlg").hidden=false}
 const tagIn=()=>$("dTags").value.split(",").map(s=>s.trim()).filter(Boolean),areaOn=()=>{const t=tagIn();$("dAreas").querySelectorAll("button").forEach(b=>{const on=t.includes(b.dataset.a);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
 $("dAreas").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const t=tagIn(),a=b.dataset.a;$("dTags").value=(t.includes(a)?t.filter(x=>x!==a):[a,...t]).join(", ");areaOn()};$("dTags").oninput=areaOn;
 $("dform").onsubmit=async e=>{e.preventDefault();const one=editing.length===1,v=id=>$(id).value.trim(),tags=v("dTags").split(",").map(s=>s.trim()).filter(Boolean);
@@ -688,12 +694,12 @@ async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses 
 // Anzeige eigener PDFs: Seiten erst rendern, wenn sie in die Nähe kommen
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
 const renderWidth=(vw,vh,cssW)=>{const want=st.scharf?Math.min(2600,Math.max(2000,Math.round(cssW*(window.devicePixelRatio||1)*1.4))):1400;return Math.min(want,Math.floor(Math.sqrt(16e6*vw/vh)))};
-function freeView(){vgen++;vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
+let vtask=null;function freeView(){vgen++;try{vtask?.cancel()}catch(e){}vtask=null;vchain=Promise.resolve();vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
 function closeView(){$("cpop").hidden=true;inkOff();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true}
 async function drawPage(el,gen){if(gen!==vgen||!el.dataset.near||el.querySelector("canvas"))return;
  const pg=await vdoc.getPage(+el.dataset.n);if(gen!==vgen)return;const v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:renderWidth(v1.width,v1.height,el.clientWidth)/v1.width});
  const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
- await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;if(gen!==vgen||!el.dataset.near){c.width=c.height=0;return}const vi=el.querySelector(".vi");if(!vi)return;vi.prepend(c);el.dataset.q=v1.height/v1.width;const kb=viewId+":"+el.dataset.n;if(!boxes[kb])try{boxes[kb]=findBox(c)}catch(e){}const rr=$("vpages"),vor=el.offsetHeight,ueb=el.getBoundingClientRect().bottom<=rr.getBoundingClientRect().top+4;fitOne(el);if(ueb)rr.scrollTop+=el.offsetHeight-vor}
+ vtask=pg.render({canvasContext:c.getContext("2d"),viewport:vp});try{await vtask.promise}catch(e){c.width=c.height=0;if(gen!==vgen)return;throw e}if(gen!==vgen||!el.dataset.near){c.width=c.height=0;return}const vi=el.querySelector(".vi");if(!vi)return;vi.prepend(c);el.dataset.q=v1.height/v1.width;const kb=viewId+":"+el.dataset.n;if(!boxes[kb])try{boxes[kb]=findBox(c)}catch(e){}const rr=$("vpages"),vor=el.offsetHeight,ueb=el.getBoundingClientRect().bottom<=rr.getBoundingClientRect().top+4;fitOne(el);if(ueb)rr.scrollTop+=el.offsetHeight-vor}
 function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle("scharf",st.scharf);$("vsharp").classList.toggle("on",st.scharf);cUi();
  box.innerHTML=Array.from({length:vdoc.numPages},(_,i)=>`<div class="vp" data-n="${i+1}" style="aspect-ratio:${ratio}"><div class="vi"></div></div>`).join("");
  vobs=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){el.dataset.near="1";vchain=vchain.then(()=>drawPage(el,gen)).catch(err=>{if(gen===vgen)el.textContent="Seite nicht darstellbar."})}else{delete el.dataset.near;const c=el.querySelector("canvas");if(c){c.width=c.height=0;c.remove()}}}),{root:box,rootMargin:"100% 0px"});
@@ -729,6 +735,7 @@ async function shareList(){if(!sFiles.length)return;
 async function loadSort(files){if(!libLoaded)await loadLib();const T=v=>String(v??"").trim().slice(0,200);let n=0,miss=0,ch=[];
  try{for(const f of files){const d=JSON.parse(await f.text());if(d.typ!=="horn-sortierung"||!Array.isArray(d.eintraege))throw new Error(`${f.name} ist keine Sortierung.`);
    for(const e of d.eintraege){const x=LIB.find(q=>q.id===e.id)||LIB.find(q=>q.file===e.datei&&q.size===e.groesse);if(!x){miss++;continue}
+    if(d.schonend&&x.title!==guess(x.file).title){ch.push(Object.assign({},x,{project:e.projekt!=null?T(e.projekt):x.project}));n++;continue}
     ch.push(Object.assign({},x,{title:T(e.titel)||x.title,composer:T(e.komponist),part:T(e.stimme),project:T(e.projekt),tags:Array.isArray(e.tags)?[...new Set(e.tags.map(T).filter(Boolean))].slice(0,12):x.tags}));n++}}
   if(ch.length)await tx(s=>ch.forEach(m=>s.put(m,"libmeta-"+m.id)));const M=new Map(ch.map(m=>[m.id,m]));LIB=LIB.map(x=>M.get(x.id)||x);renderLib();
   sstat(`✓ ${n} PDFs sortiert.${miss?` ${miss} Einträge gehören zu PDFs, die hier nicht geladen sind.`:""}`)}
@@ -744,7 +751,8 @@ $("zipIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.lengt
 $("libIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
 let qt;$("lq").oninput=()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)};
 for(const id of ["fComp","fProj","fPart"])$(id).onchange=renderLib;
-$("lchips").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;chip=chip===b.dataset.c?"":b.dataset.c;chip2="";renderLib()};
+$("lmode").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||st.lm===b.dataset.l)return;st.lm=b.dataset.l;save();chip=chip2="";$("fProj").value="";renderLib()};
+$("lchips").onclick=e=>{const q=e.target.closest("[data-p]");if(q){$("fProj").value=$("fProj").value===q.dataset.p?"":q.dataset.p;renderLib();return}const b=e.target.closest("[data-c]");if(!b)return;chip=chip===b.dataset.c?"":b.dataset.c;chip2="";renderLib()};
 $("lchips2").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;chip2=chip2===b.dataset.c?"":b.dataset.c;renderLib()};
 $("llist").onclick=e=>{const c=e.target.closest(".li");if(!c)return;const id=c.dataset.id;
  if(e.target.closest(".ed"))return openMenu(id);
