@@ -288,8 +288,21 @@ const MARK="horn-saved";
 const marks=()=>{try{return JSON.parse(localStorage.getItem(MARK))||{}}catch(e){return {}}};
 const setMark=(key,v)=>{try{const m=marks();if(v)m[key]=v;else delete m[key];localStorage.setItem(MARK,JSON.stringify(m))}catch(e){}};
 const limit=(p,ms=15000)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new DOMException("keine Antwort","TimeoutError")),ms))]);
-async function dbGet(key){const db=await limit(idb());return limit(new Promise((res,rej)=>{const q=db.transaction("f").objectStore("f").get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}
-async function dbPut(key,val){const db=await limit(idb());return limit(new Promise((res,rej)=>{const t=db.transaction("f","readwrite");t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new DOMException("abgebrochen","AbortError"));t.objectStore("f").put(val,key)}),60000)}
+// Eine gemeinsame Verbindung. Bricht iPadOS sie ab, wird sie neu aufgebaut und der Zugriff wiederholt.
+let dbc=null;
+async function conn(){if(!dbc){dbc=await limit(idb());dbc.onclose=()=>dbc=null;dbc.onversionchange=()=>{try{dbc.close()}catch(e){}dbc=null}}return dbc}
+async function withDb(fn,ms){let err;for(const w of [0,300,1200,3000]){if(w)await new Promise(r=>setTimeout(r,w));
+  try{const db=await conn();return await limit(new Promise((res,rej)=>fn(db,res,rej)),ms)}
+  catch(e){err=e;if(e&&e.name==="QuotaExceededError")throw e;try{dbc?.close()}catch(_){}dbc=null}}throw err}
+const dbGet=key=>withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);
+const tx=fn=>withDb((db,res,rej)=>{const t=db.transaction("f","readwrite");t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new DOMException("abgebrochen","AbortError"));fn(t.objectStore("f"))},60000);
+const dbPut=(key,val)=>tx(o=>o.put(val,key));
+// Eigene Noten liegen als einzelne Dateien im Cache-Speicher, das verträgt viele GB besser als die Datenbank
+const PDFS="noten-pdfs",purl=id=>new URL("eigene-noten/"+id+".pdf",location.href.split(/[?#]/)[0]).href;
+async function pdfPut(id,f){const c=await caches.open(PDFS);await c.put(purl(id),new Response(f,{headers:{"Content-Type":"application/pdf"}}));
+ const b=await (await c.match(purl(id)))?.blob();if(!b||b.size!==f.size){await c.delete(purl(id));throw new Error("unvollständig gespeichert")}}
+async function pdfGet(id){try{const m=await (await caches.open(PDFS)).match(purl(id));if(m)return await m.arrayBuffer()}catch(e){}return (await dbGet("libpdf-"+id))?.buf}
+const pdfDel=async ids=>{try{const c=await caches.open(PDFS);for(const id of ids)await c.delete(purl(id))}catch(e){}};
 const errName=e=>(e&&(e.name||e.message))||"unbekannter Fehler";
 function note(txt,bad){$("storeTxt").textContent=txt;$("store").classList.toggle("bad",!!bad);$("store").hidden=false;clearTimeout(note.t);if(!bad)note.t=setTimeout(()=>$("store").hidden=true,6000)}
 $("storeX").onclick=()=>$("store").hidden=true;
@@ -447,10 +460,7 @@ const RKEY="horn-recent";
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return []}};
 const used=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recent().filter(x=>x!==id)].slice(0,4)))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let dbc=null;
-async function ldb(){if(!dbc){dbc=await limit(idb());dbc.onclose=()=>dbc=null;dbc.onversionchange=()=>{dbc.close();dbc=null}}return dbc}
-async function tx(fn){const db=await ldb();return limit(new Promise((res,rej)=>{const t=db.transaction("f","readwrite");t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new DOMException("abgebrochen","AbortError"));fn(t.objectStore("f"))}),60000)}
-async function loadLib(){try{const db=await ldb();LIB=await limit(new Promise((res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));libLoaded=true}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
+async function loadLib(){try{LIB=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);libLoaded=true}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
 function lstat(t,bad){const el=$("lstat");el.textContent=t;el.classList.toggle("bad",!!bad);el.hidden=!t}
 const unsorted=x=>!x.composer&&!x.tags.length;
 const items=()=>BUILTIN.concat(LIB.slice().sort((a,b)=>(a.composer||"\uffff").localeCompare(b.composer||"\uffff","de")||a.title.localeCompare(b.title,"de",{numeric:true})));
@@ -460,20 +470,20 @@ function matches(x){
  const c=$("fComp").value,p=$("fProj").value,h=$("fPart").value;
  if(c&&(c==="?"?x.composer:x.composer!==c))return false;
  if(p&&x.project!==p)return false;if(h&&x.part!==h)return false;
- if(chip==="?rec"){if(!hasRec(x))return false}else if(chip==="?uns"){if(!unsorted(x))return false}else if(chip&&!x.tags.includes(chip))return false;
+ if(chip==="?rec"){if(!hasRec(x))return false}else if(chip==="?dup"){if(!dupIds.has(x.id))return false}else if(chip==="?uns"){if(!unsorted(x))return false}else if(chip&&!x.tags.includes(chip))return false;
  const q=plain($("lq").value).trim();if(q){const hay=plain([x.title,x.composer||"unsortiert",x.part,x.project,x.tags.join(" ")].join(" "));if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}
  return true}
-const card=x=>{const own=!x.pi,on=sel.has(x.id);return `<div class="li${on?" sel":""}" data-id="${esc(x.id)}"><button class="open"${selMode&&own?` aria-pressed="${on}"`:""}><b>${selMode&&own?(on?"☑ ":"☐ "):""}${esc(x.title)}</b><small>${esc(sub(x))}</small></button>${hasRec(x)?'<span class="badge au">▷ Aufnahme</span>':'<span class="badge">nur Noten</span>'}${own&&!selMode?'<button class="ed" aria-label="Bearbeiten">⋯</button>':""}</div>`};
+const card=x=>{const own=!x.pi,on=sel.has(x.id);return `<div class="li${on?" sel":""}" data-id="${esc(x.id)}"><button class="open"${selMode&&own?` aria-pressed="${on}"`:""}><b>${selMode&&own?(on?"☑ ":"☐ "):""}${esc(x.title)}</b><small>${esc(chip==="?dup"&&x.file?x.file+" · "+(x.size/1e6).toFixed(1)+" MB":sub(x))}</small></button>${hasRec(x)?'<span class="badge au">▷ Aufnahme</span>':'<span class="badge">nur Noten</span>'}${own&&!selMode?'<button class="ed" aria-label="Bearbeiten">⋯</button>':""}</div>`};
 function fill(id,label,vals,extra=""){const el=$(id),v=el.value;el.innerHTML=`<option value="">${label} ▾</option>`+[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de",{numeric:true})).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")+extra;el.value=v;if(el.selectedIndex<0)el.value="";el.classList.toggle("on",!!el.value)}
 function renderLib(){
- const all=items();
+ const all=items();findDup();
  fill("fComp","Komponist",all.map(x=>x.composer),all.some(x=>!x.composer)?'<option value="?">Unsortiert</option>':"");
  fill("fProj","Projekt",all.map(x=>x.project));fill("fPart","Stimme",all.map(x=>x.part));
  const cnt={};all.forEach(x=>x.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
  const chips=[["","Alle"],...Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10).map(t=>[t,t])];
- if(all.some(unsorted))chips.push(["?uns","Unsortiert"]);if(all.some(hasRec))chips.push(["?rec","mit Aufnahme"]);
+ if(all.some(unsorted))chips.push(["?uns","Unsortiert"]);if(dupIds.size)chips.push(["?dup","Doppelt?"]);else if(chip==="?dup")chip="";if(all.some(hasRec))chips.push(["?rec","mit Aufnahme"]);
  $("lchips").innerHTML=chips.map(([v,l])=>`<button data-c="${esc(v)}" class="${chip===v?"on":""}">${esc(l)}</button>`).join("");
- const list=all.filter(matches),plainView=!chip&&!$("lq").value.trim()&&!$("fComp").value&&!$("fProj").value&&!$("fPart").value&&!selMode;
+ const list=(chip==="?dup"?all.slice().sort((a,b)=>stem({file:a.file||""}).localeCompare(stem({file:b.file||""}))):all).filter(matches),plainView=!chip&&!$("lq").value.trim()&&!$("fComp").value&&!$("fProj").value&&!$("fPart").value&&!selMode;
  const rec=plainView?recent().map(id=>all.find(x=>x.id===id)).filter(Boolean):[];
  $("llist").innerHTML=(rec.length?`<div class="lsec">ZULETZT GEÜBT</div>${rec.map(card).join("")}`:"")+`<div class="lsec">${plainView?"ALLE STÜCKE":"TREFFER"} · ${list.length}</div>`+list.map(card).join("");
  $("lbarF").hidden=selMode;$("lbarS").hidden=!selMode;$("lsel").hidden=selMode;
@@ -482,24 +492,39 @@ async function openLib(){au.pause();$("lib").hidden=false;renderLib();if(!libLoa
 const closeLib=()=>{$("lib").hidden=true;selMode=false;sel.clear()};
 function openItem(id){used(id);const x=items().find(e=>e.id===id);if(!x)return;
  if(x.pi){closeLib();const i=PIECES.findIndex(p=>p.id===x.pi);if(i!==st.piece){pick=null;showPiece(i);$("desk").scrollTop=0}}else openView(x)}
+// Doppelte: gleicher Inhalt fliegt raus, ähnliche Namen werden nur zum Prüfen angezeigt
+const same=(a,b)=>{if(!a||!b||a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
+async function twin(f){const c=LIB.filter(x=>x.size===f.size);if(!c.length)return null;const b=await f.arrayBuffer();for(const x of c)if(same(b,await pdfGet(x.id)))return x;return null}
+async function dropTwins(){const g={};LIB.forEach(x=>(g[x.size]??=[]).push(x));const weg=[];
+ for(const k in g){const l=g[k].sort((a,b)=>a.added-b.added);if(l.length<2)continue;const keep=[];for(const x of l){const b=await pdfGet(x.id);if(!b){keep.push([x,b]);continue}if(keep.some(([,q])=>same(b,q)))weg.push(x.id);else keep.push([x,b])}}
+ if(weg.length){await tx(s=>weg.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id)}));await pdfDel(weg);LIB=LIB.filter(x=>!weg.includes(x.id))}return weg.length}
+const stem=x=>plain(x.file).replace(/(\.pdf)+$/,"").replace(/[ _]*(\(\d+\)|[-_ ]?(kopie|copy)( ?\d+)?)$/,"").replace(/[^a-z0-9]+/g," ").trim();
+let dupIds=new Set();const findDup=()=>{const g={},all=new Set(LIB.map(stem));LIB.forEach(x=>{let k=stem(x);const o=k.replace(/ \d$/,"");if(o!==k&&all.has(o))k=o;(g[k]??=[]).push(x.id)});dupIds=new Set(Object.values(g).filter(l=>l.length>1).flat())};
 // Import: nacheinander, nichts wird dabei gerendert
 async function importPdfs(files){
  if(busy){lstat("Es läuft schon ein Import.",true);return}busy=true;
  if($("lib").hidden)await openLib();if(!libLoaded)await loadLib();
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
- const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[];let ok=0,dup=0,quota=false,i=0;
+ const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[];let ok=0,dup=0,twins=0,i=0,row=0,stop="";
  for(const f of files){i++;
-  if(i%5===1){lstat(`Importiere ${i} von ${files.length} … Seite bitte offen lassen.`);await new Promise(r=>setTimeout(r))}
   if(have.has(f.name+"|"+f.size)){dup++;continue}
-  if(quota){fail.push(f.name);continue}
-  try{const buf=await f.arrayBuffer();if(!new TextDecoder("latin1").decode(buf.slice(0,1024)).includes("%PDF"))throw new Error("kein PDF");
-   const id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),meta=Object.assign({id,file:f.name,size:f.size,added:Date.now()},guess(f.name));
-   await tx(s=>{s.put({buf,type:"application/pdf",name:f.name},"libpdf-"+id);s.put(meta,"libmeta-"+id)});
-   LIB.push(meta);have.add(f.name+"|"+f.size);ok++}
-  catch(e){if(e&&e.name==="QuotaExceededError")quota=true;fail.push(f.name+(e&&e.message==="kein PDF"?" (kein PDF)":` (${errName(e)})`))}
+  lstat(`Importiere ${i} von ${files.length} … App bitte offen lassen.`);await new Promise(r=>setTimeout(r));
+  const id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+  try{if(await twin(f)){twins++;continue}
+   if(!new TextDecoder("latin1").decode(await f.slice(0,1024).arrayBuffer()).includes("%PDF"))throw new Error("kein PDF");
+   const meta=Object.assign({id,file:f.name,size:f.size,added:Date.now()},guess(f.name));
+   let e1;for(const w of [0,500,2000]){if(w)await new Promise(r=>setTimeout(r,w));try{await pdfPut(id,f);e1=null;break}catch(e){e1=e;if(e.name==="QuotaExceededError")break}}
+   if(e1)throw e1;
+   await tx(s=>s.put(meta,"libmeta-"+id));
+   LIB.push(meta);have.add(f.name+"|"+f.size);ok++;row=0}
+  catch(e){await pdfDel([id]);if(e&&e.message==="kein PDF"){fail.push(f.name+" (kein PDF)");continue}
+   fail.push(f.name);row++;if(e&&e.name==="QuotaExceededError"){stop="Der Speicher ist voll.";break}
+   if(row>=3){stop=`Das iPad nimmt gerade nichts mehr an (${errName(e)}${e&&e.message?": "+e.message:""}).`;break}}
   if(ok&&ok%50===0)renderLib()}
+ if(!stop)try{lstat("Suche nach doppelten …");twins+=await dropTwins()}catch(e){}
  busy=false;renderLib();
- lstat(`${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}.`+(quota?"\nDer Speicher ist voll: Platz schaffen und die fehlenden Dateien erneut auswählen (vorhandene werden übersprungen).":"")+(fail.length?`\n${fail.length} NICHT gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!fail.length)}
+ const rest=Math.max(0,files.length-i);
+ lstat(`${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}${twins?`, ${twins} doppelte weggelassen`:""}. Insgesamt sind ${LIB.length} in der App.`+(stop?`\n${stop} Schließ die App ganz, öffne sie neu und wähle dieselben Dateien nochmal aus. Was schon drin ist, wird übersprungen (${rest+row} fehlen noch).`:"")+(!stop&&fail.length?`\nNicht gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!(stop||fail.length))}
 // Bearbeiten
 let editing=[];
 function openDlg(ids){editing=LIB.filter(x=>ids.includes(x.id));if(!editing.length)return;const one=editing.length===1,x=editing[0];
@@ -511,7 +536,7 @@ $("dform").onsubmit=async e=>{e.preventDefault();const one=editing.length===1,v=
  try{await tx(s=>next.forEach(n=>s.put(n,"libmeta-"+n.id)));next.forEach(n=>{LIB[LIB.findIndex(x=>x.id===n.id)]=n});$("dlg").hidden=true;selMode=false;sel.clear();if(viewId)$("vtitle").textContent=LIB.find(x=>x.id===viewId)?.title||"";renderLib()}
  catch(err){$("dhead").textContent=`Speichern fehlgeschlagen (${errName(err)}).`}};
 async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses PDF aus der App löschen?":`${ids.length} PDFs aus der App löschen?`))return;
- try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id)}));LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
+ try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id)}));await pdfDel(ids);LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
  catch(e){lstat(`Löschen fehlgeschlagen (${errName(e)}).`,true);$("dlg").hidden=true}}
 // Anzeige eigener PDFs: Seiten erst rendern, wenn sie in die Nähe kommen
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
@@ -528,8 +553,8 @@ function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle
  box.querySelectorAll(".vp").forEach(e=>vobs.observe(e))}
 let vratio="1/1.414";
 async function openView(x){closeView();viewId=x.id;$("vtitle").textContent=x.title;$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
- try{const v=await dbGet("libpdf-"+x.id);if(gen!==vgen||viewId!==x.id)return;if(!v)throw new Error("Die Datei ist nicht mehr im Speicher. Bitte neu importieren.");
-  const d=await pdfjsLib.getDocument({data:new Uint8Array(v.buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;
+ try{const buf=await pdfGet(x.id);if(gen!==vgen||viewId!==x.id)return;if(!buf)throw new Error("Die Datei ist nicht mehr im Speicher. Bitte neu importieren.");
+  const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;
   const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0}
  catch(e){if(viewId===x.id)$("vpages").textContent="Ließ sich nicht öffnen: "+(e.message||errName(e))}}
 // Sortieren: Liste mit Vorschau für Claude, Zuordnung wieder einlesen
@@ -537,7 +562,7 @@ let sFiles=[],sStop=false;
 const sstat=t=>$("sStat").textContent=t;
 async function openSort(){if(!libLoaded)await loadLib();let q="";try{const e=await navigator.storage.estimate();q=`\nBelegt: ${(e.usage/1e9).toFixed(1)} GB, möglich etwa ${(e.quota/1e9).toFixed(0)} GB.`}catch(e){}
  $("sInfo").textContent=`${LIB.length} eigene PDFs in der App, ${LIB.filter(unsorted).length} noch unsortiert.`+q;$("sMake").disabled=!LIB.length;$("sdlg").hidden=false}
-async function firstPage(id){const v=await dbGet("libpdf-"+id);if(!v)throw new Error("Datei fehlt");const d=await pdfjsLib.getDocument({data:new Uint8Array(v.buf)}).promise;
+async function firstPage(id){const buf=await pdfGet(id);if(!buf)throw new Error("Datei fehlt");const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
  try{const pg=await d.getPage(1),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:420/v1.width}),c=document.createElement("canvas");c.width=420;c.height=Math.round(Math.min(vp.height,vp.width*.62));
   await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;const bild=c.toDataURL("image/jpeg",.5);c.width=c.height=0;
   let text="";try{text=(await pg.getTextContent()).items.map(i=>i.str).join(" ").replace(/\s+/g," ").trim().slice(0,300)}catch(e){}
