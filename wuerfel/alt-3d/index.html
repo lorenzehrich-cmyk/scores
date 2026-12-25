@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Würfel-Löser in 3D</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#e6e9ec;--k:#fff;--fg:#1b1d1f;--mu:#5c6368;--li:#cfd4d8;--rot:#c9271b;--rt:#fff;--bl:#1f5fd0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#6a737b;--k:#202326;--fg:#eceef0;--mu:#a9b1b7;--li:#41484e;--rot:#f0695d;--rt:#1b0906;--bl:#8fb6ff}}
+:root[data-theme=dark]{--bg:#6a737b;--k:#202326;--fg:#eceef0;--mu:#a9b1b7;--li:#41484e;--rot:#f0695d;--rt:#1b0906;--bl:#8fb6ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:16px/1.4 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
+#b{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#an{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:10px;overflow-x:auto;scrollbar-width:none}
+button{font:inherit;color:var(--fg);background:var(--k);border:1px solid var(--li);border-radius:9px;padding:9px 13px;min-height:42px;cursor:pointer;white-space:nowrap}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.h{background:var(--rot);border-color:var(--rot);color:var(--rt);font-weight:600}button[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:-2px}
+#p{background:var(--k);border-top:1px solid var(--li);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}#p>div{max-width:760px;margin:auto}
+#t{font-weight:600;font-size:17px;min-height:1.5em;margin-bottom:8px}.z{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.z>*{flex:1 1 auto}select{font:inherit;color:var(--fg);background:var(--k);border:1px solid var(--li);border-radius:9px;padding:8px}
+#r{width:100%;accent-color:var(--rot);height:34px}[hidden]{display:none!important}
+.zk{color:var(--fg);background:var(--k);border:1px solid var(--li);border-radius:9px;padding:9px 13px;min-height:42px;white-space:nowrap;text-decoration:none}
+</style></head><body>
+<div id="b"><canvas id="c" aria-label="3D-Modell vom Würfel-Löser. Ziehen dreht, zwei Finger zoomen und schieben."></canvas><div id="an" role="group" aria-label="Ansicht"></div></div>
+<div id="p"><div><div style="color:#c9271b;font-weight:600;font-size:14px">Alter Stand, bitte nicht nachbauen. Es gibt einen neuen Entwurf.</div><div id="t" aria-live="polite">Lade das Modell ...</div>
+<div id="spiel"><div class="z"><button id="mix" disabled>Verdrehen</button><button id="los" class="h" disabled>Lösen</button><select id="tempo" aria-label="Tempo"><option value="1">Echtes Tempo</option><option value="3" selected>3× schneller</option><option value="8">8× schneller</option></select><button id="bau" disabled>Aufbau ansehen</button></div></div>
+<div id="aufbau" hidden><input type="range" id="r" min="1" aria-label="Bauschritt"><div class="z"><button id="rm">Zurück</button><button id="rp">Weiter</button><button id="zs" class="h">Zum Roboter</button></div></div></div></div>
+<script src="../three.min.js"></script><script src="cube.js"></script><script src="plan.js"></script><script>
+const $=i=>document.getElementById(i),COL={red:'#e2331f',black:'#45474a',grey:'#696c70',silver:'#c9cdd2',txt:'#45474a',screen:'#b9cad6',sockR:'#d8262b',sockG:'#2f9e44',white:'#ffffff',yellow:'#f2c21a'};
+let D,B,dirty=true,schritt=99;const V3=THREE.Vector3,M4=THREE.Matrix4,G={},W={};
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true}),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,30,6000);cam.up.set(0,0,1);
+S.add(new THREE.HemisphereLight('#ffffff','#8d8d8d',.95));{const l=new THREE.DirectionalLight('#fff',.45);l.position.set(-2,-3,5);S.add(l)}
+const mats={},mat=c=>mats[c]??=new THREE.MeshLambertMaterial({color:COL[c]||c,side:2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),lin=new THREE.LineBasicMaterial({color:'#17181a'});
+// ---------- Kamera
+const K={a:-1.95,b:.45,d:790,z:new V3(-8,-40,160)};let flug=null;const glatt=u=>u*u*(3-2*u),quad=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+const AN={Gesamt:[-1.95,.45,790,-8,-40,165],Kippen:[.02,.14,460,0,-15,140],Teller:[-1.35,.75,380,0,0,120],Schlitten:[-.75,.6,520,0,-60,150],Kamera:[-.9,.12,560,-40,0,235],Hinten:[1.1,.45,790,-8,-20,160],Oben:[-1.5708,1.45,900,-8,-35,120]};
+function kam(){const e=innerWidth/innerHeight<.8?1.65:1.3,r=K.d*e;cam.position.set(K.z.x+r*Math.cos(K.b)*Math.cos(K.a),K.z.y+r*Math.cos(K.b)*Math.sin(K.a),K.z.z+r*Math.sin(K.b));cam.lookAt(K.z);dirty=true}
+function sicht(n){const v=AN[n],x=v[3];let a=v[0];while(a-K.a>Math.PI)a-=2*Math.PI;while(a-K.a<-Math.PI)a+=2*Math.PI;flug={t:0,v:[K.a,K.b,K.d,K.z.x,K.z.y,K.z.z],n:[a,v[1],v[2],x,v[4],v[5]]};dirty=true;[...$('an').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.textContent===n))}
+{const P=new Map();let weg=0,ab=0;const c=$('c');
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1)weg=0;else{weg=99;ab=0}flug=null};
+c.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];if(P.size==1){weg+=Math.abs(dx)+Math.abs(dy);if(e.shiftKey||e.buttons==2)ziehe(dx,dy);else{K.a-=dx*.007;K.b=Math.max(-.6,Math.min(1.5,K.b+dy*.007))}}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2){const[u,v]=[...P.values()],l=Math.hypot(u[0]-v[0],u[1]-v[1]);if(ab)K.d=Math.max(150,Math.min(2600,K.d*ab/l));ab=l;ziehe(dx/2,dy/2)}kam()};
+const los=e=>{P.delete(e.pointerId);ab=0};c.onpointerup=los;c.onpointercancel=los;c.oncontextmenu=e=>e.preventDefault();
+c.addEventListener('wheel',e=>{e.preventDefault();K.d=Math.max(150,Math.min(2600,K.d*Math.exp(e.deltaY*.001)));flug=null;kam()},{passive:false});
+function ziehe(dx,dy){const s=K.d*.0011,x=new V3().setFromMatrixColumn(cam.matrix,0),y=new V3().setFromMatrixColumn(cam.matrix,1);K.z.addScaledVector(x,-dx*s).addScaledVector(y,dy*s)}}
+// ---------- Teile
+const GEO={};
+function geo(k,j){const id=k+j;if(GEO[id])return GEO[id];const m=D.parts[k][j],f=([o,n])=>{const a=new Float32Array(n),q=new Int16Array(B,o,n);for(let i=0;i<n;i++)a[i]=q[i]*m.s;return a};const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f(m.v),3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(B,m.i[0],m.i[1]),1));const n=g.toNonIndexed();n.computeVertexNormals();return GEO[id]={g:n,e:f(m.e)}}
+const m4=a=>new THREE.Matrix4().set(...a,0,0,0,1);
+function kanten(liste){let n=0;for(const[k]of liste)D.parts[k].forEach((_,j)=>n+=geo(k,j).e.length);const o=new Float32Array(n),en=[];let p=0;const v=new V3();for(const[k,s,m]of liste){const M=m.isMatrix4?m:m4(m);D.parts[k].forEach((_,j)=>{const e=geo(k,j).e;for(let i=0;i<e.length;i+=3){v.set(e[i],e[i+1],e[i+2]).applyMatrix4(M);o[p++]=v.x;o[p++]=v.y;o[p++]=v.z}});en.push([s,p/3])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(o,3));const l=new THREE.LineSegments(g,lin);l.frustumCulled=false;l.userData.en=en;return l}
+function gruppe(liste,mk=true){const O=new THREE.Group(),by={};for(const p of liste)(by[p[0]]??=[]).push(p);for(const k in by)D.parts[k].forEach((m,j)=>{const I=new THREE.InstancedMesh(geo(k,j).g,mat(m.c),by[k].length);by[k].forEach((p,i)=>I.setMatrixAt(i,m4(p[2])));I.userData.st=by[k].map(p=>p[1]);I.frustumCulled=false;O.add(I)});if(mk)O.add(kanten(liste));return O}
+// ---------- Mechanik: Schlitten (mm), Kurbel (Bogenmaß), Teller (Bogenmaß)
+const zu={y:0,th:0,dreh:0};let cub=[],laeuft=[],arbeitet=false,geloest=true,uhr=0,ori=[...'URFDLB'];
+const FARB={U:'#f4f4f0',R:'#d1202b',F:'#1fa04a',D:'#ffd21a',L:'#ff7a1a',B:'#1f55c4'};
+function gelenk(th){const ky=D.YM+D.KR*Math.cos(th),kz=D.ZM+D.KR*Math.sin(th),dy=ky-D.YP,dz=kz-D.ZP,d=Math.hypot(dy,dz),c=(D.LH**2+d*d-D.LK**2)/(2*D.LH*d),a=Math.atan2(dz,dy)-Math.acos(Math.max(-1,Math.min(1,c)));return{a,q:[D.YP+D.LH*Math.cos(a),D.ZP+D.LH*Math.sin(a)],k:[ky,kz]}}
+const um=(y,z,w,dy=0,dz=0)=>new M4().makeTranslation(0,y+dy,z+dz).multiply(new M4().makeRotationX(w)).multiply(new M4().makeTranslation(0,-y,-z));
+let G0;function stell(){const y=zu.y,g=gelenk(zu.th),v=M4.prototype,s=(n,m)=>{G[n].matrixAutoUpdate=false;G[n].matrix.copy(m)};G.car.position.y=y;
+ s('arm',um(D.YP,D.ZP,g.a-G0.a,y));s('kurbel',um(D.YM,D.ZM,zu.th-D.TU,y));const w=o=>Math.atan2(o.k[1]-o.q[1],o.k[0]-o.q[0]);s('koppel',um(G0.q[0],G0.q[1],w(g)-w(G0),y+g.q[0]-G0.q[0],g.q[1]-G0.q[1]));
+ G.teller.rotation.z=zu.dreh;const r=(n,x,y,a)=>s(n,new M4().makeTranslation(x,y,0).multiply(new M4().makeRotationZ(a)).multiply(new M4().makeTranslation(-x,-y,0)));r('rot1',0,51,-zu.dreh*5.8);r('rot2',81,-75,-y/7.5);dirty=true}
+// ---------- Würfel
+function wuerfel(){W.cube=new THREE.Group();S.add(W.cube);const g=quad(18.6,18.6,18.6),n=[['R',1,0,0],['L',-1,0,0],['B',0,1,0],['F',0,-1,0],['U',0,0,1],['D',0,0,-1]];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const o=new THREE.Group();o.add(new THREE.Mesh(g,mat('#1d1e20')));for(const[f,a,b,c]of n)if(a*x+b*y+c*z==1){const q=new THREE.Mesh(quad(a?0.5:15.6,b?0.5:15.6,c?0.5:15.6),mat(FARB[f]));q.position.set(a*9.4,b*9.4,c*9.4);o.add(q)}o.position.set(x*19,y*19,z*19);W.cube.add(o);cub.push(o)}W.cube.position.set(0,0,D.ZT+28.6)}
+const runde=o=>{o.position.set(...o.position.toArray().map(v=>Math.round(v/19)*19));const m=new M4().makeRotationFromQuaternion(o.quaternion);m.elements=m.elements.map(Math.round);o.quaternion.setFromRotationMatrix(m)};
+function drehTeile(l,ax,w){const q=new THREE.Quaternion().setFromAxisAngle(ax,w);l.forEach(o=>{o.position.applyQuaternion(q);o.quaternion.premultiply(q)})}
+// ---------- Bewegungen
+const tempo=()=>+$('tempo').value,anim=(s,f)=>new Promise(r=>laeuft.push({t:0,s,f,r}));
+const UNTEN=()=>D.TU-.19,Zz=new V3(0,0,1),Xx=new V3(1,0,0);
+async function arm(hoch){const z=hoch?D.TU-Math.PI:UNTEN(),a=zu.th;if(Math.abs(a-z)<.01)return;await anim(.55,u=>{zu.th=a+(z-a)*glatt(u);stell()})}
+async function wagen(y){const a=zu.y;if(Math.abs(a-y)<.1)return;await anim(.65,u=>{zu.y=a+(y-a)*glatt(u);stell()})}
+async function teller(n,nur){const w=(n==3?-1:n)*Math.PI/2,l=nur?cub.filter(o=>o.position.z<-9):cub,a=zu.dreh,ue=nur?Math.sign(w)*.122:0;let v=0;const setz=t=>{const q=Math.abs(t)>Math.abs(w)?w:t;drehTeile(l,Zz,q-v);v=q;zu.dreh=a+t;stell()};await anim(Math.abs(n==3?1:n)*.95+.2,u=>setz((w+ue)*glatt(u)));if(nur)await anim(.25,u=>{zu.dreh=a+w+ue*(1-glatt(u));stell()});zu.dreh=a+w;l.forEach(runde);stell()}
+async function kippen(){await wagen(0);await arm(false);const k=D.kipp,c=W.cube;await anim(k.length*.025,u=>{const i=u*(k.length-1),j=Math.min(k.length-2,Math.floor(i)),f=i-j,m=q=>k[j][q]+(k[j+1][q]-k[j][q])*f;c.position.set(0,m(0),D.ZT+m(1));c.rotation.x=m(2)*Math.PI/180;zu.y=m(3);stell()});c.rotation.x=0;c.position.set(0,0,D.ZT+28.6);zu.y=0;drehTeile(cub,Xx,Math.PI/2);cub.forEach(runde);ori=Plan.kipp(ori);stell()}
+async function mache(s){const n=+s[1];if(s[0]=='K')await kippen();else if(s[0]=='D'){await arm(true);await wagen(-61);await teller(n,false);for(let i=0;i<n;i++)ori=Plan.dreh(ori)}else{await wagen(0);await teller(n,true)}}
+const sag=t=>$('t').textContent=t;function kn(){$('mix').disabled=$('bau').disabled=arbeitet;$('los').disabled=arbeitet||geloest}
+const RI={U:[0,0,1],D:[0,0,-1],R:[1,0,0],L:[-1,0,0],B:[0,1,0],F:[0,-1,0]};let logik,bereit=false;
+$('mix').onclick=async()=>{if(arbeitet)return;arbeitet=true;kn();sag('Der Würfel wird verdreht.');ori=[...'URFDLB'];cub.forEach((o,i)=>{o.position.set((Math.floor(i/9)-1)*19,(Math.floor(i/3)%3-1)*19,(i%3-1)*19);o.quaternion.identity()});
+ logik=new Cube();let v='';for(let i=0;i<22;i++){let f;do f='URFDLB'[Math.floor(Math.random()*6)];while(f==v);v=f;const n=1+Math.floor(Math.random()*3);logik.move(f+['','2',"'"][n-1]);const ax=new V3(...RI[f]),l=cub.filter(o=>o.position.dot(ax)>9),w=-(n==3?-1:n)*Math.PI/2;let p=0;await anim(tempo()*.09,u=>{drehTeile(l,ax,w*u-p);p=w*u;dirty=true});l.forEach(runde)}
+ geloest=false;arbeitet=false;sag('Verdreht. Jetzt lösen lassen.');kn()};
+$('los').onclick=async()=>{if(arbeitet||geloest)return;arbeitet=true;kn();sag('Ich rechne die Lösung aus ...');await new Promise(r=>setTimeout(r,60));if(!bereit){Cube.initSolver();bereit=true}
+ const l=logik.solve().trim().split(/\s+/),p=Plan.plan(l,ori),n=p.p.length,namen={K:'Kippen',D:'Ganzen Würfel drehen',T:'Untere Ebene drehen'};let i=0;uhr=0;for(const s of p.p){i++;sag(namen[s[0]]+'. Schritt '+i+' von '+n+', echte Zeit '+Math.round(uhr)+' s');await mache(s)}
+ await arm(true);await wagen(-61);geloest=true;arbeitet=false;sag('Gelöst mit '+l.length+' Zügen, in echt etwa '+Math.round(uhr)+' Sekunden ohne Fotos.');kn()};
+// ---------- Aufbau
+function zeigSchritt(n){schritt=n;for(const g in G)for(const o of G[g].children){if(o.isInstancedMesh){let c=0;for(const s of o.userData.st)if(s<n)c++;o.count=c}else{let c=0;for(const[s,e]of o.userData.en)if(s<n)c=e;o.geometry.setDrawRange(0,c)}}W.cube.visible=n>=D.steps.length;dirty=true}
+function regler(n){n=Math.max(1,Math.min(D.steps.length,n));$('r').value=n;zeigSchritt(n);sag('Schritt '+n+': '+D.steps[n-1][1])}
+let merk;$('bau').onclick=()=>{merk={...zu};zu.y=0;zu.th=D.TU;zu.dreh=0;stell();$('spiel').hidden=true;$('aufbau').hidden=false;regler(D.steps.length)};$('zs').onclick=()=>{Object.assign(zu,merk);stell();$('spiel').hidden=false;$('aufbau').hidden=true;zeigSchritt(99);sag(geloest?'Tipp auf „Verdrehen“, dann auf „Lösen“.':'Verdreht. Jetzt lösen lassen.')};
+$('r').oninput=e=>regler(+e.target.value);$('rm').onclick=()=>regler(schritt-1);$('rp').onclick=()=>regler(schritt+1);
+// ---------- Start
+{const a=document.createElement('a');a.href='../';a.textContent='‹ Übersicht';a.className='zk';$('an').append(a)}
+for(const n in AN){const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',n=='Gesamt');b.onclick=()=>sicht(n);$('an').append(b)}
+function groesse(){const w=$('b').clientWidth,h=$('b').clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();kam()}new ResizeObserver(groesse).observe($('b'));
+let vor=0;function bild(t){const dt=Math.min(.05,(t-vor)/1000||0);vor=t;takt(dt);if(dirty){dirty=false;R.render(S,cam)}requestAnimationFrame(bild)}
+function takt(dt){if(flug){flug.t=Math.min(1,flug.t+dt/.7);const u=glatt(flug.t),w=flug.v.map((a,i)=>a+(flug.n[i]-a)*u);[K.a,K.b,K.d]=w;K.z.set(w[3],w[4],w[5]);kam();if(flug.t==1)flug=null}
+ const d=dt*tempo();const l=laeuft;laeuft=[];for(const q of l){q.t+=d;const u=Math.min(1,q.t/q.s);q.f(u);if(u<1)laeuft.push(q);else{uhr+=q.s;q.r()}}}
+(async()=>{try{const[a,b]=await Promise.all([fetch('modell.json').then(r=>r.json()),fetch('teile.json').then(r=>r.json())]);D=a;const q=atob(b),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);B=u.buffer;
+ for(const g in D.grp){G[g]=gruppe(D.grp[g]);S.add(G[g])}wuerfel();G0=gelenk(D.TU);zu.th=D.TU-Math.PI;zu.y=-61;$('r').max=D.steps.length;stell();groesse();sag('Tipp auf „Verdrehen“, dann auf „Lösen“.');kn();requestAnimationFrame(bild)}catch(e){sag('Das Modell konnte nicht geladen werden. Lade die Seite neu.');console.error(e)}})();
+</script></body></html>
