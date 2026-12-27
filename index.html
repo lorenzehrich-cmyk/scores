@@ -38,6 +38,8 @@ button[hidden]{display:none}
 .letters button{flex:none;border:1px solid var(--line);font-weight:700;font-size:19px;padding:0 10px}
 .letters button.mv{border:0;font-size:13px;color:var(--mute);background:#f3f3f6}
 .letters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.letters .lauf,.seg .chev{display:none}.letters.zu{align-self:center;max-width:100%}.letters.zu button{display:none}.letters.zu .lauf{display:inline-flex;border:0;padding:0 16px;font-size:17px}.chev{width:12px;height:12px;color:var(--mute);flex:none}
+.seg.zu{cursor:pointer}.seg.zu button:not(.on){display:none}.seg.zu .chev{display:block;margin:0 10px 0 4px}
 .desk{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(132px + env(safe-area-inset-top)) 8px 50vh}
 #stack{max-width:var(--mw,980px);margin:0 auto}
 .page{position:relative;overflow:hidden}
@@ -254,7 +256,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 27.12., 12:21 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 27.12., 14:30 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -315,15 +317,26 @@ const barLabel=k=>(P.movs?"Satz "+ROM[km(k)]+" · ":"")+"Takt "+kb(k);
 let target=null;
 const aim=(k,from)=>{target=from<tKey(k)-.03?{k,from,armed:false}:null};
 const posMem={};
+// Buchstaben, Ziffern und Stimmen klappen sich nach 4 Sekunden ohne Berührung ein, Antippen klappt sie wieder auf
+const CHEV=`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg>`,klT={};
+function letLbl(){const g=$("letGrid"),l=P.letters,o=g.querySelector("[data-k].on"),n=g.querySelector(".lauf");if(!n)return;
+ const t=o?(P.movs&&!o.dataset.mv?ROM[km(+o.dataset.k)]+" · ":"")+o.textContent:P.movs?"Sätze":l.length?l[0][0]+"–"+l[l.length-1][0]:"";n.firstChild.textContent=t;n.setAttribute("aria-label",`Stellen aufklappen, ${t}`)}
+function klZu(id){const n=$(id);clearTimeout(klT[id]);if(n.classList.contains("zu")||(id==="parts"&&P.parts.length<2)||n.querySelectorAll("[data-k],[data-p]").length<2)return;
+ if(n.querySelector(":focus-visible")){klAuf(id);return}n.classList.add("zu");n.scrollLeft=0;letLbl()}
+function klAuf(id){const n=$(id),war=n.classList.contains("zu");n.classList.remove("zu");clearTimeout(klT[id]);klT[id]=setTimeout(klZu,4000,id);
+ if(war&&id==="letGrid"){const c=n.querySelector("[data-k].on");if(c)n.scrollLeft=c.offsetLeft-n.clientWidth/2+c.offsetWidth/2}}
+for(const id of ["letGrid","parts"]){const n=$(id);n.addEventListener("click",e=>{if(n.classList.contains("zu")){e.stopImmediatePropagation();e.preventDefault();klAuf(id)}},true);
+ for(const t of ["pointerdown","pointermove","pointerup","touchmove","wheel","click"])n.addEventListener(t,()=>{if(!n.classList.contains("zu"))klAuf(id)},{passive:true})}
+$("desk").addEventListener("pointerdown",()=>{klZu("letGrid");klZu("parts")},{passive:true});
 function showPiece(i){
  au.pause();if(P&&au.getAttribute("src"))posMem[P.id]=au.currentTime||0;st.piece=i;P=PIECES[i];target=null;save();$("libName").textContent=P.title.split(" · ")[0];
  if(urls[P.id]){au.src=urls[P.id];au.load();const pm=posMem[P.id];if(pm)au.addEventListener("loadedmetadata",()=>{au.currentTime=pm;ui(true)},{once:true})}else{au.removeAttribute("src");au.load()}
- $("parts").innerHTML=`<span>Horn</span>`+P.parts.map((p,j)=>`<button role="tab" data-p="${j}" aria-label="${p.name}">${p.name.replace("Horn ","")}</button>`).join("");
+ $("parts").innerHTML=`<span>Horn</span>`+P.parts.map((p,j)=>`<button role="tab" data-p="${j}" aria-label="${p.name}">${p.name.replace("Horn ","")}</button>`).join("")+CHEV;
  const chip=(lab,k)=>`<button data-k="${k}">${lab}</button>`;
- $("letGrid").innerHTML=P.movs?P.movs.map((name,mi)=>`<button class="mv" data-mv="1" data-k="${K(mi+1,1)}" aria-label="Anfang ${ROM[mi+1]}. Satz, ${name}">${ROM[mi+1]}. Satz</button>`+P.letters.filter(l=>km(l[1])===mi+1).map(([lab,k])=>chip(lab,k)).join("")).join(""):P.letters.map(([lab,k])=>chip(lab,k)).join("");
+ $("letGrid").innerHTML=`<button class="lauf" aria-expanded="false"><span></span>${CHEV}</button>`+(P.movs?P.movs.map((name,mi)=>`<button class="mv" data-mv="1" data-k="${K(mi+1,1)}" aria-label="Anfang ${ROM[mi+1]}. Satz, ${name}">${ROM[mi+1]}. Satz</button>`+P.letters.filter(l=>km(l[1])===mi+1).map(([lab,k])=>chip(lab,k)).join("")).join(""):P.letters.map(([lab,k])=>chip(lab,k)).join(""));
  $("letGrid").scrollLeft=0;curChip=null;
  auLbl();
- loopTimes();applyToggles();showPart(partIdx());tabsUi();
+ loopTimes();applyToggles();showPart(partIdx());tabsUi();klAuf("letGrid");klAuf("parts");
 }
 function showPart(j){nachl=0;
  st.part[P.id]=j;save();
@@ -351,7 +364,7 @@ function ui(force){
  const dk=target?target.k:k,l=dk?letterOf(dk):null;
  $("lt").textContent=target?(l?l[0]+" · ":"")+"Vorlauf":l?l[0]+" ·":"";
  const lk=l?l[1]:(dk&&P.movs?K(km(dk),1):null);
- if(lk!==curChip){curChip=lk;const g=$("letGrid");g.querySelector(".on")?.classList.remove("on");const c=lk&&g.querySelector(`[data-k="${lk}"]`);if(c){c.classList.add("on");g.scrollTo({left:c.offsetLeft-g.clientWidth/2+c.offsetWidth/2,behavior:"smooth"})}}
+ if(lk!==curChip){curChip=lk;const g=$("letGrid");g.querySelector(".on")?.classList.remove("on");const c=lk&&g.querySelector(`[data-k="${lk}"]`);if(c){c.classList.add("on");g.scrollTo({left:c.offsetLeft-g.clientWidth/2+c.offsetWidth/2,behavior:"smooth"})}letLbl()}
  $("barNo").textContent=dk?barLabel(dk):(hasAudio()?"gleich geht's los":"Takt –");
  $("sub").textContent=fmt(t)+" / "+fmt(P.dur)+(k&&!target?" · "+tempoOf(k):"");
  $("progFill").style.width=Math.min(100,t/P.dur*100)+"%";
