@@ -122,7 +122,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 .vbar button{flex-direction:column;gap:2px;height:54px;min-width:96px;border-radius:16px;color:var(--ink)}.vbar small{font-size:12px;color:var(--mute)}.vbar button.on,.vbar button.on small{color:var(--acc);font-weight:600}
 .nopb #inkBtn,#pbOff{display:none}@media(min-width:760px){#pbOff{display:inline-flex}}
 .eine .desk,.eine .vpages{touch-action:none;overflow:hidden}
-.ibar.wart{visibility:hidden}.ibar.oben:not([hidden])~#tip{top:calc(150px + env(safe-area-inset-top))}.ibar.oben{bottom:auto!important;top:calc(10px + env(safe-area-inset-top))}
+.ibar.wart{visibility:hidden}#lfB,#vHeil{background:var(--acc);color:#fff;font-weight:600;border-radius:24px;padding:0 20px;min-height:46px}.ibar.oben:not([hidden])~#tip{top:calc(150px + env(safe-area-inset-top))}.ibar.oben{bottom:auto!important;top:calc(10px + env(safe-area-inset-top))}
 .inking .top,.inking .dock{display:none}.inking .desk,.inking .vpages{padding-bottom:60vh;touch-action:pan-x pan-y}
 .inking.fing .desk,.inking.fing .vpages{touch-action:none}
 .inking .m{pointer-events:none;background:none;box-shadow:none;outline:0}.inking .page,.inking .vp{cursor:crosshair}
@@ -206,12 +206,13 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
   <div class="lprog" id="lprog" hidden><div class="lpt"><b id="lpA"></b><button id="lpStop">Anhalten</button></div><div class="lpb"><i id="lpI"></i></div><div class="lpt"><span id="lpB"></span><span id="lpC"></span></div></div>
   <div class="lstat" id="lstat" role="status" hidden></div>
   <div class="seg2" id="lmode" role="tablist"><button role="tab" data-l="art">Nach Art</button><button role="tab" data-l="projekt">Nach Projekt</button></div><div class="chips" id="lchips"></div><div class="chips sub" id="lchips2" hidden></div>
+  <div class="lstat bad" id="lfehlt" hidden><span id="lfT"></span><br><button class="pri" id="lfB" style="margin-top:10px">ZIP oder PDFs auswählen</button></div>
   <div id="llist"></div>
  </div></div>
  <div class="lbar" id="lbarF"><div><select id="fComp" aria-label="Komponist"></select><select id="fProj" aria-label="Projekt"></select><select id="fPart" aria-label="Stimme"></select><button id="lsort">Sortieren</button><button class="pri" id="ladd">+ Noten</button></div></div>
  <div class="lbar" id="lbarS" hidden><div><button id="lall">Alle angezeigten</button><button id="ledit">Bearbeiten</button><button id="ldel">Löschen</button><button class="pri" id="ldone">Fertig</button></div></div>
  <input type="file" id="libIn" accept="application/pdf,.pdf" multiple hidden>
- <input type="file" id="zipIn" hidden>
+ <input type="file" id="zipIn" multiple hidden><input type="file" id="heilIn" accept="application/pdf,.pdf" hidden>
 </div>
 <div class="view" id="view" hidden>
  <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button></div>
@@ -247,7 +248,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 15:51 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 25.12., 7:11 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -391,7 +392,7 @@ const dbPut=(key,val)=>tx(o=>o.put(val,key));
 const PDFS="noten-pdfs",purl=id=>new URL("eigene-noten/"+id+".pdf",location.href.split(/[?#]/)[0]).href;
 async function pdfPut(id,f){const c=await caches.open(PDFS);await c.put(purl(id),new Response(f,{headers:{"Content-Type":"application/pdf"}}));
  const b=await (await c.match(purl(id)))?.blob();if(!b||b.size!==f.size){await c.delete(purl(id));throw new Error("unvollständig gespeichert")}}
-async function pdfGet(id){try{const m=await (await caches.open(PDFS)).match(purl(id));if(m)return await m.arrayBuffer()}catch(e){}return (await dbGet("libpdf-"+id))?.buf}
+async function pdfGet(id){let err=null;for(const w of [0,400,1500]){if(w)await new Promise(r=>setTimeout(r,w));try{err=null;const c=await caches.open(PDFS),m=await c.match(purl(id))||await caches.match(purl(id));if(m){const b=await m.arrayBuffer();if(b.byteLength)return b}break}catch(e){err=e}}const a=(await dbGet("libpdf-"+id))?.buf;if(!a&&err)throw err;return a}
 const pdfDel=async ids=>{try{const c=await caches.open(PDFS);for(const id of ids)await c.delete(purl(id))}catch(e){}};
 const errName=e=>(e&&(e.name||e.message))||"unbekannter Fehler";
 function note(txt,bad){$("storeTxt").textContent=txt;$("store").classList.toggle("bad",!!bad);$("store").hidden=false;clearTimeout(note.t);if(!bad)note.t=setTimeout(()=>$("store").hidden=true,6000)}
@@ -587,7 +588,7 @@ const RKEY="horn-recent";
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return []}};
 const used=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recent().filter(x=>x!==id)].slice(0,4)))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function loadLib(){try{LIB=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);libLoaded=true;const ks=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("ink-","ink-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);ks.forEach(k=>inkIds.add(k.slice(4)));(await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("audio-lib-","audio-lib-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000)).forEach(k=>recIds.add(k.slice(10)));await retag()}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
+async function loadLib(){try{LIB=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);libLoaded=true;const ks=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("ink-","ink-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);ks.forEach(k=>inkIds.add(k.slice(4)));(await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("audio-lib-","audio-lib-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000)).forEach(k=>recIds.add(k.slice(10)));await retag();setTimeout(pruefe,300)}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
 function lstat(t,bad){const el=$("lstat");el.textContent=t;el.classList.toggle("bad",!!bad);el.hidden=!t}
 const unsorted=x=>!x.tags.length;
 const items=()=>BUILTIN.concat(LIB.slice().sort((a,b)=>(a.composer||"\uffff").localeCompare(b.composer||"\uffff","de")||a.title.localeCompare(b.title,"de",{numeric:true})));
@@ -603,9 +604,9 @@ function matches(x){
  if(chip==="?rec"){if(!hasRec(x))return false}else if(chip==="?dup"){if(!dupIds.has(x.id))return false}else if(chip==="?uns"){if(!unsorted(x))return false}else if(chip&&!x.tags.includes(chip))return false;if(chip2&&!x.tags.includes(chip2))return false;
  const q=plain($("lq").value).trim();if(q){const hay=plain([x.title,x.composer||"unsortiert",x.part,x.project,x.tags.join(" ")].join(" "));if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}
  return true}
-const card=x=>{const own=!x.pi,on=sel.has(x.id);return `<div class="li${on?" sel":""}" data-id="${esc(x.id)}"><button class="open"${selMode&&own?` aria-pressed="${on}"`:""}><b>${selMode&&own?(on?"☑ ":"☐ "):""}${esc(x.title)}</b><small>${esc(chip==="?dup"&&x.file?x.file+" · "+(x.size/1e6).toFixed(1)+" MB":sub(x))}</small></button>${inkIds.has(x.id)?'<span class="badge" style="display:inline!important">✎</span>':""}${hasRec(x)?'<span class="badge au">▷ Aufnahme</span>':'<span class="badge">nur Noten</span>'}${own&&!selMode?'<button class="ed" aria-label="Verschicken, bearbeiten, löschen">⋯</button>':""}</div>`};
+const card=x=>{const own=!x.pi,on=sel.has(x.id);return `<div class="li${on?" sel":""}" data-id="${esc(x.id)}"><button class="open"${selMode&&own?` aria-pressed="${on}"`:""}><b>${selMode&&own?(on?"☑ ":"☐ "):""}${esc(x.title)}</b><small>${esc(chip==="?dup"&&x.file?x.file+" · "+(x.size/1e6).toFixed(1)+" MB":sub(x))}</small></button>${inkIds.has(x.id)?'<span class="badge" style="display:inline!important">✎</span>':""}${own&&fehlt.has(x.id)?'<span class="badge" style="display:inline!important;color:#b3261e">Datei fehlt</span>':""}${hasRec(x)?'<span class="badge au">▷ Aufnahme</span>':'<span class="badge">nur Noten</span>'}${own&&!selMode?'<button class="ed" aria-label="Verschicken, bearbeiten, löschen">⋯</button>':""}</div>`};
 function fill(id,label,vals,extra=""){const el=$(id),v=el.value;el.innerHTML=`<option value="">${label} ▾</option>`+[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de",{numeric:true})).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")+extra;el.value=v;if(el.selectedIndex<0)el.value="";el.classList.toggle("on",!!el.value)}
-function renderLib(){
+function renderLib(){fUi();
  const all=items();findDup();
  fill("fComp","Komponist",all.map(x=>x.composer),all.some(x=>!x.composer)?'<option value="?">Unsortiert</option>':"");
  fill("fProj","Projekt",all.flatMap(projs));fill("fPart","Stimme",all.map(x=>x.part));
@@ -654,7 +655,7 @@ let impStop=false;
 // Import: nacheinander, nichts wird dabei gerendert
 async function importPdfs(sel){
  if(busy){lstat("Es läuft schon ein Import.",true);return}busy=true;impStop=false;
- if($("lib").hidden)await openLib();if(!libLoaded)await loadLib();
+ if($("lib").hidden)await openLib();if(!libLoaded)await loadLib();await pruefe(true);
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
  let wake=null;try{wake=await navigator.wakeLock?.request("screen")}catch(e){}
  lstat("");$("lprog").hidden=false;$("lpA").textContent="Dateien werden gelesen …";$("lpB").textContent=$("lpC").textContent="";$("lpI").style.width="0";$("lpStop").disabled=false;
@@ -662,9 +663,11 @@ async function importPdfs(sel){
  catch(e){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}lstat(e.message||errName(e),true);return}
  if(!files.length){busy=false;$("lprog").hidden=true;lstat("Da waren keine PDFs drin.",true);return}
  const ges=files.reduce((a,f)=>a+f.size,0),t0=Date.now();let done=0,work=0;
- const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[],neu=[];let ok=0,dup=0,twins=0,i=0,row=0,stop="";
+ const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[],neu=[];let ok=0,heil=0,dup=0,twins=0,i=0,row=0,stop="";
  for(const src of files){if(impStop){stop="Angehalten.";break}i++;done+=src.size;let f=src;
   $("lpI").style.width=(100*done/ges).toFixed(1)+"%";$("lpA").textContent=`${i} von ${files.length}`;$("lpB").textContent=src.name;
+  const luecken=LIB.filter(x=>fehlt.has(x.id)&&fkey(x.file,x.size)===fkey(f.name,f.size));
+  if(luecken.length){try{f=await src.get();for(const x of luecken){await pdfPut(x.id,f);fehlt.delete(x.id);heil++}row=0;await new Promise(r=>setTimeout(r))}catch(e){fail.push(src.name);if(++row>=3||e?.name==="QuotaExceededError"){stop=e?.name==="QuotaExceededError"?"Der Speicher ist voll.":`Das iPad nimmt gerade nichts mehr an (${errName(e)}).`;break}}continue}
   if(have.has(f.name+"|"+f.size)){dup++;if(i%40===0)await new Promise(r=>setTimeout(r));continue}
   work+=src.size;if(ok>4)$("lpC").textContent=dauer((Date.now()-t0)/1e3/work*(ges-done));await new Promise(r=>setTimeout(r));
   const id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
@@ -675,14 +678,14 @@ async function importPdfs(sel){
    if(e1)throw e1;
    await tx(s=>s.put(meta,"libmeta-"+id));
    LIB.push(meta);neu.push(id);have.add(f.name+"|"+f.size);ok++;row=0}
-  catch(e){await pdfDel([id]);if(e&&e.message==="kein PDF"){fail.push(f.name+" (kein PDF)");continue}
+  catch(e){await pdfDel([id]);if(!LIB.some(x=>x.id===id))tx(s=>s.delete("libmeta-"+id)).catch(()=>{});if(e&&e.message==="kein PDF"){fail.push(f.name+" (kein PDF)");continue}
    fail.push(f.name);row++;if(e&&e.name==="QuotaExceededError"){stop="Der Speicher ist voll.";break}
    if(row>=3){stop=`Das iPad nimmt gerade nichts mehr an (${errName(e)}${e&&e.message?": "+e.message:""}).`;break}}
   if(ok&&ok%50===0)renderLib()}
  if(!stop)try{$("lpA").textContent="Suche nach doppelten …";$("lpB").textContent=$("lpC").textContent="";twins+=await dropTwins()}catch(e){}
  busy=false;$("lprog").hidden=true;try{wake?.release()}catch(e){}if(neu.length<5)neu.filter(id=>LIB.some(x=>x.id===id)).forEach(used);renderLib();
  const rest=Math.max(0,files.length-i);
- lstat(`${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}${twins?`, ${twins} doppelte weggelassen`:""}. Insgesamt sind ${LIB.length} in der App.`+(stop==="Angehalten."?`\nAngehalten, ${rest} fehlen noch. Wähl zum Weitermachen dasselbe nochmal aus.`:stop?`\n${stop} Schließ die App ganz, öffne sie neu und wähle dieselben Dateien nochmal aus. Was schon drin ist, wird übersprungen (${rest+row} fehlen noch).`:"")+(!stop&&fail.length?`\nNicht gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!(stop&&stop!=="Angehalten."||fail.length))}
+ lstat(`${heil?`${heil} fehlende PDF${heil===1?"":"s"} wieder da. `:""}${ok} PDF${ok===1?"":"s"} gespeichert${dup?`, ${dup} schon vorhanden`:""}${twins?`, ${twins} doppelte weggelassen`:""}. Insgesamt sind ${LIB.length} in der App.`+(stop==="Angehalten."?`\nAngehalten, ${rest} fehlen noch. Wähl zum Weitermachen dasselbe nochmal aus.`:stop?`\n${stop} Schließ die App ganz, öffne sie neu und wähle dieselben Dateien nochmal aus. Was schon drin ist, wird übersprungen (${rest+row} fehlen noch).`:"")+(!stop&&fail.length?`\nNicht gespeichert:\n${fail.slice(0,30).join("\n")}${fail.length>30?`\n… und ${fail.length-30} weitere`:""}`:""),!!(stop&&stop!=="Angehalten."||fail.length))}
 // Bearbeiten
 let editing=[];
 function openDlg(ids){editing=LIB.filter(x=>ids.includes(x.id));if(!editing.length)return;const one=editing.length===1,x=editing[0];
@@ -713,10 +716,10 @@ function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle
  fit();box.querySelectorAll(".vp").forEach(e=>vobs.observe(e));inkMount();vNo()}
 let vratio="1/1.414";const vNo=()=>{$("vno").textContent=vdoc?`${curPage()+1} / ${vdoc.numPages}`:""};let vnT;$("vpages").addEventListener("scroll",()=>{if(!vnT)vnT=setTimeout(()=>{vnT=0;if(viewId)vNo()},120)},{passive:true});
 async function openView(x){closeView();viewId=x.id;$("vtitle").textContent=x.title;$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
- try{const buf=await pdfGet(x.id);if(gen!==vgen||viewId!==x.id)return;if(!buf)throw new Error("Die Datei ist nicht mehr im Speicher. Bitte neu importieren.");
+ try{const buf=await pdfGet(x.id);if(gen!==vgen||viewId!==x.id)return;if(!buf){fehlt.add(x.id);vFehlt(x.id,true,"Von diesem Stück fehlt die PDF-Datei auf dem iPad. Wähl sie einmal neu aus, Titel und Eintragungen bleiben.");vLoad(x.id);return}
   const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;vLoad(x.id);
   const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0;once("turn2","Tippen blendet die Leisten aus und wieder ein. Ganz rechts tippen blättert weiter, ganz links zurück. Mit dem Stift schreibst du sofort los.",8000)}
- catch(e){if(viewId===x.id)$("vpages").textContent="Ließ sich nicht öffnen: "+(e.message||errName(e))}}
+ catch(e){if(viewId===x.id)vFehlt(x.id,false,"Ließ sich gerade nicht öffnen: "+(e.message||errName(e)))}}
 // Sortieren: Liste mit Vorschau für Claude, Zuordnung wieder einlesen
 let sFiles=[],sStop=false;
 const sstat=t=>$("sStat").textContent=t;
@@ -756,6 +759,24 @@ $("ladd").onclick=()=>{if(!busy)$("ndlg").hidden=false};$("nClose").onclick=()=>
 $("nPdf").onclick=()=>{$("ndlg").hidden=true;$("libIn").click()};$("nZip").onclick=()=>{$("ndlg").hidden=true;$("zipIn").click()};
 $("zipIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
 $("libIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
+// ---------- Fehlende Dateien erkennen und nachladen (Titel, Projekte und Eintragungen bleiben) ----------
+const fehlt=new Set();let heilId=null;
+const fkey=(n,s)=>String(n).normalize("NFC")+"|"+s;
+async function pruefe(imp){if(!libLoaded||(busy&&!imp)||!LIB.length)return;
+ const da=async()=>{const s=new Set();for(const r of await (await caches.open(PDFS)).keys()){const m=r.url.match(/([^/]+)\.pdf$/);if(m)s.add(m[1])}return s};
+ try{let s=await da();if(LIB.some(x=>!s.has(x.id))){await new Promise(r=>setTimeout(r,1500));const n=await da();n.forEach(k=>s.add(k))}
+  const alt=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("libpdf-","libpdf-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);alt.forEach(k=>s.add(k.slice(7)));
+  if(busy&&!imp)return;const vor=fehlt.size;fehlt.clear();LIB.forEach(x=>{if(!s.has(x.id))fehlt.add(x.id)});if(fehlt.size||vor)renderLib()}catch(e){}}
+function fUi(){const n=fehlt.size,b=$("lfehlt");b.hidden=!n;if(n)$("lfT").textContent=(n===1?"Bei einem Stück fehlt die PDF-Datei":`Bei ${n} von ${LIB.length} Stücken fehlt die PDF-Datei`)+". Wähl deine ZIP oder die PDFs nochmal aus, dann füllt die App nur die Lücken. Titel, Projekte und Eintragungen bleiben."}
+$("lfB").onclick=()=>$("zipIn").click();
+// Seite im Notenfenster, wenn ein Stück nicht aufgeht
+function vFehlt(id,weg,txt){$("vpages").innerHTML=`<p>${esc(txt)}</p><p><button class="pri" id="vHeil">${weg?"PDF neu auswählen":"Nochmal versuchen"}</button></p>`;$("vHeil").onclick=()=>{if(!weg){const x=LIB.find(e=>e.id===id);if(x)openView(x);return}heilId=id;$("heilIn").click()}}
+$("heilIn").onchange=async e=>{const f=e.target.files[0],id=heilId,x=LIB.find(q=>q.id===id);e.target.value="";if(!f||!x)return;
+ try{if(!new TextDecoder("latin1").decode(await f.slice(0,1024).arrayBuffer()).includes("%PDF"))throw new Error("Das ist kein PDF");await pdfPut(id,f);if(f.size!==x.size||f.name!==x.file){const m=Object.assign({},x,{size:f.size,file:f.name});await dbPut("libmeta-"+id,m);Object.assign(x,m)}fehlt.delete(id);if(viewId===id)openView(x)}
+ catch(e){tip("Hat nicht geklappt: "+(e.message||errName(e)),6000)}};
+// Das iPad bitten, die Noten nicht von selbst wegzuräumen
+document.addEventListener("click",()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}},{once:true});
+
 let qt;$("lq").oninput=()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)};
 for(const id of ["fComp","fProj","fPart"])$(id).onchange=renderLib;
 $("lmode").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||st.lm===b.dataset.l)return;st.lm=b.dataset.l;save();chip=chip2="";$("fProj").value="";renderLib()};
