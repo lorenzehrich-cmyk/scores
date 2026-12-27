@@ -40,7 +40,7 @@ button[hidden]{display:none}
 .letters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .desk{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(132px + env(safe-area-inset-top)) 8px 50vh}
 #stack{max-width:var(--mw,980px);margin:0 auto}
-.page{position:relative}
+.page{position:relative;overflow:hidden}
 .page+.page{border-top:1px dashed #d8d8d8}
 .page img{display:block;width:100%;height:auto;aspect-ratio:var(--ar);user-select:none;-webkit-user-drag:none}
 .hot{position:absolute;inset:0}
@@ -81,6 +81,11 @@ button[hidden]{display:none}
 .lwrap{max-width:860px;margin:0 auto}
 .lhead{display:flex;gap:8px;align-items:center}
 .lsearch{flex:1;height:56px;border-radius:28px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.1);padding:0 22px;font-size:17px;background:#fff;-webkit-appearance:none}
+.lsw{flex:1;position:relative;display:flex}.lsw .lsearch{width:100%;padding-right:56px}.lsearch::-webkit-search-cancel-button{display:none}
+#lqx{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0}#lqx[hidden]{display:none}#lqx i{width:26px;height:26px;border-radius:50%;background:#8e8e96;display:flex;align-items:center;justify-content:center}
+.tabs{gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs[hidden]{display:none}
+.tabs button{flex:1 1 0;min-width:112px;max-width:260px;padding:0 12px;border:1px solid var(--line);background:#fff}.tabs button span{overflow:hidden;text-overflow:ellipsis}.tabs button.on{background:#e6effd;border-color:#bcd3f7;color:var(--acc);font-weight:600}
+.vhead{flex-wrap:wrap}.vhead .tabs{flex:0 0 100%;display:flex}.vhead .tabs[hidden]{display:none}.mt:not(.nopb) .desk{padding-top:calc(196px + env(safe-area-inset-top))}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .chips button,.lbar button,.lbar select{min-height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;padding:0 14px}
 .chips button.on,.lbar .pri,.lbar select.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -174,6 +179,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
     <button id="optBtn" aria-label="Weitere Einstellungen">⋯</button>
   </div>
  </div>
+ <nav class="card tabs" id="dTabs" aria-label="Zuletzt gespielt" hidden></nav>
  <nav class="letters card" id="letGrid" aria-label="Zu Buchstabe springen"></nav>
 </header>
 
@@ -202,7 +208,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 <div class="vbar dbar"><button id="dcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="dpb"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="dink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
 <div class="lib" id="lib" hidden>
  <div class="lscroll" id="lscroll"><div class="lwrap">
-  <div class="lhead"><input class="lsearch" id="lq" type="search" placeholder="Stück, Komponist oder Stichwort" aria-label="Suchen"><button id="lsel">Auswählen</button><button id="lclose" aria-label="Schließen">✕</button></div>
+  <div class="lhead"><div class="lsw"><input class="lsearch" id="lq" type="search" placeholder="Stück, Komponist oder Stichwort" aria-label="Suchen"><button id="lqx" aria-label="Suche löschen" hidden><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></i></button></div><button id="lsel">Auswählen</button><button id="lclose" aria-label="Schließen">✕</button></div>
   <div class="lprog" id="lprog" hidden><div class="lpt"><b id="lpA"></b><button id="lpStop">Anhalten</button></div><div class="lpb"><i id="lpI"></i></div><div class="lpt"><span id="lpB"></span><span id="lpC"></span></div></div>
   <div class="lstat" id="lstat" role="status" hidden></div>
   <div class="seg2" id="lmode" role="tablist"><button role="tab" data-l="art">Nach Art</button><button role="tab" data-l="projekt">Nach Projekt</button></div><div class="chips" id="lchips"></div><div class="chips sub" id="lchips2" hidden></div>
@@ -215,7 +221,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <input type="file" id="zipIn" multiple hidden><input type="file" id="heilIn" accept="application/pdf,.pdf" hidden>
 </div>
 <div class="view" id="view" hidden>
- <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button></div>
+ <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button><nav class="tabs" id="vTabs" aria-label="Zuletzt gespielt" hidden></nav></div>
  <div class="vpages" id="vpages"></div>
  <div class="vbar"><button id="vcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="vplb" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="vink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
  <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vSolo" aria-pressed="false" hidden>Mit Solo</button><button class="tog" id="vLoop">Schleife</button></div></div></div>
@@ -248,7 +254,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 25.12., 7:11 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 27.12., 12:21 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -317,9 +323,9 @@ function showPiece(i){
  $("letGrid").innerHTML=P.movs?P.movs.map((name,mi)=>`<button class="mv" data-mv="1" data-k="${K(mi+1,1)}" aria-label="Anfang ${ROM[mi+1]}. Satz, ${name}">${ROM[mi+1]}. Satz</button>`+P.letters.filter(l=>km(l[1])===mi+1).map(([lab,k])=>chip(lab,k)).join("")).join(""):P.letters.map(([lab,k])=>chip(lab,k)).join("");
  $("letGrid").scrollLeft=0;curChip=null;
  auLbl();
- loopTimes();applyToggles();showPart(partIdx());
+ loopTimes();applyToggles();showPart(partIdx());tabsUi();
 }
-function showPart(j){
+function showPart(j){nachl=0;
  st.part[P.id]=j;save();
  const pt=P.parts[j],imgs=P.local?scans[sk(P.id,pt.n)]:null;
  $("stack").innerHTML=(P.local&&!imgs)?`<div class="nonotes">${loading[sk(P.id,pt.n)]?"Noten werden geladen …":`Die Noten von ${pt.name} sind auf diesem Gerät noch nicht geladen.<br>Wähle „${P.kw} - ${pt.name}.pdf“${P.parts.length>1?" (gern alle vier auf einmal)":""}.<br><label for="pdfIn">Noten-PDFs laden</label>`}</div>`:P.parts[j].pages.map((pg,pi)=>`<div class="page" data-n="${pi+1}"><div class="vi"><img src="${imgs?imgs[pi]:st.scharf?pg.img.replace("p","h"):pg.img}" alt="${P.title}, ${P.parts[j].name}, Seite ${pi+1}" style="--ar:1/${pg.h}"><div class="hot">${pg.m.map((m,i)=>{const k=K(m[6]||1,m[4]);return `<div class="m" data-key="${pi}-${i}" data-k="${k}" data-n="${m[5]}" style="left:${m[0]*100}%;width:${(m[1]-m[0])*100}%;top:${m[2]*100}%;height:${(m[3]-m[2])*100}%" title="${(P.movs?ROM[m[6]]+". Satz, ":"")}Takt ${m[5]>1?m[4]+"–"+(m[4]+m[5]-1):m[4]}"></div>`}).join("")}</div></div></div>`).join("");
@@ -359,7 +365,7 @@ function ui(force){
  if(el){el.classList.add("cur");
   if(st.follow&&!au.paused&&Date.now()>holdUntil&&(f.sys!==lastSys||force)){lastSys=f.sys;goTo(el)}}
 }
-function goTo(el,instant){const d=$("desk"),r=el.getBoundingClientRect(),dr=d.getBoundingClientRect();d.scrollBy({top:r.top-dr.top-dr.height*.22,behavior:instant?"auto":"smooth"})}
+function goTo(el,instant){const d=$("desk"),r=el.getBoundingClientRect(),dr=d.getBoundingClientRect();d.scrollBy({top:r.top-dr.top-Math.max(dr.height*.22,st.pb?document.querySelector(".top").offsetHeight+14:0),behavior:instant?"auto":"smooth"})}
 function loopTimes(){const l=L();if(l.ls==null){loopA=loopB=null;return}loopA=startTime(l.ls);const i=P.firstIdx[l.le];loopB=(i!=null&&i+1<P.EV.length)?P.EV[i+1].t:P.dur}
 function markLoop(){const l=L();document.querySelectorAll(".m.inloop,.m.la,.m.lb").forEach(e=>e.classList.remove("inloop","la","lb"));
  if(l.ls!=null){const ms=[...document.querySelectorAll(".m")].filter(e=>{const k=+e.dataset.k,n=+e.dataset.n;return k+n-1>=l.ls&&k<=l.le});ms.forEach(e=>e.classList.add("inloop"));
@@ -586,7 +592,7 @@ async function retag(){const L=LIB.filter(x=>x.tv!==2);if(!L.length)return;const
 let LIB=[],libLoaded=false,selMode=false,chip="",chip2="",viewId=null,busy=false;const sel=new Set();
 const RKEY="horn-recent";
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return []}};
-const used=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recent().filter(x=>x!==id)].slice(0,4)))}catch(e){}};
+const used=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recent().filter(x=>x!==id)].slice(0,5)))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function loadLib(){try{LIB=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAll(IDBKeyRange.bound("libmeta-","libmeta-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);libLoaded=true;const ks=await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("ink-","ink-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000);ks.forEach(k=>inkIds.add(k.slice(4)));(await withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys(IDBKeyRange.bound("audio-lib-","audio-lib-\uffff"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)},30000)).forEach(k=>recIds.add(k.slice(10)));await retag();setTimeout(pruefe,300)}catch(e){lstat(`Die Bibliothek ist nicht lesbar (${errName(e)}).`,true)}}
 function lstat(t,bad){const el=$("lstat");el.textContent=t;el.classList.toggle("bad",!!bad);el.hidden=!t}
@@ -606,7 +612,7 @@ function matches(x){
  return true}
 const card=x=>{const own=!x.pi,on=sel.has(x.id);return `<div class="li${on?" sel":""}" data-id="${esc(x.id)}"><button class="open"${selMode&&own?` aria-pressed="${on}"`:""}><b>${selMode&&own?(on?"☑ ":"☐ "):""}${esc(x.title)}</b><small>${esc(chip==="?dup"&&x.file?x.file+" · "+(x.size/1e6).toFixed(1)+" MB":sub(x))}</small></button>${inkIds.has(x.id)?'<span class="badge" style="display:inline!important">✎</span>':""}${own&&fehlt.has(x.id)?'<span class="badge" style="display:inline!important;color:#b3261e">Datei fehlt</span>':""}${hasRec(x)?'<span class="badge au">▷ Aufnahme</span>':'<span class="badge">nur Noten</span>'}${own&&!selMode?'<button class="ed" aria-label="Verschicken, bearbeiten, löschen">⋯</button>':""}</div>`};
 function fill(id,label,vals,extra=""){const el=$(id),v=el.value;el.innerHTML=`<option value="">${label} ▾</option>`+[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de",{numeric:true})).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")+extra;el.value=v;if(el.selectedIndex<0)el.value="";el.classList.toggle("on",!!el.value)}
-function renderLib(){fUi();
+function renderLib(){fUi();tabsUi();
  const all=items();findDup();
  fill("fComp","Komponist",all.map(x=>x.composer),all.some(x=>!x.composer)?'<option value="?">Unsortiert</option>':"");
  fill("fProj","Projekt",all.flatMap(projs));fill("fPart","Stimme",all.map(x=>x.part));
@@ -625,8 +631,22 @@ function renderLib(){fUi();
  $("ledit").textContent=`Bearbeiten (${sel.size})`;$("ledit").disabled=$("ldel").disabled=!sel.size}
 async function openLib(){cZu();au.pause();inkOff();document.body.classList.remove("clean");$("lib").hidden=false;renderLib();if(!libLoaded){await loadLib();renderLib()}}
 const closeLib=()=>{$("lib").hidden=true;selMode=false;sel.clear()};
-function openItem(id){used(id);const x=items().find(e=>e.id===id);if(!x)return;
- if(x.pi){closeLib();const i=PIECES.findIndex(p=>p.id===x.pi);if(i!==st.piece){pick=null;showPiece(i);$("desk").scrollTop=0}fit()}else openView(x)}
+// Reiter über den Noten: das offene Stück und die letzten 5 davor. Die Reihenfolge bleibt beim Wechseln stehen.
+const TKEY="horn-tabs",stelle={};let tabs=null;try{tabs=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
+if(!Array.isArray(tabs?.m)||!Array.isArray(tabs.o))tabs={m:recent(),o:recent()};tabs.t=tabs.t||{};
+const jetzt=()=>viewId||BUILTIN.find(b=>b.pi===P?.id)?.id;
+function tabNeu(id){tabs.m=[id,...tabs.m.filter(x=>x!==id)].slice(0,6);tabs.o=tabs.o.filter(x=>tabs.m.includes(x));if(!tabs.o.includes(id))tabs.o.unshift(id)}
+function tabsUi(){const c=jetzt(),all=BUILTIN.concat(LIB),L=[];for(const id of c&&!tabs.o.includes(c)?[c,...tabs.o].slice(0,6):tabs.o){const x=all.find(e=>e.id===id);if(x)L.push({id,t:x.title,p:x.part});else if(!libLoaded&&tabs.t[id])L.push({id,...tabs.t[id]})}
+ if(libLoaded){tabs.o=tabs.o.filter(id=>all.some(x=>x.id===id));tabs.m=tabs.m.filter(id=>tabs.o.includes(id));tabs.t={}}for(const e of L)tabs.t[e.id]={t:e.t,p:e.p};try{localStorage.setItem(TKEY,JSON.stringify(tabs))}catch(e){}
+ const h=L.map(e=>{const n=e.t+(e.p&&L.some(q=>q!==e&&q.t===e.t)?" · "+e.p:"");return `<button data-id="${esc(e.id)}" title="${esc(n)}"${e.id===c?' class="on" aria-current="true"':""}><span>${esc(n)}</span></button>`}).join("");
+ for(const k of ["dTabs","vTabs"]){const n=$(k),l=n.scrollLeft;n.hidden=L.length<2;n.innerHTML=h;n.scrollLeft=l}document.body.classList.toggle("mt",L.length>1)}
+const merk=()=>{if(pageEls().length){const i=curPage();stelle[jetzt()]=[i,inPage(i)]}};
+async function tabAuf(id){if(id===jetzt())return;cZu();inkOff();au.pause();merk();if(!id.startsWith("b:")&&!libLoaded)await loadLib();
+ const x=items().find(e=>e.id===id);if(!x){tabsUi();tip(libLoaded?"Dieses Stück ist nicht mehr in der App.":"Die Bibliothek ist gerade nicht lesbar. Bitte nochmal versuchen.");return}
+ if(x.pi&&viewing())closeView();openItem(id,stelle[id])}
+$("dTabs").onclick=$("vTabs").onclick=e=>{const b=e.target.closest("[data-id]");if(b)tabAuf(b.dataset.id)};
+function openItem(id,ort){used(id);const x=items().find(e=>e.id===id);if(!x)return;tabNeu(id);
+ if(x.pi){closeLib();const i=PIECES.findIndex(p=>p.id===x.pi);if(i!==st.piece){pick=null;showPiece(i);$("desk").scrollTop=0;fit();if(ort)goPage(...ort)}else fit();tabsUi()}else openView(x,ort)}
 // Doppelte: gleicher Inhalt fliegt raus, ähnliche Namen werden nur zum Prüfen angezeigt
 const same=(a,b)=>{if(!a||!b||a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
 async function twin(f){const c=LIB.filter(x=>x.size===f.size);if(!c.length)return null;const b=await f.arrayBuffer();for(const x of c)if(same(b,await pdfGet(x.id)))return x;return null}
@@ -705,20 +725,20 @@ async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses 
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
 const renderWidth=(vw,vh,cssW)=>{const px=cssW*(window.devicePixelRatio||1);const want=Math.round(st.scharf?Math.min(2800,Math.max(2000,px*1.4)):Math.min(2400,Math.max(1400,px)));return Math.min(want,Math.floor(Math.sqrt(16e6*vw/vh)))};
 let vtask=null;function freeView(){vgen++;try{vtask?.cancel()}catch(e){}vtask=null;vchain=Promise.resolve();vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
-function closeView(){cZu();inkOff();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true}
+function closeView(){cZu();inkOff();if(viewId&&vdoc)merk();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true;tabsUi()}
 async function drawPage(el,gen,neu){const alt=el.querySelector("canvas");if(gen!==vgen||!el.dataset.near||(alt&&!neu))return;
  const pg=await vdoc.getPage(+el.dataset.n);if(gen!==vgen)return;const v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:renderWidth(v1.width,v1.height,el._b||el.clientWidth)/v1.width});if(alt&&Math.abs(alt.width-vp.width)<vp.width*.04)return;
  const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
  vtask=pg.render({canvasContext:c.getContext("2d"),viewport:vp});try{await vtask.promise}catch(e){c.width=c.height=0;if(gen!==vgen)return;throw e}if(gen!==vgen||!el.dataset.near){c.width=c.height=0;return}const vi=el.querySelector(".vi");if(!vi)return;if(alt){alt.width=alt.height=0;alt.remove()}vi.prepend(c);el.dataset.q=v1.height/v1.width;const kb=viewId+":"+el.dataset.n;if(!boxes[kb])try{boxes[kb]=findBox(c)}catch(e){}const rr=$("vpages"),vor=el.offsetHeight,ueb=el.getBoundingClientRect().bottom<=rr.getBoundingClientRect().top+4;fitOne(el);if(ueb)rr.scrollTop+=el.offsetHeight-vor}
-function layoutView(ratio){const gen=++vgen,box=$("vpages");box.classList.toggle("scharf",st.scharf);$("vsharp").classList.toggle("on",st.scharf);cUi();
+function layoutView(ratio){nachl=0;const gen=++vgen,box=$("vpages");box.classList.toggle("scharf",st.scharf);$("vsharp").classList.toggle("on",st.scharf);cUi();
  box.innerHTML=Array.from({length:vdoc.numPages},(_,i)=>`<div class="vp" data-n="${i+1}" style="aspect-ratio:${ratio}"><div class="vi"></div></div>`).join("");
  vobs=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){el.dataset.near="1";vchain=vchain.then(()=>drawPage(el,gen)).catch(err=>{if(gen===vgen)el.textContent="Seite nicht darstellbar."})}else{delete el.dataset.near;const c=el.querySelector("canvas");if(c){c.width=c.height=0;c.remove()}}}),{root:box,rootMargin:"100% 0px"});
  fit();box.querySelectorAll(".vp").forEach(e=>vobs.observe(e));inkMount();vNo()}
 let vratio="1/1.414";const vNo=()=>{$("vno").textContent=vdoc?`${curPage()+1} / ${vdoc.numPages}`:""};let vnT;$("vpages").addEventListener("scroll",()=>{if(!vnT)vnT=setTimeout(()=>{vnT=0;if(viewId)vNo()},120)},{passive:true});
-async function openView(x){closeView();viewId=x.id;$("vtitle").textContent=x.title;$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
+async function openView(x,ort){closeView();viewId=x.id;tabsUi();$("vtitle").textContent=x.title;$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
  try{const buf=await pdfGet(x.id);if(gen!==vgen||viewId!==x.id)return;if(!buf){fehlt.add(x.id);vFehlt(x.id,true,"Von diesem Stück fehlt die PDF-Datei auf dem iPad. Wähl sie einmal neu aus, Titel und Eintragungen bleiben.");vLoad(x.id);return}
   const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;vLoad(x.id);
-  const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0;once("turn2","Tippen blendet die Leisten aus und wieder ein. Ganz rechts tippen blättert weiter, ganz links zurück. Mit dem Stift schreibst du sofort los.",8000)}
+  const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0;if(ort)goPage(...ort);once("turn2","Tippen blendet die Leisten aus und wieder ein. Ganz rechts tippen blättert weiter, ganz links zurück. Mit dem Stift schreibst du sofort los.",8000)}
  catch(e){if(viewId===x.id)vFehlt(x.id,false,"Ließ sich gerade nicht öffnen: "+(e.message||errName(e)))}}
 // Sortieren: Liste mit Vorschau für Claude, Zuordnung wieder einlesen
 let sFiles=[],sStop=false;
@@ -777,7 +797,8 @@ $("heilIn").onchange=async e=>{const f=e.target.files[0],id=heilId,x=LIB.find(q=
 // Das iPad bitten, die Noten nicht von selbst wegzuräumen
 document.addEventListener("click",()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}},{once:true});
 
-let qt;$("lq").oninput=()=>{clearTimeout(qt);qt=setTimeout(renderLib,120)};
+let qt;$("lq").oninput=()=>{$("lqx").hidden=!$("lq").value;clearTimeout(qt);qt=setTimeout(renderLib,120)};
+$("lqx").onclick=()=>{clearTimeout(qt);$("lq").value="";$("lqx").hidden=true;renderLib();$("lscroll").scrollTop=0;$("lq").focus()};
 for(const id of ["fComp","fProj","fPart"])$(id).onchange=renderLib;
 $("lmode").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||st.lm===b.dataset.l)return;st.lm=b.dataset.l;save();chip=chip2="";$("fProj").value="";renderLib()};
 $("lchips").onclick=e=>{const q=e.target.closest("[data-p]");if(q){$("fProj").value=$("fProj").value===q.dataset.p?"":q.dataset.p;renderLib();return}const b=e.target.closest("[data-c]");if(!b)return;chip=chip===b.dataset.c?"":b.dataset.c;chip2="";renderLib()};
@@ -850,15 +871,30 @@ function scaled(it,k){const n=Object.assign({},it),b=bbox(it),cx=(b[0]+b[2])/2,c
 // Zeichnen auf der Seite
 function layer(el){el=innen(el);let s=el.querySelector("svg.ink");if(!s){s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","ink");s.setAttribute("viewBox","0 0 1000 1000");s.setAttribute("aria-hidden","true");el.appendChild(s)}return s}
 function paint(i,extra){const el=pageEls()[i];if(!el)return;const D=DOCS[docId()],a=(D&&D.pages[i])||[];
- let s=a.map((it,j)=>act&&act.hide===j&&act.i===i?"":svgOf(it)).join("")+(extra?svgOf(extra):"");
+ let s=a.map((it,j)=>act&&act.hide!=null&&(act.hide===j&&act.i===i||act.gr&&it.gr===act.gr)?"":svgOf(it)).join("")+(extra?svgOf(extra):"");
  const cur=extra&&act&&act.hide!=null?extra:selJ&&selJ.i===i?a[selJ.j]:null;
  if(inkOn&&cur){const b=bbox(cur);s+=`<rect x="${b[0]-7}" y="${b[1]-7}" width="${b[2]-b[0]+14}" height="${b[3]-b[1]+14}" rx="7" fill="rgba(10,90,214,.07)" stroke="#0a5ad6" stroke-width="1.6" stroke-dasharray="6 4"/>`}
  layer(el).innerHTML=s}
 const paintAll=()=>pageEls().forEach((_,i)=>paint(i));
 async function inkMount(){const id=docId();const D=await inkGet(id);if(docId()!==id)return;paintAll();if(inkOn&&!D.ok)inkOff();return D}
 const cur=()=>DOCS[docId()];
-function commit(i,arr){const D=cur();D.undo.push([i,D.pages[i]||[]]);if(D.undo.length>200)D.undo.shift();D.redo=[];D.pages[i]=arr;touch(D);paint(i);ibar()}
-function hist(a,b){const D=cur(),q=D[a].pop();if(!q)return;D[b].push([q[0],D.pages[q[0]]||[]]);D.pages[q[0]]=q[1];selJ=null;touch(D);paintAll();ibar()}
+// Ein Schritt kann mehrere Seiten ändern: Liste aus [Seite, Eintragungen]
+function commitN(L){const D=cur();D.undo.push(L.map(([i])=>[i,D.pages[i]||[]]));if(D.undo.length>200)D.undo.shift();D.redo=[];for(const [i,a] of L)D.pages[i]=a;touch(D);for(const [i] of L)paint(i);ibar()}
+const commit=(i,arr)=>commitN([[i,arr]]);
+// Striche über den Seitenrand: Jede berührte Seite bekommt den ganzen Strich in ihren eigenen Koordinaten, zu sehen ist dort nur ihr Teil.
+// gr verbindet die Teile, vr ist der Ausschnitt der Seite (oben, unten), in dem der Strich zu sehen war.
+const sicht=el=>{const a=el.getBoundingClientRect(),b=innen(el).getBoundingClientRect(),k=1000/b.width;return[r1((a.top-b.top)*k),r1((a.bottom-b.top)*k)]};
+function spread(i,it){const els=pageEls(),o=[];if(!els[i]||it.t!=="p")return o;const a=innen(els[i]).getBoundingClientRect(),k=a.width/1000,b=bbox(it),oben=a.top+b[1]*k,unten=a.top+b[3]*k;
+ for(const s of [-1,1])for(let j=i+s;els[j];j+=s){const r=els[j].getBoundingClientRect();if(s>0?r.top>=unten-1:r.bottom<=oben+1)break;
+  const c=innen(els[j]).getBoundingClientRect(),q=a.width/c.width,dx=(a.left-c.left)*1000/c.width,dy=(a.top-c.top)*1000/c.width;o.push([j,Object.assign({},it,{w:r1(it.w*q),d:it.d.map((v,m)=>r1(v*q+(m%2?dy:dx)))})])}return o}
+// Eintragung j auf Seite i ist neu oder geändert: die Teile auf den Nachbarseiten mitziehen
+function mitNb(i,arr,j){const it=arr[j],D=cur();if(it.t!=="p")return[[i,arr]];const alt=it.gr,nb=spread(i,it);if(!nb.length&&!alt)return[[i,arr]];
+ const els=pageEls(),n=Object.assign({},it),L=alt?ohneGr(new Set([alt]),i):new Map();delete n.gr;delete n.vr;if(nb.length){n.gr=alt||Date.now().toString(36)+Math.random().toString(36).slice(2,6);n.vr=sicht(els[i])}
+ arr=arr.slice();arr[j]=n;L.set(i,arr);for(const [k,q] of nb){q.gr=n.gr;q.vr=sicht(els[k]);L.set(k,(L.get(k)||D.pages[k]||[]).concat(q))}return[...L]}
+function ohneGr(G,i){const D=cur(),L=new Map();for(const k in D.pages)if(+k!==i&&D.pages[k].some(q=>q.gr&&G.has(q.gr)))L.set(+k,D.pages[k].filter(q=>!G.has(q.gr)));return L}
+const umher=i=>{for(let k=Math.max(0,i-3);k<=i+3;k++)paint(k)};
+const verwerfen=A=>{if(A.E)for(const k of A.E.keys())paint(k);umher(A.i)};
+function hist(a,b){const D=cur(),q=D[a].pop();if(!q)return;D[b].push(q.map(([i])=>[i,D.pages[i]||[]]));for(const [i,v] of q)D.pages[i]=v;selJ=null;touch(D);paintAll();ibar()}
 // Bedienung
 const innen=el=>el.querySelector(".vi")||el;
 const pos=(e,el)=>{const r=innen(el).getBoundingClientRect(),k=1000/r.width;return[r1((e.clientX-r.left)*k),r1((e.clientY-r.top)*k)]};
@@ -874,34 +910,41 @@ function stiftLos(e){if(inkOn||eine>=0||e.pointerType!=="pen"||e.button>0||!e.ta
 function inkDown(e){stiftLos(e);if(!inkOn||e.button>0||!cur()?.ok)return;
  if(e.pointerType==="pen"&&!st.ink.pen){st.ink.pen=true;st.ink.finger=false;save();ibar();tip("Stift erkannt: Der Stift schreibt, der Finger verschiebt die Seite. Doppelt mit dem Finger tippen: Radierer und zurück.",7000)}
  if(e.pointerType==="touch"){tch.set(e.pointerId,[e.clientX,e.clientY]);if(!st.ink.finger){tapDown(e);return}
-  if(tch.size===2&&!(act&&act.pen)){if(act){const i=act.i;act=null;paint(i)}pan=mid();return}if(tch.size>1)return}
+  if(tch.size===2&&!(act&&act.pen)){if(act){const A=act;act=null;verwerfen(A)}pan=mid();return}if(tch.size>1)return}
  if(e.pointerType==="pen")tap=tap1=null;if(act)return;const el=e.target.closest?.(".page,.vp");if(!el)return;const i=pageEls().indexOf(el);if(i<0)return;
  const [x,y]=pos(e,el),T=st.ink.tool,I=st.ink;try{root().setPointerCapture(e.pointerId)}catch(_){}
- act={id:e.pointerId,el,i,x,y,pen:e.pointerType==="pen",tool:T,hide:null,it:null};
- const grab=j=>{const it=cur().pages[i][j],old=selJ;selJ={i,j};act.tool="sel";act.hide=j;act.o=act.it=it;if(old&&old.i!==i)paint(old.i);paint(i,it);ibar()};
+ act={id:e.pointerId,el,i,x,y,pen:e.pointerType==="pen",tool:T,hide:null,it:null,nb:new Map()};
+ const grab=j=>{const it=cur().pages[i][j],old=selJ;selJ={i,j};act.tool="sel";act.hide=j;act.o=act.it=it;act.gr=it.gr;if(old&&old.i!==i)paint(old.i);if(it.gr)umher(i);paint(i,it);nbLive();ibar()};
  if(T==="pen"||T==="mark"){selJ=null;act.it=T==="pen"?{t:"p",c:I.c,w:PENW[I.w],d:[x,y]}:{t:"p",c:I.mc,w:MARKW[I.mw],o:.38,d:[x,y]};act.live=1;live()}
- else if(T==="era"){act.a=(cur().pages[i]||[]).slice();act.n=act.a.length;rub(x,y)}
+ else if(T==="era"){act.E=new Map();act.px=e.clientX;act.py=e.clientY;rub(act.px,act.py)}
  else if(T==="sel"){const j=find(i,x,y,9);if(j>=0)grab(j);else{const o=selJ;selJ=null;act=null;if(o)paint(o.i);ibar()}}
  else if(T==="text"){const j=find(i,x,y,4,["x"]);if(j>=0)grab(j);else act.new=true}
  else{const j=find(i,x,y,2,["g","x"]);if(j>=0)return grab(j);const o=selJ;selJ=null;if(o&&o.i!==i)paint(o.i);const k=I.k,v=k.slice(2);
   act.it=k[0]==="g"?{t:"g",k:v,x,y,s:I.size,c:I.c}:k[0]==="x"?{t:"x",v,i:1,x:r1(x-twd(v,I.size*.82,1)/2),y:r1(y+I.size*.2),s:I.size,c:I.c}:k[0]==="h"?{t:"h",k:v,x,y,x2:x,y2:y,s:I.size,c:I.c}:{t:"s",x,y,x2:x,y2:y,up:I.up,c:I.c};act.o=act.it;paint(i,act.it)}}
-function live(){const s=layer(act.el);let p=act.node;if(!p){s.insertAdjacentHTML("beforeend",svgOf(act.it));p=act.node=s.lastElementChild}else p.setAttribute("d",penPath(act.it.d))}
-function rub(x,y){const b=act.a.length;act.a=act.a.filter(it=>!hit(it,x,y,9));if(act.a.length!==b){const D=cur(),k=D.pages[act.i];D.pages[act.i]=act.a;paint(act.i);D.pages[act.i]=k}}
+function live(){const s=layer(act.el);let p=act.node;if(!p){s.insertAdjacentHTML("beforeend",svgOf(act.it));p=act.node=s.lastElementChild}else p.setAttribute("d",penPath(act.it.d));nbLive()}
+// Der Teil auf den Nachbarseiten wächst beim Zeichnen und Verschieben mit
+function nbLive(){const da=new Set(),els=pageEls();for(const [j,it] of spread(act.i,act.it)){da.add(j);const p=act.nb.get(j);if(p)p.setAttribute("d",penPath(it.d));else{const s=layer(els[j]);s.insertAdjacentHTML("beforeend",svgOf(it));act.nb.set(j,s.lastElementChild)}}
+ for(const [j,p] of act.nb)if(!da.has(j)){p.remove();act.nb.delete(j)}}
+// Radierer in Bildschirmkoordinaten, damit er auf der nächsten Seite weiterwischt
+function rub(cx,cy){const els=pageEls(),D=cur();let i=act.i;while(els[i+1]&&els[i].getBoundingClientRect().bottom<=cy)i++;while(i>0&&els[i].getBoundingClientRect().top>cy)i--;act.i=i;
+ const [x,y]=pos({clientX:cx,clientY:cy},els[i]),E=act.E,von=k=>E.get(k)||D.pages[k]||[],weg=von(i).filter(it=>hit(it,x,y,9));if(!weg.length)return;
+ const G=new Set(weg.map(q=>q.gr).filter(Boolean)),neu=new Set([i]);E.set(i,von(i).filter(q=>!weg.includes(q)));if(G.size)for(const k of Object.keys(D.pages).map(Number))if(von(k).some(q=>q.gr&&G.has(q.gr))){E.set(k,von(k).filter(q=>!G.has(q.gr)));neu.add(k)}
+ for(const k of neu){const a=D.pages[k];D.pages[k]=E.get(k);paint(k);D.pages[k]=a}}
 const mid=()=>{const v=[...tch.values()];return[(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2]};
 function inkMove(e){if(!inkOn)return;if(tch.has(e.pointerId)){tch.set(e.pointerId,[e.clientX,e.clientY]);
   if(pan&&tch.size>1){const m=mid(),r=root();r.scrollLeft-=m[0]-pan[0];r.scrollTop-=m[1]-pan[1];pan=m;return}}
  if(!act||e.pointerId!==act.id)return;const [x,y]=pos(e,act.el),dx=x-act.x,dy=y-act.y;
  if(act.live){const d=act.it.d,L=e.getCoalescedEvents?.()||[];for(const c of L.length?L:[e]){const [a,b]=pos(c,act.el);if(Math.hypot(a-d[d.length-2],b-d[d.length-1])>1.2)d.push(a,b)}live();return}
- if(act.tool==="era"){const n=Math.ceil(Math.hypot(x-(act.px??act.x),y-(act.py??act.y))/8)||1;for(let k=1;k<=n;k++)rub((act.px??act.x)+(x-(act.px??act.x))*k/n,(act.py??act.y)+(y-(act.py??act.y))*k/n);act.px=x;act.py=y;return}
+ if(act.tool==="era"){const X=e.clientX,Y=e.clientY,a=act.px,b=act.py,n=Math.ceil(Math.hypot(X-a,Y-b)/6)||1;for(let k=1;k<=n;k++)rub(a+(X-a)*k/n,b+(Y-b)*k/n);act.px=X;act.py=Y;return}
  if(act.new&&act.tool==="text")return;if(!act.it)return;
  if(!act.mv&&Math.hypot(dx,dy)<3)return;act.mv=true;
- if(act.tool!=="sel"&&(act.it.t==="h"||act.it.t==="s"))act.it=Object.assign({},act.it,{x2:x,y2:Math.abs(dy)<14?act.o.y:y});else act.it=moved(act.o,dx,dy);paint(act.i,act.it)}
+ if(act.tool!=="sel"&&(act.it.t==="h"||act.it.t==="s"))act.it=Object.assign({},act.it,{x2:x,y2:Math.abs(dy)<14?act.o.y:y});else act.it=moved(act.o,dx,dy);paint(act.i,act.it);nbLive()}
 function inkUp(e,cancel){$("ibar").classList.remove("wart");if(e.pointerType==="pen")penT=Date.now();else if(!st.ink.finger){if(cancel)tap=tap1=null;else tapUp(e)}tch.delete(e.pointerId);if(tch.size<2)pan=null;if(!act||e.pointerId!==act.id)return;const A=act,i=A.i,a=cur().pages[i]||[];act=null;
- if(cancel){paint(i);return}
- if(A.live)return commit(i,a.concat(A.it));
- if(A.tool==="era"){if(A.a.length!==A.n){selJ=null;commit(i,A.a)}else paint(i);return}
+ if(cancel){verwerfen(A);return}
+ if(A.live)return commitN(mitNb(i,a.concat(A.it),a.length));
+ if(A.tool==="era"){if(A.E.size){selJ=null;commitN([...A.E])}return}
  if(A.new)return askText(i,A.x,A.y);
- if(A.tool==="sel"){if(A.mv)commit(i,a.map((it,j)=>j===A.hide?A.it:it));else paint(i);return}
+ if(A.tool==="sel"){if(A.mv)commitN(mitNb(i,a.map((it,j)=>j===A.hide?A.it:it),A.hide));else verwerfen(A);return}
  let it=A.it;if(it.x2!=null){if(Math.abs(it.x2-it.x)<20)it=Object.assign({},it,{x:r1(it.x-45),x2:r1(it.x+45),y2:it.y});if(it.x2<it.x)it=Object.assign({},it,{x:it.x2,y:it.y2,x2:it.x,y2:it.y})}
  selJ={i,j:a.length};commit(i,a.concat(it))}
 for(const id of ["desk","vpages"]){const c=$(id);c.addEventListener("pointerdown",inkDown);c.addEventListener("pointermove",inkMove);c.addEventListener("pointerup",e=>inkUp(e));c.addEventListener("pointercancel",e=>inkUp(e,true));
@@ -933,12 +976,12 @@ function ibar(){if(!inkOn)return;document.body.classList.toggle("fing",st.ink.fi
   T==="pen"||mk?col+`<span class="sepv"></span>`+W.map((w,i)=>`<button class="wid${i===wi?" on":""}" data-w="${i}" aria-label="Breite ${i+1}"><i style="height:${mk?8+i*5:2.500+i*3}px;background:${cc}${mk?";opacity:.6":""}"></i></button>`).join(""):
   T==="sel"&&!s?`<span class="ihint">Eintragung antippen, dann verschieben, ändern oder löschen.</span>`:
   col+edit+(s?.t==="s"||(!s&&I.k==="s:"&&T==="sym")?`<button data-up="1">Bogen ${(s?s.up:I.up)?"nach unten":"nach oben"}</button>`:"")+(s?.t==="x"&&!s.i?`<button data-txt="1">Text ändern</button>`:"");}
-const chg=f=>{const D=cur(),s=same2(D);if(!s)return false;const {i,j}=selJ;commit(i,D.pages[i].map((it,k)=>k===j?f(it):it));return true};
+const chg=f=>{const D=cur(),s=same2(D);if(!s)return false;const {i,j}=selJ;commitN(mitNb(i,D.pages[i].map((it,k)=>k===j?f(it):it),j));return true};
 $("iCtx").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,I=st.ink;
  if(d.c){if(I.tool==="mark")I.mc=d.c;else{I.c=d.c;chg(it=>Object.assign({},it,{c:d.c}))}}
  else if(d.w)I[I.tool==="mark"?"mw":"w"]=+d.w;
  else if(d.z){const k=+d.z>0?1.15:1/1.15;if(chg(it=>scaled(it,k))){const s=same2(cur());if(s.s&&s.x2==null)I.size=s.s}else I.size=Math.max(16,Math.min(140,r1(I.size*k)))}
- else if(d.del){const D=cur(),{i,j}=selJ;selJ=null;commit(i,D.pages[i].filter((_,k)=>k!==j))}
+ else if(d.del){const D=cur(),{i,j}=selJ;selJ=null;const g=D.pages[i][j]?.gr;commitN([[i,D.pages[i].filter((_,k)=>k!==j)],...(g?ohneGr(new Set([g]),i):[])])}
  else if(d.up){if(!chg(it=>Object.assign({},it,{up:!it.up})))I.up=!I.up;else I.up=same2(cur()).up}
  else if(d.txt)askText(selJ.i,0,0,selJ.j);
  else if(d.clr){const i=curPage();if((cur().pages[i]||[]).length){selJ=null;commit(i,[]);tip(`Seite ${i+1} ist leer. Mit „Zurück“ kommt alles wieder.`)}else tip("Auf dieser Seite steht nichts.")}
@@ -956,7 +999,9 @@ async function inkStart(){if(inkOn)return;if(!pageEls().length||(!viewing()&&P.l
  au.pause();pick=null;const D=await inkGet(docId());if(!D.ok){tip(`Die Eintragungen sind gerade nicht lesbar (${D.err}). Bitte nochmal versuchen.`);return}
  $("ibar").classList.remove("oben","wart");inkAuf();
  once("ink","Mit dem Finger oder Stift direkt in die Noten schreiben. Mit zwei Fingern verschiebst du die Seite.",6000)}
-function inkOff(){if(!inkOn)return;const i=curPage();setZoom(false);inkOn=false;selJ=act=pan=null;tch.clear();document.body.classList.remove("inking");$("ibar").hidden=true;$("tdlg").hidden=true;paintAll();const y=root().scrollTop;fit();if(gerahmt()&&innerHeight>innerWidth)goPage(i);else root().scrollTop=y;flushInk()}
+let nachl=0; // Platz unter der letzten Seite, damit die Stelle nach dem Schreiben stehen bleibt
+function inkOff(){if(!inkOn)return;setZoom(false);const i=curPage(),f=inPage(i);inkOn=false;selJ=act=pan=null;tch.clear();document.body.classList.remove("inking");$("ibar").hidden=true;$("tdlg").hidden=true;paintAll();nachl=0;fit();
+ const els=pageEls(),r=root();if(els[i]){const z=els[els.length-1],b=yOf(els[i])+f*els[i].offsetWidth+r.clientHeight-padTop()-yOf(z)-z.offsetHeight;if(b>parseFloat(getComputedStyle(r).paddingBottom)){nachl=Math.ceil(b);r.style.paddingBottom=nachl+"px"}goPage(i,f)}flushInk()}
 $("inkBtn").onclick=$("vink").onclick=()=>inkStart();
 // ---------- Notenansicht: Blättern, Probenmodus, Stumm ----------
 const reading=()=>!inkOn&&eine<0&&(viewing()||!st.pb);
@@ -971,11 +1016,11 @@ function goPage(i,f=0){const e=pageEls()[i];if(e)root().scrollTop=yOf(e)+f*e.off
 const masse=()=>{const r=root();return[r.clientWidth,r.clientHeight-padTop()-1,innerHeight>innerWidth]};
 const fitOne=el=>frame(el,...masse());
 function fit(live){const r=root(),els=pageEls();if(!els.length)return;if(!gerahmt()){els.forEach(unframe);r.style.paddingBottom="";return}
- const m=masse();for(const e of els)frame(e,...m,live);const z=els[els.length-1];r.style.paddingBottom=inkOn?"":Math.max(40,r.clientHeight-padTop()-z.offsetHeight-1)+"px"}
+ const m=masse();for(const e of els)frame(e,...m,live);const z=els[els.length-1];r.style.paddingBottom=inkOn?"":Math.max(40,nachl,r.clientHeight-padTop()-z.offsetHeight-1)+"px"}
 function refit(i=curPage(),f){fit();goPage(i,f)}
 function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.clientHeight-padTop(),y=r.scrollTop,S=[];
  for(const e of els){const t=yOf(e);S.push(t);if(e.offsetHeight>H*1.12)S.push(t+e.offsetHeight/2)}
- const t=d>0?S.find(v=>v>y+12):S.filter(v=>v<y-12).pop();if(t==null){r.scrollTop=d>0?r.scrollHeight:0;return}r.scrollTop=t}
+ const t=d>0?S.find(v=>v>y+12):S.filter(v=>v<y-12).pop();if(t==null&&d>0&&nachl)return;if(nachl){nachl=0;fit()}if(t==null){r.scrollTop=d>0?r.scrollHeight:0;return}r.scrollTop=t}
 function bars(){cZu();document.body.classList.toggle("clean")}
 const zoomIn=()=>(window.visualViewport?.scale||1)>1.05;
 for(const id of ["desk","vpages"]){const c=$(id);let s=null;
@@ -987,7 +1032,7 @@ document.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target
  const d={ArrowRight:1,ArrowDown:1,PageDown:1," ":1,Enter:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(d){e.preventDefault();turn(d)}});
 let fT;addEventListener("resize",()=>{const i=curPage();clearTimeout(fT);fT=setTimeout(()=>{if(!pageEls().length)return;fit();if(!inkOn)goPage(i);ruhe();cUi()},80)});
 // Playback ganz aus
-function setPb(on){const i=curPage();st.pb=on;save();pick=null;if(!on)au.pause();else{document.body.classList.remove("clean");cZu()}document.body.classList.toggle("nopb",!on);applyToggles();markLoop();updToast();ui(true);if(!viewing())refit(i);if(!$("lib").hidden)renderLib()}
+function setPb(on){nachl=0;const i=curPage();st.pb=on;save();pick=null;if(!on)au.pause();else{document.body.classList.remove("clean");cZu()}document.body.classList.toggle("nopb",!on);applyToggles();markLoop();updToast();ui(true);if(!viewing())refit(i);if(!$("lib").hidden)renderLib()}
 function setMute(on){st.mute=on;save();if(on)au.pause();au.muted=on;pick=null;applyToggles();markLoop();tip(on?"Stumm: Antippen startet nichts mehr, und es kommt kein Ton.":"Ton ist wieder an.")}
 au.addEventListener("play",()=>{if(!st.pb)au.pause()});
 function hop(k){const f=findMeasure(k);if(!f)return;const el=document.querySelector(`.m[data-key="${f.key}"]`);if(!el)return;
@@ -1120,7 +1165,7 @@ const zput=()=>{const n=zset();st.zo[docId()]=n;return n};
 const quot=el=>+el.dataset.q||(()=>{if(!viewing())return P.parts[partIdx()].pages[pageEls().indexOf(el)]?.h||1.414;const [a,b]=vratio.split("/").map(Number);return b/a})();
 function boxOf(el){const n=+el.dataset.n,k=docId()+":"+n;let b=boxes[k];if(!b&&!viewing()){const g=el.querySelector("img");if(g?.complete&&g.naturalWidth)try{b=boxes[k]=findBox(g,g.naturalWidth,g.naturalHeight)}catch(e){}}if(!b)return null;
  // eigene Eintragungen am Rand nie abschneiden
- let l=b.x,t=b.y,r=b.x+b.w,u=b.y+b.h;const q=quot(el);for(const it of DOCS[docId()]?.pages[n-1]||[]){const v=bbox(it);l=Math.min(l,v[0]/1000-.008);r=Math.max(r,v[2]/1000+.008);t=Math.min(t,v[1]/1000/q-.006);u=Math.max(u,v[3]/1000/q+.006)}
+ let l=b.x,t=b.y,r=b.x+b.w,u=b.y+b.h;const q=quot(el);for(const it of DOCS[docId()]?.pages[n-1]||[]){const v=bbox(it);l=Math.min(l,v[0]/1000-.008);r=Math.max(r,v[2]/1000+.008);const s=it.vr;t=Math.min(t,s&&v[1]<s[0]?s[0]/1000/q:v[1]/1000/q-.006);u=Math.max(u,s&&v[3]>s[1]?s[1]/1000/q:v[3]/1000/q+.006)}
  l=Math.max(0,l);t=Math.max(0,t);return{x:l,y:t,w:Math.min(1,r)-l,h:Math.min(1,u)-t}}
 // Wie groß die Seite wird (s = Breite der ganzen Seite) und welcher Ausschnitt zu sehen ist
 function geo(el,W,H,port){const q=quot(el),B=Math.min(1200,W),passt=port&&H/q>W*.72,w0=passt?Math.min(B,H/q):B;
@@ -1180,6 +1225,7 @@ for(const n of ["dragleave","dragend"])document.addEventListener(n,e=>{if(!e.rel
 document.addEventListener("drop",e=>{$("drop").hidden=true;const f=[...(e.dataTransfer?.files||[])];if(!f.length)return;e.preventDefault();$("ndlg").hidden=true;if(viewing()&&f.every(q=>/^audio/.test(q.type))){f[0].arrayBuffer().then(b=>anhaengen(viewId,b,f[0].type,f[0].name));return}if(viewing())closeView();inkOff();takeFiles(f)});
 
 au.muted=st.mute;document.body.classList.toggle("nopb",!st.pb);applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
+if(tabs.o.some(id=>!id.startsWith("b:")&&!tabs.t[id]))setTimeout(async()=>{if(!libLoaded)await loadLib();tabsUi()},600);
 // Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
 if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hatte){hatte=true;return}neu=true;los()});setInterval(los,4000);
