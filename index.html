@@ -2,18 +2,21 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Horn üben">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Hornstimmen üben</title>
 <style>
-:root{color-scheme:light;--ink:#16161a;--mute:#5c5c63;--acc:#0a5ad6;--line:#e6e6ea}
+:root{color-scheme:light only;background:#fff;touch-action:pan-x pan-y;--ink:#16161a;--mute:#5c5c63;--acc:#0a5ad6;--line:#e6e6ea}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#fff;color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -137,7 +140,9 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 .vp{overflow:hidden}.vi{position:absolute;left:0;top:0;width:100%;height:100%}
 .vdock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:4;padding:6px 12px;border-radius:34px;width:max-content;max-width:calc(100vw - 16px)}.vdock[hidden],.vdock [hidden]{display:none!important}.vdock .play{width:52px;height:52px}.vdock .now{width:190px}.vdock .prog{display:block;margin:2px 10px 6px}.vdock select{appearance:none;-webkit-appearance:none;border:0;background:#f3f3f6;border-radius:22px;min-height:44px;padding:0 12px;text-align:center}.vdock .pri{background:var(--acc);color:#fff;font-weight:600;padding:0 22px}#vWo{max-width:120px}
 .clean .vdock,.inking .vdock{display:none}
-.zoom #stack{max-width:none;width:190%}.nopb #stack{max-width:none}.nopb.zoom #stack{width:190%}
+.zoom #stack,.nopb #stack{max-width:none}
+.desk,.vpages{touch-action:pan-x pan-y}
+#zAus{position:fixed;right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:19;width:56px;height:56px;padding:0;justify-content:center;display:none;color:var(--acc)}.zoom:not(.inking) #zAus{display:flex}.zoom:not(.inking) #view:not([hidden])~#zAus{z-index:21}
 .ibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;flex-direction:column;gap:4px;border-radius:28px;padding:8px 10px;width:max-content;max-width:calc(100vw - 16px)}
 .ibar[hidden],.ipal[hidden],#tip[hidden]{display:none}
 .ibar .row{flex-wrap:wrap;gap:2px}
@@ -230,6 +235,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 </div>
 <div class="card ibar" id="ibar" role="toolbar" aria-label="Eintragen" hidden><div class="ipal" id="iPal"></div><div class="row" id="iCtx"></div><div class="row" id="iTools"></div></div>
 <div class="card cpop" id="cpop" role="dialog" aria-label="Seite anpassen" hidden><b id="cT">Zoom alle Seiten</b><label><i style="width:14px;height:19px"></i><input type="range" id="cZ" min="80" max="180" step="1" value="100" aria-label="Größe"><i style="width:22px;height:30px"></i></label><p id="cHilf" hidden>Ein Finger verschiebt, zwei Finger machen größer oder kleiner.</p><div class="row"><button id="cAuto" aria-pressed="false">Auto</button><button id="cEine">Diese Seite anpassen</button><button id="cNull">Zurücksetzen</button></div></div>
+<button class="card" id="zAus" aria-label="Zoom aus, ganze Seite zeigen"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="M15.500 15.500L21 21M7.500 10.500h6"/></svg></button>
 <div id="tip" role="status" hidden></div>
 <div id="drop" hidden><b>PDF hier loslassen</b></div>
 <div class="dlg" id="tdlg" hidden><form id="tform"><label>Text für die Noten<input type="text" id="tIn" autocomplete="off" maxlength="80"></label><div class="row"><button type="button" id="tNo">Abbrechen</button><button class="pri">Einfügen</button></div></form></div>
@@ -256,7 +262,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 27.12., 14:30 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 27.12., 14:54 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -338,7 +344,7 @@ function showPiece(i){
  auLbl();
  loopTimes();applyToggles();showPart(partIdx());tabsUi();klAuf("letGrid");klAuf("parts");
 }
-function showPart(j){nachl=0;
+function showPart(j){nachl=0;zSet(1);
  st.part[P.id]=j;save();
  const pt=P.parts[j],imgs=P.local?scans[sk(P.id,pt.n)]:null;
  $("stack").innerHTML=(P.local&&!imgs)?`<div class="nonotes">${loading[sk(P.id,pt.n)]?"Noten werden geladen …":`Die Noten von ${pt.name} sind auf diesem Gerät noch nicht geladen.<br>Wähle „${P.kw} - ${pt.name}.pdf“${P.parts.length>1?" (gern alle vier auf einmal)":""}.<br><label for="pdfIn">Noten-PDFs laden</label>`}</div>`:P.parts[j].pages.map((pg,pi)=>`<div class="page" data-n="${pi+1}"><div class="vi"><img src="${imgs?imgs[pi]:st.scharf?pg.img.replace("p","h"):pg.img}" alt="${P.title}, ${P.parts[j].name}, Seite ${pi+1}" style="--ar:1/${pg.h}"><div class="hot">${pg.m.map((m,i)=>{const k=K(m[6]||1,m[4]);return `<div class="m" data-key="${pi}-${i}" data-k="${k}" data-n="${m[5]}" style="left:${m[0]*100}%;width:${(m[1]-m[0])*100}%;top:${m[2]*100}%;height:${(m[3]-m[2])*100}%" title="${(P.movs?ROM[m[6]]+". Satz, ":"")}Takt ${m[5]>1?m[4]+"–"+(m[4]+m[5]-1):m[4]}"></div>`}).join("")}</div></div></div>`).join("");
@@ -642,7 +648,7 @@ function renderLib(){fUi();tabsUi();
  $("llist").innerHTML=(rec.length?`<div class="lsec">ZULETZT GEÖFFNET</div>${rec.map(card).join("")}`:"")+`<div class="lsec">${plainView?"ALLE STÜCKE":"TREFFER"} · ${list.length}</div>`+list.map(card).join("");
  $("lbarF").hidden=selMode;$("lbarS").hidden=!selMode;$("lsel").hidden=selMode;
  $("ledit").textContent=`Bearbeiten (${sel.size})`;$("ledit").disabled=$("ldel").disabled=!sel.size}
-async function openLib(){cZu();au.pause();inkOff();document.body.classList.remove("clean");$("lib").hidden=false;renderLib();if(!libLoaded){await loadLib();renderLib()}}
+async function openLib(){cZu();au.pause();inkOff();setZoom(false);document.body.classList.remove("clean");$("lib").hidden=false;renderLib();if(!libLoaded){await loadLib();renderLib()}}
 const closeLib=()=>{$("lib").hidden=true;selMode=false;sel.clear()};
 // Reiter über den Noten: das offene Stück und die letzten 5 davor. Die Reihenfolge bleibt beim Wechseln stehen.
 const TKEY="horn-tabs",stelle={};let tabs=null;try{tabs=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
@@ -654,7 +660,7 @@ function tabsUi(){const c=jetzt(),all=BUILTIN.concat(LIB),L=[];for(const id of c
  const h=L.map(e=>{const n=e.t+(e.p&&L.some(q=>q!==e&&q.t===e.t)?" · "+e.p:"");return `<button data-id="${esc(e.id)}" title="${esc(n)}"${e.id===c?' class="on" aria-current="true"':""}><span>${esc(n)}</span></button>`}).join("");
  for(const k of ["dTabs","vTabs"]){const n=$(k),l=n.scrollLeft;n.hidden=L.length<2;n.innerHTML=h;n.scrollLeft=l}document.body.classList.toggle("mt",L.length>1)}
 const merk=()=>{if(pageEls().length){const i=curPage();stelle[jetzt()]=[i,inPage(i)]}};
-async function tabAuf(id){if(id===jetzt())return;cZu();inkOff();au.pause();merk();if(!id.startsWith("b:")&&!libLoaded)await loadLib();
+async function tabAuf(id){if(id===jetzt())return;cZu();inkOff();setZoom(false);au.pause();merk();if(!id.startsWith("b:")&&!libLoaded)await loadLib();
  const x=items().find(e=>e.id===id);if(!x){tabsUi();tip(libLoaded?"Dieses Stück ist nicht mehr in der App.":"Die Bibliothek ist gerade nicht lesbar. Bitte nochmal versuchen.");return}
  if(x.pi&&viewing())closeView();openItem(id,stelle[id])}
 $("dTabs").onclick=$("vTabs").onclick=e=>{const b=e.target.closest("[data-id]");if(b)tabAuf(b.dataset.id)};
@@ -738,7 +744,7 @@ async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses 
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
 const renderWidth=(vw,vh,cssW)=>{const px=cssW*(window.devicePixelRatio||1);const want=Math.round(st.scharf?Math.min(2800,Math.max(2000,px*1.4)):Math.min(2400,Math.max(1400,px)));return Math.min(want,Math.floor(Math.sqrt(16e6*vw/vh)))};
 let vtask=null;function freeView(){vgen++;try{vtask?.cancel()}catch(e){}vtask=null;vchain=Promise.resolve();vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
-function closeView(){cZu();inkOff();if(viewId&&vdoc)merk();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true;tabsUi()}
+function closeView(){cZu();inkOff();setZoom(false);if(viewId&&vdoc)merk();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true;tabsUi()}
 async function drawPage(el,gen,neu){const alt=el.querySelector("canvas");if(gen!==vgen||!el.dataset.near||(alt&&!neu))return;
  const pg=await vdoc.getPage(+el.dataset.n);if(gen!==vgen)return;const v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:renderWidth(v1.width,v1.height,el._b||el.clientWidth)/v1.width});if(alt&&Math.abs(alt.width-vp.width)<vp.width*.04)return;
  const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
@@ -945,7 +951,7 @@ function rub(cx,cy){const els=pageEls(),D=cur();let i=act.i;while(els[i+1]&&els[
  for(const k of neu){const a=D.pages[k];D.pages[k]=E.get(k);paint(k);D.pages[k]=a}}
 const mid=()=>{const v=[...tch.values()];return[(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2]};
 function inkMove(e){if(!inkOn)return;if(tch.has(e.pointerId)){tch.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pan&&tch.size>1){const m=mid(),r=root();r.scrollLeft-=m[0]-pan[0];r.scrollTop-=m[1]-pan[1];pan=m;return}}
+  if(pan&&tch.size>1){if(pz){pan=mid();return}const m=mid(),r=root();r.scrollLeft-=m[0]-pan[0];r.scrollTop-=m[1]-pan[1];pan=m;return}}
  if(!act||e.pointerId!==act.id)return;const [x,y]=pos(e,act.el),dx=x-act.x,dy=y-act.y;
  if(act.live){const d=act.it.d,L=e.getCoalescedEvents?.()||[];for(const c of L.length?L:[e]){const [a,b]=pos(c,act.el);if(Math.hypot(a-d[d.length-2],b-d[d.length-1])>1.2)d.push(a,b)}live();return}
  if(act.tool==="era"){const X=e.clientX,Y=e.clientY,a=act.px,b=act.py,n=Math.ceil(Math.hypot(X-a,Y-b)/6)||1;for(let k=1;k<=n;k++)rub(a+(X-a)*k/n,b+(Y-b)*k/n);act.px=X;act.py=Y;return}
@@ -1006,7 +1012,23 @@ $("iTools").onclick=e=>{const b=e.target.closest("button");if(!b)return;const {t
  else if(a==="undo")hist("undo","redo");else if(a==="redo")hist("redo","undo");else if(a==="lupe")setZoom(!zoomed);
  else if(a==="fin"){st.ink.finger=!st.ink.finger;save();tip(st.ink.finger?"Der Finger schreibt jetzt. Mit zwei Fingern verschiebst du die Seite.":"Nur der Stift schreibt. Mit dem Finger verschiebst du die Seite, doppelt tippen wechselt zum Radierer und zurück.")}
  else if(a==="done")inkOff();ibar()};
-function setZoom(z){if(z===zoomed)return;const r=root(),i=curPage(),el=pageEls()[i];if(!el){zoomed=false;return}const a=innen(el).getBoundingClientRect(),c=r.getBoundingClientRect(),fy=(c.top+c.height*.35-a.top)/a.width;zoomed=z;document.body.classList.toggle("zoom",z);fit();const b=innen(el).getBoundingClientRect();r.scrollTop+=b.top+fy*b.width-(c.top+c.height*.35);r.scrollLeft=z?(b.width-c.width)/2:0}
+// Zoom mit zwei Fingern, beim Lesen und beim Schreiben gleich. Die Leisten bleiben dabei immer stehen, zf = Vergrößerung.
+const ZF=4;let zf=1,pz=null,pzR=0;
+function zSet(v){zf=v;zoomed=v>1;document.body.classList.toggle("zoom",zoomed)}
+function stapel(){const n=$("stack");if(zf<=1||viewing()){n.style.width="";return}const r=$("desk"),c=getComputedStyle(r),w=r.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);n.style.width=(gerahmt()?w:Math.min(980,w))*zf+"px"}
+// Stelle in den Noten, die unter (x,y) liegt und beim Zoomen dort bleibt
+function anker(x,y){const els=pageEls();if(!els.length)return null;let i=0;while(els[i+1]&&els[i].getBoundingClientRect().bottom<=y)i++;const b=innen(els[i]).getBoundingClientRect();return{el:els[i],u:(x-b.left)/b.width,v:(y-b.top)/b.width}}
+function zoomAuf(v,a,x,y,live){if(!a.el.isConnected)return;zSet(v);fit(live);const r=root(),b=innen(a.el).getBoundingClientRect();r.scrollLeft+=b.left+a.u*b.width-x;r.scrollTop+=b.top+a.v*b.width-y}
+function setZoom(z){if(z===zoomed)return;const c=root().getBoundingClientRect(),x=c.left+c.width/2,y=c.top+c.height*.35,a=anker(x,y);if(!a){zSet(1);stapel();return}zoomAuf(z?1.9:1,a,x,y);ruhe()}
+$("zAus").onclick=()=>setZoom(false);
+for(const t of ["gesturestart","gesturechange"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+for(const id of ["desk","vpages"]){const c=$(id);
+ const lage=e=>{const [a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}},stift=e=>(act&&act.pen)||[...e.touches].some(t=>t.touchType==="stylus");
+ const ende=()=>{if(!pz)return;const p=pz;pz=null;cancelAnimationFrame(pzR);c.style.overflow="";if(!p.los)return;if(zf<1.06&&zf>1)zoomAuf(1,p.a,p.x,p.y);ruhe();ibar();if(zoomed)once("zoom","Zwei Finger zusammenziehen oder die Lupe antippen, dann ist die ganze Seite wieder da.",5000)};
+ c.addEventListener("touchstart",e=>{if(eine>=0||e.touches.length!==2||stift(e)||!$("cpop").hidden){ende();return}const l=lage(e),a=anker(l.x,l.y);if(!a)return;if(e.cancelable)e.preventDefault();pz={...l,a,z:zf,los:false};c.style.overflow="hidden"},{passive:false});
+ c.addEventListener("touchmove",e=>{if(!pz)return;if(e.touches.length!==2||stift(e)){ende();return}if(e.cancelable)e.preventDefault();const l=lage(e);if(!pz.los&&Math.abs(l.d-pz.d)>14){pz.los=true;pz.d=l.d}pz.x=l.x;pz.y=l.y;
+  const v=pz.los?Math.max(1,Math.min(ZF,pz.z*l.d/pz.d)):pz.z;cancelAnimationFrame(pzR);pzR=requestAnimationFrame(()=>{if(pz)zoomAuf(v,pz.a,l.x,l.y,true)})},{passive:false});
+ for(const t of ["touchend","touchcancel"])c.addEventListener(t,e=>{if(e.touches.length<2)ende()},{passive:true})}
 function inkAuf(){cZu();au.pause();pick=null;inkOn=true;selJ=null;document.body.classList.add("inking");root().style.paddingBottom="";$("ibar").hidden=false;applyToggles();markLoop();paintAll();ibar()}
 async function inkStart(){if(inkOn)return;if(!pageEls().length||(!viewing()&&P.local&&!scans[sk(P.id,P.parts[partIdx()].n)])){tip("Hier sind noch keine Noten geladen.");return}
  au.pause();pick=null;const D=await inkGet(docId());if(!D.ok){tip(`Die Eintragungen sind gerade nicht lesbar (${D.err}). Bitte nochmal versuchen.`);return}
@@ -1028,24 +1050,24 @@ function goPage(i,f=0){const e=pageEls()[i];if(e)root().scrollTop=yOf(e)+f*e.off
 // Hochkant passt immer eine ganze Seite auf den Bildschirm. Die Leisten verändern die Größe nicht.
 const masse=()=>{const r=root();return[r.clientWidth,r.clientHeight-padTop()-1,innerHeight>innerWidth]};
 const fitOne=el=>frame(el,...masse());
-function fit(live){const r=root(),els=pageEls();if(!els.length)return;if(!gerahmt()){els.forEach(unframe);r.style.paddingBottom="";return}
+function fit(live){stapel();const r=root(),els=pageEls();if(!els.length)return;if(!gerahmt()){els.forEach(unframe);r.style.paddingBottom="";return}
  const m=masse();for(const e of els)frame(e,...m,live);const z=els[els.length-1];r.style.paddingBottom=inkOn?"":Math.max(40,nachl,r.clientHeight-padTop()-z.offsetHeight-1)+"px"}
 function refit(i=curPage(),f){fit();goPage(i,f)}
 function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.clientHeight-padTop(),y=r.scrollTop,S=[];
- for(const e of els){const t=yOf(e);S.push(t);if(e.offsetHeight>H*1.12)S.push(t+e.offsetHeight/2)}
+ for(const e of els){const t=yOf(e);S.push(t);const n=Math.ceil(e.offsetHeight/H-.12);for(let k=1;k<n;k++)S.push(t+e.offsetHeight*k/n)}
  const t=d>0?S.find(v=>v>y+12):S.filter(v=>v<y-12).pop();if(t==null&&d>0&&nachl)return;if(nachl){nachl=0;fit()}if(t==null){r.scrollTop=d>0?r.scrollHeight:0;return}r.scrollTop=t}
 function bars(){cZu();document.body.classList.toggle("clean")}
 const zoomIn=()=>(window.visualViewport?.scale||1)>1.05;
 for(const id of ["desk","vpages"]){const c=$(id);let s=null;
- c.addEventListener("click",e=>{if(!reading()||zoomIn()||e.target.closest("button,label,a,input,.toast,.store,.nonotes"))return;if(!$("cpop").hidden){cZu();return}const x=e.clientX,k=Math.max(52,innerWidth*.08);if(x<k)turn(-1);else if(x>innerWidth-k)turn(1);else bars()});
+ c.addEventListener("click",e=>{if(!reading()||zoomIn()||e.target.closest("button,label,a,input,.toast,.store,.nonotes"))return;if(!$("cpop").hidden){cZu();return}if(zoomed){bars();return}const x=e.clientX,k=Math.max(52,innerWidth*.08);if(x<k)turn(-1);else if(x>innerWidth-k)turn(1);else bars()});
  c.addEventListener("touchstart",e=>{s=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY,Date.now()]:null},{passive:true});
- c.addEventListener("touchend",e=>{if(!s||!reading()||zoomIn())return;const t=e.changedTouches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];if(Math.abs(dx)>70&&Math.abs(dy)<45&&Date.now()-s[2]<700)turn(dx<0?1:-1);s=null},{passive:true})}
+ c.addEventListener("touchend",e=>{if(!s||!reading()||zoomIn()||zoomed)return;const t=e.changedTouches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];if(Math.abs(dx)>70&&Math.abs(dy)<45&&Date.now()-s[2]<700)turn(dx<0?1:-1);s=null},{passive:true})}
 // Blätter-Pedale melden sich als Tastatur
 document.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!reading()||(!viewing()&&!$("lib").hidden)||document.querySelector(".dlg:not([hidden])"))return;
  const d={ArrowRight:1,ArrowDown:1,PageDown:1," ":1,Enter:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(d){e.preventDefault();turn(d)}});
 let fT;addEventListener("resize",()=>{const i=curPage();clearTimeout(fT);fT=setTimeout(()=>{if(!pageEls().length)return;fit();if(!inkOn)goPage(i);ruhe();cUi()},80)});
 // Playback ganz aus
-function setPb(on){nachl=0;const i=curPage();st.pb=on;save();pick=null;if(!on)au.pause();else{document.body.classList.remove("clean");cZu()}document.body.classList.toggle("nopb",!on);applyToggles();markLoop();updToast();ui(true);if(!viewing())refit(i);if(!$("lib").hidden)renderLib()}
+function setPb(on){nachl=0;setZoom(false);const i=curPage();st.pb=on;save();pick=null;if(!on)au.pause();else{document.body.classList.remove("clean");cZu()}document.body.classList.toggle("nopb",!on);applyToggles();markLoop();updToast();ui(true);if(!viewing())refit(i);if(!$("lib").hidden)renderLib()}
 function setMute(on){st.mute=on;save();if(on)au.pause();au.muted=on;pick=null;applyToggles();markLoop();tip(on?"Stumm: Antippen startet nichts mehr, und es kommt kein Ton.":"Ton ist wieder an.")}
 au.addEventListener("play",()=>{if(!st.pb)au.pause()});
 function hop(k){const f=findMeasure(k);if(!f)return;const el=document.querySelector(`.m[data-key="${f.key}"]`);if(!el)return;
@@ -1182,11 +1204,10 @@ function boxOf(el){const n=+el.dataset.n,k=docId()+":"+n;let b=boxes[k];if(!b&&!
  l=Math.max(0,l);t=Math.max(0,t);return{x:l,y:t,w:Math.min(1,r)-l,h:Math.min(1,u)-t}}
 // Wie groß die Seite wird (s = Breite der ganzen Seite) und welcher Ausschnitt zu sehen ist
 function geo(el,W,H,port){const q=quot(el),B=Math.min(1200,W),passt=port&&H/q>W*.72,w0=passt?Math.min(B,H/q):B;
- if(zoomed)return{q,w0,s:W*1.9,w:W*1.9,h:W*1.9*q,l:0,t:0};
  const Z=zset(),e=Z.p[el.dataset.n],b=!e&&Z.a?boxOf(el):null;let s,cx=.5,cy=.5,h;
  if(b){s=Math.min(W/b.w,passt?H/(q*b.h):1e9,w0*2.2);cx=b.x+b.w/2;cy=b.y+b.h/2;h=passt?Math.min(H,s*q):s*q*b.h}
  else{s=w0*(e?e.z:Z.z);if(e){cx=e.x;cy=e.y}h=passt?Math.min(H,s*q):s*q}
- const w=Math.min(W,s),vw=w/s,vh=h/(s*q);return{q,w0,s,w,h,l:zahl(cx-vw/2,0,1-vw),t:zahl(cy-vh/2,0,1-vh)}}
+ const w=Math.min(W,s),vw=w/s,vh=h/(s*q);return{q,w0,s:s*zf,w:w*zf,h:h*zf,l:zahl(cx-vw/2,0,1-vw),t:zahl(cy-vh/2,0,1-vh)}}
 // live: nur verschieben und skalieren. Sonst neu auslegen, damit alles scharf und sauber gezeichnet ist.
 function frame(el,W,H,port,live){const i=el.querySelector(".vi");if(!i)return;const G=geo(el,W,H,port),b=live&&el._b?el._b:G.s;el._b=b;el._g=G;
  el.style.aspectRatio="auto";el.style.width=G.w+"px";el.style.height=G.h+"px";
@@ -1204,7 +1225,7 @@ function cUi(){if($("cpop").hidden)return;const Z=zset(),i=eine>=0?eine:curPage(
  $("cEine").textContent=eine>=0?"Fertig":"Diese Seite anpassen";$("cNull").textContent=eine>=0?"Wie alle Seiten":"Zurücksetzen";$("cNull").disabled=eine>=0?!e:!Z.a&&Z.z===1&&!Object.keys(Z.p).length;$("cHilf").hidden=eine<0;document.body.classList.toggle("eine",eine>=0);
  for(const b of ["vcrop","dcrop"])$(b).classList.toggle("on",!$("cpop").hidden)}
 function cZu(){if($("cpop").hidden)return;eine=-1;$("cpop").hidden=true;document.body.classList.remove("eine");for(const b of ["vcrop","dcrop"])$(b).classList.remove("on")}
-$("vcrop").onclick=$("dcrop").onclick=()=>{if(!pageEls().length)return;if($("cpop").hidden){$("cpop").hidden=false;cUi()}else cZu()};
+$("vcrop").onclick=$("dcrop").onclick=()=>{if(!pageEls().length)return;if($("cpop").hidden){setZoom(false);$("cpop").hidden=false;cUi()}else cZu()};
 const ausn=i=>{const Z=zput(),G=pageEls()[i]._g;return Z.p[i+1]||(Z.p[i+1]={z:G.s/G.w0,x:G.l+G.w/G.s/2,y:G.t+G.h/(G.s*G.q)/2})};
 $("cZ").oninput=e=>{let v=e.target.value/100;if(Math.abs(v-1)<.02)v=1;if(eine>=0)ausn(eine).z=v;else{const Z=zput();Z.a=false;Z.z=v;st.crop=false}save();zlive();cUi();if(Math.abs(e.target.value/100-v)>1e-9)e.target.value=v*100};
 $("cAuto").onclick=()=>{const Z=zput();Z.a=!Z.a;st.crop=Z.a;save();zlive();setTimeout(cUi,60)};
