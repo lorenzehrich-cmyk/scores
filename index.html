@@ -131,14 +131,17 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 .vpages,.nopb .desk{padding:env(safe-area-inset-top) 0 0}.vpages:not(:has(.vp)){padding:120px 16px 0;text-align:center}
 .vhead{position:absolute;left:0;right:0;top:0;z-index:3;background:rgba(255,255,255,.96)}
 .vbar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}.dbar{position:fixed;z-index:6;display:none}.nopb:not(.clean):not(.inking) .dbar{display:flex}
-.vbar button{flex-direction:column;gap:2px;height:54px;min-width:96px;border-radius:16px;color:var(--ink)}.vbar small{font-size:12px;color:var(--mute)}#pstim{padding:0}@media(min-width:641px) and (max-width:900px){.pill .row{gap:0}.pill .play{margin:0 4px}.pill .row button:not(.play){padding:0 8px}.pill #pstim{padding:0}#pre{padding:0 8px}}
-@media(max-width:480px){.vbar button{min-width:0;flex:1;padding:0 2px}}
+.vbar button{flex-direction:column;gap:2px;height:54px;min-width:96px;border-radius:16px;color:var(--ink)}.vbar small{font-size:12px;color:var(--mute)}#pstim,#pmet{padding:0}@media(min-width:641px) and (max-width:900px){.pill .row{gap:0}.pill .play{margin:0 4px}.pill .row button:not(.play){padding:0 8px}.pill #pstim,.pill #pmet{padding:0}#pre{padding:0 8px}}
+@media(max-width:480px){.vbar button{min-width:0;flex:1 1 auto;padding:0 1px}.vbar small{font-size:11px}}
 .tun{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:23;flex-direction:column;align-items:stretch;gap:6px;border-radius:28px;padding:10px 14px 12px;width:min(440px,calc(100vw - 16px))}.tun[hidden],.inking .tun{display:none}
 .tkopf{display:flex;align-items:center;justify-content:space-between;gap:4px}.tseg{display:flex;background:#f0f0f4;border-radius:24px;padding:2px}.tseg button{padding:0 12px;border-radius:22px;color:var(--mute);font-size:14px}.tseg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 5px rgba(0,0,0,.14)}
 .thz{display:flex;align-items:center;font-size:14px;white-space:nowrap}.thz button{padding:0;font-size:22px}.thz b{font-variant-numeric:tabular-nums}#tX{padding:0;font-size:18px}
 .tton{display:flex;align-items:baseline;justify-content:center;height:70px;position:relative}.tton b{font-size:62px;line-height:70px;font-weight:700}.tton span{position:absolute;left:calc(50% + 72px);bottom:12px;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tsk{position:relative;height:38px;margin:0 8px;background:linear-gradient(#c9c9d1,#c9c9d1) 100% 100%/1px 14px no-repeat,repeating-linear-gradient(90deg,#c9c9d1 0 1px,transparent 1px 10%) 0 100%/calc(100% + 1px) 14px no-repeat}.tmitte{position:absolute;left:45%;width:10%;top:0;bottom:0;background:#d9f0df;border-radius:6px}.tnadel{position:absolute;left:calc(50% - 3px);top:0;bottom:0;width:6px;border-radius:3px;background:#c2570c;transition:left .09s linear}
-.tun.gut .tnadel{background:#1c6b32}.tun.gut .tton{color:#1c6b32}.tun.still .tnadel{opacity:0}.tun.still .tton{opacity:.35}.tfu{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}.tfu span:not(#tU){white-space:nowrap;flex:none}#tU{font-size:15px;color:var(--ink);text-align:center}
+.tun.gut .tnadel{background:#1c6b32}.tun.gut .tton{color:#1c6b32}.tun.still .tnadel{opacity:0}.tun.still .tton{opacity:.35}.tfu{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}.mbpm{display:flex;align-items:center;justify-content:center;gap:10px}.mbpm b{font-size:62px;line-height:70px;min-width:130px;text-align:center;font-variant-numeric:tabular-nums}.mbpm button{width:56px;height:56px;padding:0;border-radius:50%;background:#f3f3f6;font-size:28px;touch-action:manipulation}#mR{width:100%;height:40px;margin:0;accent-color:var(--acc)}
+.mpkt{display:flex;justify-content:center;align-items:center;gap:10px;height:30px}.mpkt i{width:14px;height:14px;border-radius:50%;background:#d6d6dd}.mpkt i:first-child{width:20px;height:20px}.mpkt i.an{background:var(--acc)}
+#mX{padding:0;font-size:18px}#mTap{border:1px solid var(--line);padding:0 14px;touch-action:manipulation}#mGo{background:var(--acc);color:#fff;font-weight:700;padding:0 20px;min-width:92px}#mGo.an{background:var(--ink)}#met .thz button{touch-action:manipulation}
+.tfu span:not(#tU){white-space:nowrap;flex:none}#tU{font-size:15px;color:var(--ink);text-align:center}
 .vbar button.on,.vbar button.on small{color:var(--acc);font-weight:600}
 .nopb #inkBtn,#pbOff{display:none}@media(min-width:760px){#pbOff{display:inline-flex}}
 .eine .desk,.eine .vpages{touch-action:none;overflow:hidden}
@@ -215,14 +218,14 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
    <button id="back" aria-label="2 Takte zurück"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg><span>2 T.</span></button>
    <button class="play" id="playBtn" aria-label="Abspielen"></button>
    <div class="now"><b id="barNo">Takt –</b><span><em id="lt">–</em> <span id="sub">0:00</span></span></div>
-   <select id="pre" aria-label="Vorlauf"><option value="0">ohne Vorlauf</option><option value="b1">1 T. vorher</option><option value="b2" selected>2 T. vorher</option><option value="s5">5 s vorher</option></select><button class="tog" id="pstim" data-stimm aria-pressed="false" aria-label="Stimmgerät"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg></button><button class="tog" id="pbOff">Nur Noten</button>
+   <select id="pre" aria-label="Vorlauf"><option value="0">ohne Vorlauf</option><option value="b1">1 T. vorher</option><option value="b2" selected>2 T. vorher</option><option value="s5">5 s vorher</option></select><button class="tog" id="pstim" data-stimm aria-pressed="false" aria-label="Stimmgerät"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg></button><button class="tog" id="pmet" data-metro aria-pressed="false" aria-label="Metronom"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3h7l3.500 18H5zM6 16h12M12 16l6.500-9.500"/></svg></button><button class="tog" id="pbOff">Nur Noten</button>
   </div>
   <span id="loopHint" class="hint"></span>
  </div>
  <div class="card sheet" id="sheet"><span>Tempo</span><input type="range" id="speed" min="40" max="100" step="5" value="100" aria-label="Tempo in Prozent"></div>
  <div class="fl" id="pdfBox" hidden><input type="file" id="pdfIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,application/pdf,.pdf,application/zip,.zip" multiple><label for="pdfIn" id="pdfLbl">Noten…</label></div>
 </footer>
-<div class="vbar dbar"><button id="dcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="dpb"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="dstim" data-stimm aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg><small>Stimmgerät</small></button><button id="dink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
+<div class="vbar dbar"><button id="dcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="dpb"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="dstim" data-stimm aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg><small>Stimmgerät</small></button><button id="dmet" data-metro aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3h7l3.500 18H5zM6 16h12M12 16l6.500-9.500"/></svg><small>Metronom</small></button><button id="dink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
 <div class="lib" id="lib" hidden>
  <div class="lscroll" id="lscroll"><div class="lwrap">
   <div class="lhead"><div class="lsw"><input class="lsearch" id="lq" type="search" placeholder="Stück, Komponist oder Stichwort" aria-label="Suchen"><button id="lqx" aria-label="Suche löschen" hidden><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></i></button></div><button id="lsel">Auswählen</button><button id="lclose" aria-label="Schließen">✕</button></div>
@@ -240,7 +243,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 <div class="view" id="view" hidden>
  <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button><nav class="tabs" id="vTabs" aria-label="Zuletzt gespielt" hidden></nav></div>
  <div class="vpages" id="vpages"></div>
- <div class="vbar"><button id="vcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="vplb" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="vstim" data-stimm aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg><small>Stimmgerät</small></button><button id="vink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
+ <div class="vbar"><button id="vcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="vplb" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="vstim" data-stimm aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg><small>Stimmgerät</small></button><button id="vmet" data-metro aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3h7l3.500 18H5zM6 16h12M12 16l6.500-9.500"/></svg><small>Metronom</small></button><button id="vink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
  <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vSolo" aria-pressed="false" hidden>Mit Solo</button><button class="tog" id="vLoop">Schleife</button></div></div></div>
 </div>
 <div class="card ibar" id="ibar" role="toolbar" aria-label="Eintragen" hidden><div class="ipal" id="iPal"></div><div class="row" id="iCtx"></div><div class="row" id="iTools"></div></div>
@@ -249,6 +252,11 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <div class="tton"><b id="tN">–</b><span id="tC"></span></div>
  <div class="tsk" id="tSk"><i class="tmitte"></i><i class="tnadel" id="tZ"></i></div>
  <div class="tfu"><span>zu tief</span><span id="tU"></span><span>zu hoch</span></div></div>
+<div class="card tun" id="met" role="dialog" aria-label="Metronom" hidden><div class="tkopf"><div class="tseg" role="group" aria-label="Unterteilung"><button data-mu="1">Viertel</button><button data-mu="2">Achtel</button><button data-mu="3">Triolen</button><button data-mu="4">16tel</button></div><button id="mX" aria-label="Metronom ausblenden">✕</button></div>
+ <div class="mbpm"><button id="mMin" aria-label="Langsamer">−</button><b id="mB"></b><button id="mPlu" aria-label="Schneller">+</button></div>
+ <input type="range" id="mR" min="30" max="240" step="1" aria-label="Schläge pro Minute">
+ <div class="mpkt" id="mP" aria-hidden="true"></div>
+ <div class="tkopf"><div class="thz"><button id="mNm" aria-label="Weniger Schläge im Takt">−</button><span><b id="mN"></b> im Takt</span><button id="mNp" aria-label="Mehr Schläge im Takt">+</button></div><button id="mTap">Tippen</button><button id="mGo"></button></div></div>
 <button class="card" id="zAus" aria-label="Zoom aus, ganze Seite zeigen"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="M15.500 15.500L21 21M7.500 10.500h6"/></svg></button>
 <div id="tip" role="status" hidden></div>
 <div id="drop" hidden><b>PDF hier loslassen</b></div>
@@ -277,7 +285,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 28.12., 10:47 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 28.12., 10:53 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -663,7 +671,7 @@ function renderLib(){fUi();tabsUi();
  $("llist").innerHTML=(rec.length?`<div class="lsec">ZULETZT GEÖFFNET</div>${rec.map(card).join("")}`:"")+`<div class="lsec">${plainView?"ALLE STÜCKE":"TREFFER"} · ${list.length}</div>`+list.map(card).join("");
  $("lbarF").hidden=selMode;$("lbarS").hidden=!selMode;$("lsel").hidden=selMode;
  $("ledit").textContent=`Bearbeiten (${sel.size})`;$("ledit").disabled=$("ldel").disabled=!sel.size}
-async function openLib(){cZu();tZu();au.pause();inkOff();setZoom(false);document.body.classList.remove("clean");$("lib").hidden=false;renderLib();if(!libLoaded){await loadLib();renderLib()}}
+async function openLib(){cZu();tZu();mZu(1);au.pause();inkOff();setZoom(false);document.body.classList.remove("clean");$("lib").hidden=false;renderLib();if(!libLoaded){await loadLib();renderLib()}}
 const closeLib=()=>{$("lib").hidden=true;selMode=false;sel.clear()};
 // Reiter über den Noten: das offene Stück und die letzten 5 davor. Die Reihenfolge bleibt beim Wechseln stehen.
 const TKEY="horn-tabs",stelle={};let tabs=null;try{tabs=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
@@ -759,7 +767,7 @@ async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses 
 let vdoc=null,vobs=null,vgen=0,vchain=Promise.resolve();
 const renderWidth=(vw,vh,cssW)=>{const px=cssW*(window.devicePixelRatio||1);const want=Math.round(st.scharf?Math.min(2800,Math.max(2000,px*1.4)):Math.min(2400,Math.max(1400,px)));return Math.min(want,Math.floor(Math.sqrt(16e6*vw/vh)))};
 let vtask=null;function freeView(){vgen++;try{vtask?.cancel()}catch(e){}vtask=null;vchain=Promise.resolve();vobs?.disconnect();vobs=null;$("vpages").querySelectorAll("canvas").forEach(c=>{c.width=c.height=0});$("vpages").innerHTML=""}
-function closeView(){cZu();tZu();inkOff();setZoom(false);if(viewId&&vdoc)merk();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true;tabsUi()}
+function closeView(){cZu();tZu();mZu(1);inkOff();setZoom(false);if(viewId&&vdoc)merk();flushInk();$("vno").textContent="";document.body.classList.remove("clean");freeView();vdoc?.destroy();vdoc=null;vStop();viewId=null;$("view").hidden=true;tabsUi()}
 async function drawPage(el,gen,neu){const alt=el.querySelector("canvas");if(gen!==vgen||!el.dataset.near||(alt&&!neu))return;
  const pg=await vdoc.getPage(+el.dataset.n);if(gen!==vgen)return;const v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:renderWidth(v1.width,v1.height,el._b||el.clientWidth)/v1.width});if(alt&&Math.abs(alt.width-vp.width)<vp.width*.04)return;
  const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
@@ -1074,7 +1082,7 @@ for(const id of ["desk","vpages"]){const c=$(id);
  c.addEventListener("touchmove",e=>{if(!pz)return;if(e.touches.length!==2||stift(e)){ende();return}if(e.cancelable)e.preventDefault();const l=lage(e);if(!pz.los&&Math.abs(l.d-pz.d)>14){pz.los=true;pz.d=l.d}pz.x=l.x;pz.y=l.y;
   const v=pz.los?Math.max(1,Math.min(ZF,pz.z*l.d/pz.d)):pz.z;cancelAnimationFrame(pzR);pzR=requestAnimationFrame(()=>{if(pz)zoomAuf(v,pz.a,l.x,l.y,true)})},{passive:false});
  for(const t of ["touchend","touchcancel"])c.addEventListener(t,e=>{if(e.touches.length<2)ende()},{passive:true})}
-function inkAuf(){cZu();tZu();au.pause();pick=null;inkOn=true;selJ=null;document.body.classList.add("inking");root().style.paddingBottom="";$("ibar").hidden=false;applyToggles();markLoop();paintAll();ibar()}
+function inkAuf(){cZu();tZu();mZu(1);au.pause();pick=null;inkOn=true;selJ=null;document.body.classList.add("inking");root().style.paddingBottom="";$("ibar").hidden=false;applyToggles();markLoop();paintAll();ibar()}
 async function inkStart(){if(inkOn)return;if(!pageEls().length||(!viewing()&&P.local&&!scans[sk(P.id,P.parts[partIdx()].n)])){tip("Hier sind noch keine Noten geladen.");return}
  au.pause();pick=null;const D=await inkGet(docId());if(!D.ok){tip(`Die Eintragungen sind gerade nicht lesbar (${D.err}). Bitte nochmal versuchen.`);return}
  $("ibar").classList.remove("oben","wart");inkAuf();
@@ -1271,7 +1279,7 @@ function cUi(){if($("cpop").hidden)return;const Z=zset(),i=eine>=0?eine:curPage(
  $("cEine").textContent=eine>=0?"Fertig":"Diese Seite anpassen";$("cNull").textContent=eine>=0?"Wie alle Seiten":"Zurücksetzen";$("cNull").disabled=eine>=0?!e:!Z.a&&Z.z===1&&!Object.keys(Z.p).length;$("cHilf").hidden=eine<0;document.body.classList.toggle("eine",eine>=0);
  for(const b of ["vcrop","dcrop"])$(b).classList.toggle("on",!$("cpop").hidden)}
 function cZu(){if($("cpop").hidden)return;eine=-1;$("cpop").hidden=true;document.body.classList.remove("eine");for(const b of ["vcrop","dcrop"])$(b).classList.remove("on")}
-$("vcrop").onclick=$("dcrop").onclick=()=>{if(!pageEls().length)return;if($("cpop").hidden){tZu();setZoom(false);$("cpop").hidden=false;cUi()}else cZu()};
+$("vcrop").onclick=$("dcrop").onclick=()=>{if(!pageEls().length)return;if($("cpop").hidden){tZu();mZu();setZoom(false);$("cpop").hidden=false;cUi()}else cZu()};
 const ausn=i=>{const Z=zput(),G=pageEls()[i]._g;return Z.p[i+1]||(Z.p[i+1]={z:G.s/G.w0,x:G.l+G.w/G.s/2,y:G.t+G.h/(G.s*G.q)/2})};
 $("cZ").oninput=e=>{let v=e.target.value/100;if(Math.abs(v-1)<.02)v=1;if(eine>=0)ausn(eine).z=v;else{const Z=zput();Z.a=false;Z.z=v;st.crop=false}save();zlive();cUi();if(Math.abs(e.target.value/100-v)>1e-9)e.target.value=v*100};
 $("cAuto").onclick=()=>{const Z=zput();Z.a=!Z.a;st.crop=Z.a;save();zlive();setTimeout(cUi,60)};
@@ -1319,7 +1327,7 @@ function tonhoehe(d,r){const lo=Math.floor(r/1500),hi=Math.min(Math.ceil(r/40),d
  // über mehrere Perioden gemessen wird es genauer
  for(let n=2;n<=8;n++){const z=Math.round(T*n);if(z+3>hi)break;let k=z;for(let j=z-3;j<=z+3;j++)if(c[j]<c[k])k=j;if(c[k]>.2||Math.abs(k-z)>2)break;T=fein(k)/n}
  return r/T}
-function tOrt(){let y=innerHeight;for(const e of document.querySelectorAll(".dock .pill,.vbar,.vdock")){const r=e.getBoundingClientRect();if(r.height&&r.top>innerHeight/2)y=Math.min(y,r.top)}$("tun").style.bottom=y<innerHeight?innerHeight-y+8+"px":""}
+function tOrt(){let y=innerHeight;for(const e of document.querySelectorAll(".dock .pill,.vbar,.vdock")){const r=e.getBoundingClientRect();if(r.height&&r.top>innerHeight/2)y=Math.min(y,r.top)}for(const k of ["tun","met"])$(k).style.bottom=y<innerHeight?innerHeight-y+8+"px":""}
 function tUi(){for(const b of document.querySelectorAll("[data-stimm]")){b.classList.toggle("on",!$("tun").hidden);b.setAttribute("aria-pressed",!$("tun").hidden)}
  for(const b of document.querySelectorAll("[data-tr]")){const on=+b.dataset.tr===(st.trans||0);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}$("tA").textContent=tKomma()}
 function tStill(t){$("tun").classList.add("still");$("tun").classList.remove("gut");$("tC").textContent="";$("tU").textContent=t}
@@ -1331,7 +1339,7 @@ function tZeig(f){const x=69+12*Math.log2(f/tKomma()),n=Math.round(x);
 function tSchritt(z){if(!tK)return;tR=requestAnimationFrame(tSchritt);if(z-tT<55)return;tT=z;if(z-tPos>300){tPos=z;tOrt()}
  if(tK.c.state!=="running"){tK.c.resume().catch(()=>{});if(z-tZuletzt>1200)tStill("Einmal hier antippen, dann hört es zu.");return}
  tK.a.getFloatTimeDomainData(tK.d);const f=tonhoehe(tK.d,tK.c.sampleRate);if(f){tZuletzt=z;tZeig(f)}else if(z-tZuletzt>1400){tNote=null;tStill("Spiel einen Ton.")}}
-async function tAuf(){cZu();au.pause();va.pause();const l=++tLauf;$("tun").hidden=false;tNote=null;tV=[];$("tN").textContent="–";tStill("Mikrofon wird gestartet …");tUi();tOrt();
+async function tAuf(){cZu();mZu(1);au.pause();va.pause();const l=++tLauf;$("tun").hidden=false;tNote=null;tV=[];$("tN").textContent="–";tStill("Mikrofon wird gestartet …");tUi();tOrt();
  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   if(l!==tLauf){m.getTracks().forEach(t=>t.stop());return}tS=m;for(const t of m.getTracks())t.onended=()=>{if(tS===m)tZu()};
   const c=new(window.AudioContext||window.webkitAudioContext)(),a=c.createAnalyser(),g=c.createGain();a.fftSize=4096;g.gain.value=0;c.createMediaStreamSource(m).connect(a);a.connect(g);g.connect(c.destination);c.resume().catch(()=>{});
@@ -1346,10 +1354,37 @@ for(const [i,d] of [["tMin",-1],["tPlu",1]])$(i).onclick=()=>{st.kamm=Math.max(4
 document.addEventListener("click",()=>{if(!$("tun").hidden)requestAnimationFrame(tOrt)});addEventListener("resize",()=>{if(!$("tun").hidden)tOrt()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)tZu()});
 
+// ---------- Metronom: Schläge werden kurz im Voraus geplant, damit nichts wackelt ----------
+let mK=null,mI=0,mF=0,mWann=0,mS=0,mQ=[],mTaps=[];
+const mE=()=>st.met||(st.met={b:80,n:4,u:1}),mTyp=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+function mUi(){const m=mE(),an=!!mK;$("mB").textContent=$("mR").value=m.b;$("mN").textContent=m.n;$("mGo").textContent=an?"Stopp":"Start";$("mGo").classList.toggle("an",an);
+ if($("mP").children.length!==m.n)$("mP").innerHTML="<i></i>".repeat(m.n);
+ for(const b of document.querySelectorAll("[data-mu]")){const on=+b.dataset.mu===m.u;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+ for(const b of document.querySelectorAll("[data-metro]")){const on=an||!$("met").hidden;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);const t=b.querySelector("small");if(t)t.textContent=an?m.b+" läuft":"Metronom"}}
+function mKlick(t,art){const c=mK,o=c.createOscillator(),g=c.createGain(),[f,v,d]=[[2000,.7,.05],[1400,.5,.045],[1000,.2,.03]][art];o.type="square";o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.01)}
+function mPlan(){if(!mK)return;const m=mE();if(mK.state!=="running"){mK.resume().catch(()=>{});return}
+ if(mWann<mK.currentTime-.05){mWann=mK.currentTime+.06;mS=0;mQ=[]}
+ while(mWann<mK.currentTime+.2){if(mS>=m.n*m.u)mS=0;const s=Math.floor(mS/m.u),h=mS%m.u===0;mKlick(mWann,h?(s===0&&m.n>1?0:1):2);if(h)mQ.push([mWann,s]);mWann+=60/m.b/m.u;mS++}}
+function mBild(){if(!mK)return;mF=requestAnimationFrame(mBild);const t=mK.currentTime-(mK.outputLatency||0);let s=-1;while(mQ.length&&mQ[0][0]<=t)s=mQ.shift()[1];if(s>=0)[...$("mP").children].forEach((e,i)=>e.classList.toggle("an",i===s))}
+function mStart(){if(mK)return;tZu();au.pause();va.pause();mTyp("playback");mK=new(window.AudioContext||window.webkitAudioContext)();mK.resume().catch(()=>{});mS=0;mQ=[];mWann=mK.currentTime+.08;mPlan();mI=setInterval(mPlan,40);mF=requestAnimationFrame(mBild);mUi()}
+function mStop(){if(!mK)return;clearInterval(mI);cancelAnimationFrame(mF);const c=mK;mK=null;c.close().catch(()=>{});mTyp("auto");for(const e of $("mP").children)e.classList.remove("an");mUi()}
+function mZu(aus){if(aus)mStop();$("met").hidden=true;mUi()}
+function mBpm(b){mE().b=Math.max(30,Math.min(240,Math.round(b)));save();mUi()}
+for(const b of document.querySelectorAll("[data-metro]"))b.onclick=()=>{if(!$("met").hidden){mZu();return}cZu();tZu();$("met").hidden=false;mUi();tOrt()};
+$("mX").onclick=()=>mZu();$("mGo").onclick=()=>mK?mStop():mStart();$("mR").oninput=e=>mBpm(+e.target.value);
+// − und + laufen weiter, solange man drückt
+for(const [i,d] of [["mMin",-1],["mPlu",1]]){let w=0;const aus=()=>{clearTimeout(w);w=0},b=$(i);b.onpointerdown=()=>{aus();const l=n=>{mBpm(mE().b+d);w=setTimeout(()=>l(n+1),n?70:450)};l(0)};for(const n of ["pointerup","pointerleave","pointercancel"])b.addEventListener(n,aus);b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0)mBpm(mE().b+d)}}
+for(const [i,d] of [["mNm",-1],["mNp",1]])$(i).onclick=()=>{const m=mE();m.n=Math.max(1,Math.min(12,m.n+d));save();mUi()};
+for(const b of document.querySelectorAll("[data-mu]"))b.onclick=()=>{const m=mE(),r=mS%m.u;let s=Math.floor(mS/m.u);if(r){mWann+=(m.u-r)*60/m.b/m.u;s++}m.u=+b.dataset.mu;mS=s*m.u;save();mUi()};
+$("mTap").onpointerdown=()=>{const t=performance.now();if(mTaps.length&&t-mTaps[mTaps.length-1]>2200)mTaps=[];mTaps.push(t);if(mTaps.length>6)mTaps.shift();if(mTaps.length>1)mBpm(60000*(mTaps.length-1)/(t-mTaps[0]))};
+for(const a of [au,va])a.addEventListener("play",mStop);
+document.addEventListener("click",()=>{if(!$("met").hidden)requestAnimationFrame(tOrt)});addEventListener("resize",()=>{if(!$("met").hidden)tOrt()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)mStop()});mUi();
+
 au.muted=st.mute;document.body.classList.toggle("nopb",!st.pb);applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
 if(tabs.o.some(id=>!id.startsWith("b:")&&!tabs.t[id]))setTimeout(async()=>{if(!libLoaded)await loadLib();tabsUi()},600);
 // Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
-if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&$("tun").hidden&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
+if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&$("tun").hidden&&!mK&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hatte){hatte=true;return}neu=true;los()});setInterval(los,4000);
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(g=>{const u=()=>g.update().catch(()=>{});u();document.addEventListener("visibilitychange",()=>{if(!document.hidden)u()})}).catch(()=>{})}
 }
