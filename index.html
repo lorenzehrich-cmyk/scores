@@ -176,7 +176,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 #blt{position:fixed;top:50%;z-index:19;width:92px;height:92px;margin-top:-46px;border-radius:50%;background:rgba(22,22,26,.74);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:0;pointer-events:none}#blt i{height:34px}#blt b{font-size:14px;font-variant-numeric:tabular-nums}#view:not([hidden])~#blt,#view:not([hidden])~#zur{z-index:21}
 #zur{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:19;padding:0 20px;color:var(--acc);font-weight:600}#zur[hidden],.inking #zur{display:none}
 #tip{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));z-index:40;background:#1d1d21;color:#fff;border-radius:20px;padding:11px 18px;max-width:min(560px,calc(100vw - 32px));text-align:center;pointer-events:none}
-.menu button{min-height:50px;font-size:16px;border-radius:25px;border:1px solid var(--line)}.menu .pri{border:0;background:var(--acc);color:#fff;font-weight:600}.menu .rot{color:#b3261e}.menu b{overflow-wrap:anywhere}
+.menu button{min-height:50px;font-size:16px;border-radius:25px;border:1px solid var(--line)}.menu .pri{border:0;background:var(--acc);color:#fff;font-weight:600}.menu .rot{color:#b3261e}#kStat{white-space:pre-line}#kStat[hidden],#kGib[hidden]{display:none}#kdlg button:disabled{opacity:.45}.menu b{overflow-wrap:anywhere}
 .sw{justify-content:space-between!important;padding:0 16px!important}.sw::after{content:"";width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 11px,transparent 11.500px) #c9c9d1}.sw.on::after{background:radial-gradient(circle at 32px 14px,#fff 11px,transparent 11.500px) var(--acc)}
 .menu .fl label{justify-content:center;width:100%;min-height:50px;font-size:16px;border:1px solid var(--line);color:var(--ink);font-weight:400;border-radius:25px;padding:0 16px;flex-direction:row}
 .arow{display:flex;flex-wrap:wrap;gap:6px}.arow button{border:1px solid var(--line);font-size:14px;min-height:44px}.arow button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -271,7 +271,16 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <button type="button" class="sw" id="sharp">Scharfe Noten</button>
  <span class="fl"><input type="file" id="fileIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,application/pdf,.pdf,application/zip,.zip" multiple><label for="fileIn" id="fileLbl">Dateien…</label></span>
  <button type="button" id="oPdf">Als PDF verschicken</button>
+ <button type="button" id="oSich">Sicherung</button>
  <button type="button" id="oClose">Schließen</button></form></div>
+<div class="dlg" id="kdlg" hidden><form class="menu" onsubmit="return false"><b>Sicherung</b>
+ <p class="sp" id="kInfo"></p>
+ <button type="button" class="pri" id="kKlein">Eintragungen und Aufnahmen sichern</button>
+ <button type="button" id="kAlles">Alles sichern, auch alle Noten</button>
+ <p class="sp" id="kStat" role="status" hidden></p>
+ <button type="button" class="pri" id="kGib" hidden></button>
+ <span class="fl"><input type="file" id="kIn" accept="application/zip,.zip" multiple><label for="kIn">Sicherung laden</label></span>
+ <button type="button" id="kZu">Schließen</button></form></div>
 <div class="dlg" id="ndlg" hidden><form onsubmit="return false">
  <b>Noten hinzufügen</b>
  <button type="button" class="pri" id="nZip">ZIP-Datei auswählen</button>
@@ -288,7 +297,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 28.12., 21:11 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 28.12., 21:31 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -703,7 +712,7 @@ const wert=id=>inkIds.has(id)||recIds.has(id);async function dropTwins(){const g
 const stem=x=>plain(x.file).replace(/(\.pdf)+$/,"").replace(/[ _]*(\(\d+\)|[-_ ]?(kopie|copy)( ?\d+)?)$/,"").replace(/[^a-z0-9]+/g," ").trim();
 let dupIds=new Set();const findDup=()=>{const g={},all=new Set(LIB.map(stem));LIB.forEach(x=>{let k=stem(x);const o=k.replace(/ \d$/,"");if(o!==k&&all.has(o))k=o;(g[k]??=[]).push(x.id)});dupIds=new Set(Object.values(g).filter(l=>l.length>1).flat())};
 // ZIP lesen: nur die gerade nötige Datei kommt in den Speicher
-async function zipList(z){const rd=async(a,b)=>new DataView(await z.slice(a,b).arrayBuffer()),n=z.size,o=Math.max(0,n-66000),t=await rd(o,n);let e=-1;
+async function zipList(z,alle){const rd=async(a,b)=>new DataView(await z.slice(a,b).arrayBuffer()),n=z.size,o=Math.max(0,n-66000),t=await rd(o,n);let e=-1;
  for(let i=t.byteLength-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}
  if(e<0)throw new Error("Das ZIP ist unvollständig.");
  let cnt=t.getUint16(e+10,true),len=t.getUint32(e+12,true),pos=t.getUint32(e+16,true);
@@ -712,8 +721,8 @@ async function zipList(z){const rd=async(a,b)=>new DataView(await z.slice(a,b).a
  for(let k=0;k<cnt&&p+46<=d.byteLength;k++){if(d.getUint32(p,true)!==0x02014b50)break;const m=d.getUint16(p+10,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true);let cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),lo=d.getUint32(p+42,true);
   const path=new TextDecoder().decode(new Uint8Array(d.buffer,p+46,nl)).normalize("NFC");
   for(let x=p+46+nl,xe=x+xl;x+4<=xe;){const id=d.getUint16(x,true),sz=d.getUint16(x+2,true);if(id===1){let y=x+4;const g=()=>{const v=Number(d.getBigUint64(y,true));y+=8;return v};if(us===0xffffffff)us=g();if(cs===0xffffffff)cs=g();if(lo===0xffffffff)lo=g()}x+=4+sz}
-  p+=46+nl+xl+cl;const name=path.split("/").pop();if(!/\.pdf$/i.test(name)||name.startsWith("._")||path.startsWith("__MACOSX"))continue;
-  out.push({name,size:us,ordner:path.split("/").slice(0,-1).join("/"),get:async()=>{const h=await rd(lo,lo+30),a=lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=z.slice(a,a+cs);
+  p+=46+nl+xl+cl;const name=path.split("/").pop();if(!alle&&!/\.pdf$/i.test(name)||!name||name.startsWith("._")||path.startsWith("__MACOSX"))continue;
+  out.push({name,path,size:us,ordner:path.split("/").slice(0,-1).join("/"),get:async()=>{const h=await rd(lo,lo+30),a=lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=z.slice(a,a+cs);
    if(m===0)return new File([raw],name,{type:"application/pdf"});if(m!==8)throw new Error("ZIP-Art nicht lesbar");
    const b=await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();if(b.size!==us)throw new Error("Datei im ZIP beschädigt");return new File([b],name,{type:"application/pdf"})}})}
  return out}
@@ -726,7 +735,7 @@ async function importPdfs(sel){
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
  let wake=null;try{wake=await navigator.wakeLock?.request("screen")}catch(e){}
  lstat("");$("lprog").hidden=false;$("lpA").textContent="Dateien werden gelesen …";$("lpB").textContent=$("lpC").textContent="";$("lpI").style.width="0";$("lpStop").disabled=false;
- let files=[];try{for(const f of sel){const k=new Uint8Array(await f.slice(0,4).arrayBuffer());if(k[0]===80&&k[1]===75&&!/\.pdf$/i.test(f.name))files.push(...await zipList(f));else files.push({name:f.name,size:f.size,get:async()=>f})}}
+ let files=[];try{for(const f of sel){const k=new Uint8Array(await f.slice(0,4).arrayBuffer());if(k[0]===80&&k[1]===75&&!/\.pdf$/i.test(f.name)&&(await zipList(f,true)).some(q=>q.path===KJ)){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}kAuf();kLaden([f]);return}if(k[0]===80&&k[1]===75&&!/\.pdf$/i.test(f.name))files.push(...await zipList(f));else files.push({name:f.name,size:f.size,get:async()=>f})}}
  catch(e){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}lstat(e.message||errName(e),true);return}
  if(!files.length){busy=false;$("lprog").hidden=true;lstat("Da waren keine PDFs drin.",true);return}
  const ges=files.reduce((a,f)=>a+f.size,0),t0=Date.now();let done=0,work=0;
@@ -1866,10 +1875,89 @@ for(const b of document.querySelectorAll("[data-ra]"))b.onclick=()=>{aAlle=!!+b.
 document.addEventListener("click",()=>{if(!$("aufn").hidden)requestAnimationFrame(tOrt)});addEventListener("resize",()=>{if(!$("aufn").hidden)tOrt()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){aa.pause();aEnde()}});addEventListener("pagehide",()=>aEnde());
 
+// ---------- Sicherung: normale ZIP-Datei mit den Dateien und einer Liste (sicherung.json) ----------
+const KJ="sicherung.json",KTEIL=250e6,KLS=["horn-uebe",TKEY,RKEY];let kLauf=0,kF=null,kW=null,kFertig=false;
+const kAlleKeys=()=>withDb((db,res,rej)=>{const q=db.transaction("f").objectStore("f").getAllKeys();q.onsuccess=()=>res(q.result.map(String));q.onerror=()=>rej(q.error)},30000),
+ kMB=n=>n<1e5?"unter 0,1 MB":n<1e9?(n/1e6).toFixed(n<1e7?1:0).replace(".",",")+" MB":(n/1e9).toFixed(1).replace(".",",")+" GB",
+ kStat=t=>{$("kStat").textContent=t;$("kStat").hidden=!t},kZahl=(n,a,b)=>`${n} ${n===1?a:b}`,
+ kSperr=an=>{for(const i of ["kKlein","kAlles","kIn"])$(i).disabled=an};
+const crcT=(()=>{const t=[...Array(4)].map(()=>new Uint32Array(256));for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[0][i]=c>>>0}for(let i=0;i<256;i++)for(let k=1;k<4;k++)t[k][i]=t[0][t[k-1][i]&255]^t[k-1][i]>>>8;return t})();
+function crc32(u){const [a,b,c,d]=crcT;let r=-1,i=0;for(const n=u.length-3;i<n;i+=4){r^=u[i]|u[i+1]<<8|u[i+2]<<16|u[i+3]<<24;r=d[r&255]^c[r>>>8&255]^b[r>>>16&255]^a[r>>>24]}for(;i<u.length;i++)r=a[(r^u[i])&255]^r>>>8;return(r^-1)>>>0}
+// ZIP ohne Packen schreiben, jede Datei geht gleich als Blob aus dem Arbeitsspeicher
+function zipNeu(){const T=[],Z=[],N=new Set(),D=new Date(),zeit=D.getHours()<<11|D.getMinutes()<<5|D.getSeconds()>>1,tag=D.getFullYear()-1980<<9|D.getMonth()+1<<5|D.getDate();let o=0;
+ const kopf=(sig,n,nb,crc,len)=>{const h=new DataView(new ArrayBuffer(sig===0x04034b50?30:46));let p=0;const w=(v,b)=>{b===2?h.setUint16(p,v,true):h.setUint32(p,v,true);p+=b};w(sig,4);if(n!==null)w(20,2);w(20,2);w(0x800,2);w(0,2);w(zeit,2);w(tag,2);w(crc,4);w(len,4);w(len,4);w(nb,2);w(0,2);if(n!==null){w(0,2);w(0,2);w(0,2);w(0,4);w(n,4)}return h.buffer};
+ return{get size(){return o},
+  add(path,buf){path=path.normalize("NFC");const m=/^(.*?)(\.[^.\/]*)?$/.exec(path);for(let k=2,q=path;;k++){if(!N.has(q.toLowerCase())){path=q;break}q=`${m[1]} (${k})${m[2]||""}`}N.add(path.toLowerCase());
+   const u=new Uint8Array(buf),n=new TextEncoder().encode(path),c=crc32(u);T.push(new Blob([kopf(0x04034b50,null,n.length,c,u.length),n,u]));Z.push(kopf(0x02014b50,o,n.length,c,u.length),n);o+=30+n.length+u.length;return path},
+  ende(name){const z=new Blob(Z),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,Z.length/2,true);e.setUint16(10,Z.length/2,true);e.setUint32(12,z.size,true);e.setUint32(16,o,true);return new File([...T,z,e.buffer],name,{type:"application/zip"})}}}
+const kName=t=>String(t||"").replace(/[\/\\:*?"<>|\u0000-\u001f]+/g,"-").trim().slice(0,120)||"ohne Namen";
+// Was gesichert wird: [{k:Schlüssel, art, size?}]
+async function kPlan(alles){const K=await kAlleKeys(),L=[];for(const k of K){if(k.startsWith("recd-")||k.startsWith("pdf-"))L.push({k});else if(alles&&(k==="audio"||k.startsWith("audio-")))L.push({k})}
+ if(alles)for(const x of LIB)if(!fehlt.has(x.id))L.push({k:"lib",x,size:x.size});return L}
+async function kGroesse(){const m=marks();let kl=0,al=0;try{const K=new Set(await kAlleKeys());for(const k of K){if(k.startsWith("recm-"))kl+=(await dbGet(k))?.size||0;else if(k.startsWith("pdf-"))kl+=m[k]?.size||0;else if(k==="audio"||k.startsWith("audio-"))al+=m[k]?.size||0}}catch(e){}for(const x of LIB)if(!fehlt.has(x.id))al+=x.size||0;return[kl,kl+al]}
+async function kUi(){let t="Eintragungen, Aufnahmen und Noten liegen nur auf diesem Gerät. Speichere die Sicherung am besten in iCloud Drive oder Google Drive, dann ist sie auch da, wenn das iPad kaputtgeht.";let z=null;try{z=JSON.parse(localStorage.getItem("horn-sich"))}catch(e){}
+ $("kInfo").textContent=t+`\nLetzte Sicherung: ${z?aTag(z.t)+" Uhr"+(z.a?" (alles)":" (ohne Noten)"):"noch keine"}`;const l=kLauf,[a,b]=await kGroesse();if(l!==kLauf)return;$("kKlein").textContent=`Eintragungen und Aufnahmen sichern${a?` (${kMB(a)})`:""}`;$("kAlles").textContent=`Alles sichern, auch alle Noten${b?` (${kMB(b)})`:""}`}
+async function kAuf(){$("odlg").hidden=$("ndlg").hidden=true;$("kdlg").hidden=false;kFertig=false;kF=null;$("kGib").hidden=true;$("kZu").textContent="Schließen";kSperr(false);kStat("");if(!libLoaded)await loadLib();kUi()}
+function kZu(){kLauf++;kF=null;kW=null;if(kFertig){location.reload();return}busyK(false);$("kdlg").hidden=true}
+let kWach=null;async function busyK(an){busy=an;try{if(an)kWach=await navigator.wakeLock?.request("screen");else{kWach?.release();kWach=null}}catch(e){}}
+async function kSichern(alles){if(busy){kStat("Es läuft gerade noch etwas anderes. Versuch es gleich nochmal.");return}const l=++kLauf;busyK(true);kSperr(true);$("kGib").hidden=true;$("kZu").textContent="Abbrechen";kStat("Wird vorbereitet …");
+ try{await Promise.all(Object.values(DOCS).map(inkSave));if(!libLoaded)await loadLib();await pruefe(true);if(l!==kLauf)return;
+  const K=await kAlleKeys(),hol=async p=>{const o=[];for(const k of K)if(k.startsWith(p)){const v=await dbGet(k);if(v)o.push(v)}return o},ls={};for(const k of KLS){const v=localStorage.getItem(k);if(v)ls[k]=v}
+  const kern={typ:"horn-sicherung",v:1,t:Date.now(),alles,ls,meta:await hol("libmeta-"),ink:await hol("ink-"),recm:await hol("recm-")};
+  kW={l,alles,kern,L:await kPlan(alles),i:0,teil:0,weg:[],bytes:0};await kTeil()}
+ catch(e){if(l===kLauf)kFehler(e)}}
+function kFehler(e){busyK(false);kW=null;kSperr(false);$("kGib").hidden=true;$("kZu").textContent="Schließen";kStat("Das hat nicht geklappt: "+(e?.message||errName(e)))}
+async function kTeil(){const W=kW,Z=zipNeu(),D=[];W.teil++;$("kGib").hidden=true;
+ for(;W.i<W.L.length;W.i++){const q=W.L[W.i];if(D.length&&Z.size+(q.size||0)>KTEIL)break;if(W.i%5===0||q.size>5e6){kStat(`Datei ${W.i+1} von ${W.L.length} …\nBitte die App offen lassen.`);await new Promise(r=>setTimeout(r))}if(W.l!==kLauf)return;
+  try{if(q.k==="lib"){const b=await pdfGet(q.x.id);if(!b)throw new Error("fehlt");D.push({k:"lib",id:q.x.id,p:Z.add("Noten/"+kName(q.x.file).replace(/(\.pdf)?$/i,".pdf"),b)});continue}
+   const v=await dbGet(q.k);if(!v?.buf)throw new Error("fehlt");let p;
+   if(q.k.startsWith("recd-")){const m=W.kern.recm.find(r=>"recd-"+r.id===q.k);if(!m)continue;p=`Meine Aufnahmen/${kName(`${m.titel||"Aufnahme"} ${aTag(m.t).replace(",","").replace(":",".")}`)}${/mp4/.test(m.typ)?".m4a":/webm/.test(m.typ)?".webm":/wav/.test(m.typ)?".wav":".ogg"}`}
+   else p=(q.k.startsWith("pdf-")?"Noten in der App/":"Begleitungen/")+kName(v.name||q.k);
+   const x=Object.assign({},v);delete x.buf;D.push({k:q.k,x,p:Z.add(p,v.buf)})}
+  catch(e){W.weg.push(q.x?.file||q.k)}}
+ const rest=W.i<W.L.length;Z.add(KJ,new TextEncoder().encode(JSON.stringify(Object.assign({teil:W.teil,rest,dateien:D},W.kern))).buffer);
+ const d=new Date(W.kern.t),z=n=>String(n).padStart(2,"0"),f=Z.ende(`Hornstimmen Sicherung ${W.alles?"":"ohne Noten "}${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}${z(d.getMinutes())}${rest||W.teil>1?` Teil ${W.teil}`:""}.zip`);
+ // Gegenprobe: lässt sich die Datei wieder lesen?
+ const M=await zipList(f,true),j=M.find(q=>q.path===KJ);if(M.length!==D.length+1||!j||JSON.parse(await (await j.get()).text()).dateien.some(q=>!M.some(m=>m.path===q.p)))throw new Error("Die Sicherung war nicht vollständig. Bitte nochmal versuchen.");
+ if(W.l!==kLauf)return;kF=f;W.rest=rest;W.bytes+=f.size;W.dat=(W.dat||0)+D.length;$("kGib").textContent=rest||W.teil>1?`Teil ${W.teil} speichern (${kMB(f.size)})`:`Datei speichern (${kMB(f.size)})`;$("kGib").hidden=false;
+ kStat((rest||W.teil>1?`Teil ${W.teil} ist fertig${rest?`, danach kommt der nächste (${W.i} von ${W.L.length} Dateien)`:" und der letzte"}.`:"Fertig.")+" Tippe auf den blauen Knopf und dann auf „In Dateien sichern“.")}
+$("kGib").onclick=async()=>{const W=kW,f=kF;if(!W||!f)return;$("kGib").disabled=true;
+ try{await give(f);if(W!==kW)return;if(W.rest){kF=null;await kTeil();return}
+  const n=W.kern.ink.length;try{localStorage.setItem("horn-sich",JSON.stringify({t:W.kern.t,a:W.alles}))}catch(e){}
+  kW=null;kF=null;busyK(false);kSperr(false);$("kGib").hidden=true;$("kZu").textContent="Schließen";kStat(`Gesichert: ${kZahl(n,"Stimme","Stimmen")} mit Eintragungen, ${kZahl(W.kern.recm.length,"Aufnahme","Aufnahmen")}${W.alles?`, ${kZahl(W.L.filter(q=>q.k==="lib").length-W.weg.length,"PDF","PDFs")}`:""}.`+(W.weg.length?`\nNicht lesbar waren: ${W.weg.slice(0,8).join(", ")}${W.weg.length>8?" …":""}`:""));kUi()}
+ catch(e){if(e?.name!=="AbortError"&&W===kW)kF?kStat("Das hat nicht geklappt: "+(e.message||errName(e))+". Tippe nochmal."):kFehler(e)}finally{$("kGib").disabled=false}};
+// Laden: es kommt nur dazu, was fehlt; bei Eintragungen gilt die neuere Fassung
+async function kLaden(files){if(busy){kStat("Es läuft gerade noch etwas anderes. Versuch es gleich nochmal.");return}const l=++kLauf;busyK(true);kSperr(true);$("kGib").hidden=true;kStat("Sicherung wird gelesen …");
+ try{const P=[];for(const f of files){const M=await zipList(f,true),j=M.find(q=>q.path===KJ);if(!j)throw new Error(`„${f.name}“ ist keine Sicherung aus dieser App.`);let J;try{J=JSON.parse(await (await j.get()).text())}catch(e){throw new Error(`„${f.name}“ ist beschädigt.`)}if(J.typ!=="horn-sicherung"||J.v!==1)throw new Error(`„${f.name}“ kann diese Version der App nicht lesen.`);P.push({J,M:new Map(M.map(q=>[q.path,q]))})}
+  P.sort((a,b)=>b.J.t-a.J.t||a.J.teil-b.J.teil);await Promise.all(Object.values(DOCS).map(inkSave));if(!libLoaded)await loadLib();await pruefe(true);if(l!==kLauf)return;
+  const J0=P[0].J;if(!confirm(`Sicherung vom ${aTag(J0.t)} Uhr laden?\n\n${kZahl(J0.ink.length,"Stimme","Stimmen")} mit Eintragungen, ${kZahl(J0.recm.length,"Aufnahme","Aufnahmen")}, ${kZahl(J0.meta.length,"eigenes Stück","eigene Stücke")}.\n\nHier wird nichts gelöscht. Haben Noten hier und in der Sicherung Eintragungen, gelten die neueren.`)){busyK(false);kSperr(false);kStat("");return}
+  const K0=await kAlleKeys(),frisch=!LIB.length&&!K0.some(k=>/^(ink|recm)-/.test(k)),z={ink:0,alt:0,rec:0,st:0,pdf:0,dat:0},weg=[];let voll=false;
+  for(const {J,M} of P){const K=new Set(await kAlleKeys()),ids=new Map(),D=new Map();
+   // Stücke: gleiche Kennung oder dieselbe Datei
+   for(const m of J.meta){if(!m?.id||!m.file)continue;const h=LIB.find(x=>x.id===m.id)||LIB.find(x=>fkey(x.file,x.size)===fkey(m.file,m.size));if(h&&h.id===m.id){ids.set(m.id,h.id);continue}
+    const n=Object.assign({},m,h?{id:h.id,added:h.added}:{});await dbPut("libmeta-"+n.id,n);if(h)Object.assign(h,n);else{LIB.push(n);fehlt.add(n.id);z.st++}ids.set(m.id,n.id)}
+   const neuId=id=>String(id).startsWith("b:")?id:ids.get(id);
+   for(const v of J.ink){const id=neuId(v?.id);if(!id||!v.pages)continue;const h=await dbGet("ink-"+id);if(h&&(h.t||0)>=(v.t||0)){if((h.t||0)>(v.t||0))z.alt++;continue}await dbPut("ink-"+id,Object.assign({},v,{id}));if(DOCS[id])delete DOCS[id];inkIds.add(id);z.ink++}
+   let i=0;for(const q of J.dateien){i++;if(i%4===0||i===1){kStat(`Datei ${i} von ${J.dateien.length} …\nBitte die App offen lassen.`);await new Promise(r=>setTimeout(r))}if(l!==kLauf)return;
+    try{const e=M.get(q.p),hol=async()=>{if(!e)throw new Error("fehlt");const b=await (await e.get()).arrayBuffer();if(b.byteLength!==e.size)throw new Error("unvollständig");return b};
+     if(q.k==="lib"){const id=ids.get(q.id);if(!id||!fehlt.has(id))continue;if(!e)throw new Error("fehlt");await pdfPut(id,await e.get());fehlt.delete(id);z.pdf++;continue}
+     if(q.k.startsWith("recd-")){const m=J.recm.find(r=>"recd-"+r.id===q.k);if(!m||K.has("recm-"+m.id))continue;const buf=await hol(),n=Object.assign({},m,{doc:neuId(m.doc)||m.doc});await tx(o=>{o.put({buf},q.k);o.put(n,"recm-"+m.id)});z.rec++;continue}
+     let k=q.k;if(!/^(pdf-|audio$|audio-)/.test(k))continue;if(k.startsWith("audio-lib-")){const id=ids.get(k.slice(10));if(!id)continue;k="audio-lib-"+id}if(K.has(k))continue;
+     const buf=await hol();await dbPut(k,Object.assign({},q.x,{buf}));if(!k.startsWith("audio-lib-"))setMark(k,{name:q.x?.name||"",size:buf.byteLength});z.dat++}
+    catch(e){if(e?.name==="QuotaExceededError"){voll=true;break}weg.push(q.p.split("/").pop())}}
+   if(voll)break}
+  // Einstellungen nur auf einem leeren Gerät ganz, sonst nur die angelernten Griffe
+  try{const o=JSON.parse(J0.ls?.["horn-uebe"]||"null");if(o&&frisch){Object.assign(st,o);save();for(const k of [TKEY,RKEY])if(J0.ls[k])localStorage.setItem(k,J0.ls[k])}else if(o?.ink?.gm&&!st.ink.gm){st.ink.gm=o.ink.gm;gM=null;save()}}catch(e){}
+  busyK(false);kFertig=true;$("kZu").textContent="Fertig, App neu laden";const f=fehlt.size;
+  kStat([`Geladen: ${kZahl(z.ink,"Stimme","Stimmen")} mit Eintragungen, ${kZahl(z.rec,"Aufnahme","Aufnahmen")}, ${kZahl(z.st,"Stück","Stücke")}, ${kZahl(z.pdf+z.dat,"Datei","Dateien")}.`,z.alt?`Bei ${kZahl(z.alt,"Stimme","Stimmen")} waren die Eintragungen hier neuer und sind geblieben.`:"",f?`Bei ${kZahl(f,"Stück","Stücken")} fehlt noch die PDF-Datei. Lade weitere Teile der Sicherung oder in „Stücke“ deine ZIP mit den Noten.`:"",voll?"Der Speicher ist voll, es konnte nicht alles geladen werden.":"",weg.length?`Nicht geladen: ${weg.slice(0,8).join(", ")}${weg.length>8?" …":""}`:""].filter(Boolean).join("\n"));$("kIn").disabled=false;if(!$("lib").hidden)renderLib()}
+ catch(e){if(l===kLauf)kFehler(e)}}
+$("oSich").onclick=$("nSich").onclick=kAuf;$("kZu").onclick=kZu;$("kKlein").onclick=()=>kSichern(false);$("kAlles").onclick=()=>kSichern(true);
+$("kIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)kLaden(f)};
+
 au.muted=st.mute;document.body.classList.toggle("nopb",!st.pb);applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
 if(tabs.o.some(id=>!id.startsWith("b:")&&!tabs.t[id]))setTimeout(async()=>{if(!libLoaded)await loadLib();tabsUi()},600);
 // Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
-if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&$("tun").hidden&&!mK&&!aR&&$("aufn").hidden&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
+if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&$("kdlg").hidden&&$("tun").hidden&&!mK&&!aR&&$("aufn").hidden&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hatte){hatte=true;return}neu=true;los()});setInterval(los,4000);
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(g=>{const u=()=>g.update().catch(()=>{});u();document.addEventListener("visibilitychange",()=>{if(!document.hidden)u()})}).catch(()=>{})}
 }
