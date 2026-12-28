@@ -26,8 +26,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 button[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .card{background:#fff;border:1px solid var(--line);border-radius:30px;box-shadow:0 6px 24px rgba(0,0,0,.12);display:flex;align-items:center;gap:2px;padding:5px;pointer-events:auto}
-.top{position:fixed;left:0;right:0;top:0;z-index:6;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.top,.vhead{left:0;right:0;top:0;padding:calc(4px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));background:#fff;border-bottom:1px solid var(--line)}.top{position:fixed;z-index:6}
+.kopf{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) minmax(max-content,1fr);align-items:center;gap:8px;min-height:46px}.ks{display:flex;align-items:center;min-width:150px}.kr{justify-content:flex-end}.ks button{padding:0 11px}
+.kt{font-size:19px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kw{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}span.kw{padding:0 11px;color:var(--mute)}.kw:disabled{cursor:default}.kw:disabled .chev{display:none}.kw[aria-expanded=true],.kw[aria-expanded=true] .chev{color:var(--acc)}.kw .chev{transition:transform .15s}.kw[aria-expanded=true] .chev{transform:rotate(180deg)}
+.pbz{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}.pbz button{border-radius:14px;padding:0 4px}.nopb .pbz{display:none}
+.unter{position:absolute;left:0;right:0;top:100%;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.unter .card{max-width:100%}.unter .zu{display:none}
 .psel{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-weight:700;min-height:44px;padding:0 14px;max-width:210px;text-overflow:ellipsis;border-radius:24px}
 .seg>span{color:var(--mute);font-size:13px;padding:0 4px 0 10px}
 .seg button{padding:0}
@@ -36,14 +39,12 @@ button[hidden]{display:none}
 .fl{position:relative}.fl input{position:absolute;opacity:0;width:1px;height:1px}
 .fl label{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:24px;cursor:pointer;color:#1c6b32;font-weight:600;white-space:nowrap}
 .fl input:focus-visible+label{outline:2px solid var(--acc)}
-.letters{overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;justify-content:safe center}
-.letters::-webkit-scrollbar{display:none}
-.letters button{flex:none;border:1px solid var(--line);font-weight:700;font-size:19px;padding:0 10px}
+.letters{flex-wrap:wrap;gap:6px;justify-content:center;padding:10px;max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.letters i{flex:0 0 100%;height:0}.letters button{flex:none;border:1px solid var(--line);font-weight:700;font-size:19px;padding:0 10px}
 .letters button.mv{border:0;font-size:13px;color:var(--mute);background:#f3f3f6}
 .letters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.letters .lauf,.seg .chev{display:none}.letters.zu{align-self:center;max-width:100%}.letters.zu button{display:none}.letters.zu .lauf{display:inline-flex;border:0;padding:0 16px;font-size:17px}.chev{width:12px;height:12px;color:var(--mute);flex:none}
-.seg.zu{cursor:pointer}.seg.zu button:not(.on){display:none}.seg.zu .chev{display:block;margin:0 10px 0 4px}
-.desk{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(132px + env(safe-area-inset-top)) 8px 50vh}
+.chev{width:12px;height:12px;color:var(--mute);flex:none}
+.desk{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(108px + env(safe-area-inset-top)) 8px 50vh}
 #stack{max-width:var(--mw,980px);margin:0 auto}
 .page{position:relative;overflow:hidden}
 .page+.page{border-top:1px dashed #d8d8d8}
@@ -77,8 +78,7 @@ button[hidden]{display:none}
 .sheet{display:none;position:absolute;bottom:calc(100% + 6px);padding:8px 18px;gap:12px;width:min(360px,calc(100vw - 24px))}
 .sheet.on{display:flex}
 .sheet input{flex:1;height:40px;accent-color:var(--acc)}
-@media(max-width:640px){#libBtn{max-width:150px}.seg>span,#here{display:none}.pill{border-radius:30px}.letters button{font-size:17px;min-width:40px}}
-#libBtn{font-weight:700;max-width:220px;padding:0 14px}#libBtn span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.ks{min-width:0}.kopf{gap:2px}.kt{font-size:17px}.ks button{padding:0 7px}.pbz button{font-size:13px;gap:3px;padding:0}.pbz svg{width:18px}.pill{border-radius:30px}.letters button{font-size:17px;min-width:40px}}
 #stack.scharf.own img{filter:contrast(1.15)}
 .lib,.view{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 .lib[hidden],.view[hidden],.lbar[hidden],.dlg[hidden],.lstat[hidden]{display:none}
@@ -88,9 +88,9 @@ button[hidden]{display:none}
 .lsearch{flex:1;height:56px;border-radius:28px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.1);padding:0 22px;font-size:17px;background:#fff;-webkit-appearance:none}
 .lsw{flex:1;position:relative;display:flex}.lsw .lsearch{width:100%;padding-right:56px}.lsearch::-webkit-search-cancel-button{display:none}
 #lqx{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0}#lqx[hidden]{display:none}#lqx i{width:26px;height:26px;border-radius:50%;background:#8e8e96;display:flex;align-items:center;justify-content:center}
-.tabs{gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs[hidden]{display:none}
-.tabs button{flex:1 1 0;min-width:112px;max-width:260px;padding:0 12px;border:1px solid var(--line);background:#fff}.tabs button span{overflow:hidden;text-overflow:ellipsis}.tabs button.on{background:#e6effd;border-color:#bcd3f7;color:var(--acc);font-weight:600}
-.vhead{flex-wrap:wrap}.vhead .tabs{flex:0 0 100%;display:flex}.vhead .tabs[hidden]{display:none}.mt:not(.nopb) .desk{padding-top:calc(196px + env(safe-area-inset-top))}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs[hidden]{display:none}
+.tabs button{flex:1 1 0;min-width:104px;padding:0 8px;border-bottom:3px solid transparent;border-top:3px solid transparent;border-radius:0;font-size:14px;color:var(--mute)}.tabs button:focus-visible{outline-offset:-3px}.tabs button span{overflow:hidden;text-overflow:ellipsis}.tabs button.on{border-bottom-color:var(--acc);color:var(--acc);font-weight:600}
+.mt:not(.nopb) .desk{padding-top:calc(152px + env(safe-area-inset-top))}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .chips button,.lbar button,.lbar select{min-height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;padding:0 14px}
 .chips button.on,.lbar .pri,.lbar select.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -113,8 +113,6 @@ button[hidden]{display:none}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .dlg input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;color:var(--ink)}
 .dlg .row{justify-content:flex-end}.dlg .pri{background:var(--acc);color:#fff}
-.vhead{display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
-.vhead b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vhead button{border:1px solid var(--line)}.vhead .tog.on{border-color:var(--acc)}
 .vpages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 8px 40px;}
 .vp{position:relative;margin:0 auto;background:#fff}.nopb .page{margin:0 auto;overflow:hidden}.nopb .page+.page{border-top:0}.page .vi{position:relative;height:auto}.vp canvas{display:block;width:100%;height:100%}
 .vpages.scharf canvas{filter:contrast(1.15)}
@@ -124,12 +122,12 @@ svg.tz{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visible
 .tzw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tzw[hidden]{display:none}.tzw span{flex:1;min-width:100px}.menu .tzw button{flex:none;width:auto;min-height:44px;padding:0 14px;text-align:center;justify-content:center}.menu .tzw button.on{background:#e6effd;border-color:#bcd3f7;color:var(--acc);font-weight:600}
 svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visible;pointer-events:none;z-index:2}
 .m.flash{background:rgba(255,190,0,.38)!important;transition:background .4s}
-.nopb .dock,.nopb #here,.nopb #follow,.nopb #muteBtn,.nopb .badge{display:none!important}
+.nopb .dock,.nopb .badge{display:none!important}
 .nopb .m{background:none;box-shadow:none;outline:0;cursor:default}
 .nopb .desk{padding-bottom:20px}
 .clean .top,.clean .vhead,.clean .vbar,.inking .vbar,.inking .vhead{display:none}
 .vpages,.nopb .desk{padding:env(safe-area-inset-top) 0 0}.vpages:not(:has(.vp)){padding:120px 16px 0;text-align:center}
-.vhead{position:absolute;left:0;right:0;top:0;z-index:3;background:rgba(255,255,255,.96)}
+.vhead{position:absolute;z-index:3}
 .vbar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}.dbar{position:fixed;z-index:6;display:none}.nopb:not(.clean):not(.inking) .dbar{display:flex}
 .vbar button{flex-direction:column;gap:2px;height:54px;min-width:96px;border-radius:16px;color:var(--ink)}.vbar small{font-size:12px;color:var(--mute)}#pstim,#pmet{padding:0}@media(min-width:641px) and (max-width:900px){.pill .row{gap:0}.pill .play{margin:0 4px}.pill .row button:not(.play){padding:0 8px}.pill #pstim,.pill #pmet{padding:0}#pre{padding:0 8px}}
 @media(max-width:480px){.vbar button{min-width:0;flex:1 1 auto;padding:0 1px}.vbar small{font-size:11px}}
@@ -143,7 +141,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 #mX{padding:0;font-size:18px}#mTap{border:1px solid var(--line);padding:0 14px;touch-action:manipulation}#mGo{background:var(--acc);color:#fff;font-weight:700;padding:0 20px;min-width:92px}#mGo.an{background:var(--ink)}#met .thz button{touch-action:manipulation}
 .tfu span:not(#tU){white-space:nowrap;flex:none}#tU{font-size:15px;color:var(--ink);text-align:center}
 .vbar button.on,.vbar button.on small{color:var(--acc);font-weight:600}
-.nopb #inkBtn,#pbOff{display:none}@media(min-width:760px){#pbOff{display:inline-flex}}
+#pbOff{display:none}@media(min-width:760px){#pbOff{display:inline-flex}}
 .eine .desk,.eine .vpages{touch-action:none;overflow:hidden}
 .ibar.wart{visibility:hidden}#lfB,#vHeil{background:var(--acc);color:#fff;font-weight:600;border-radius:24px;padding:0 20px;min-height:46px}.ibar.oben:not([hidden])~#tip{top:calc(150px + env(safe-area-inset-top))}.ibar.oben{bottom:auto!important;top:calc(10px + env(safe-area-inset-top))}
 .inking .top,.inking .dock{display:none}.inking .desk,.inking .vpages{padding-bottom:60vh;touch-action:pan-x pan-y}
@@ -182,25 +180,18 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 .seg2{display:inline-flex;background:#f0f0f4;border-radius:24px;padding:3px;margin-top:14px}.seg2 button{min-height:44px;border-radius:21px;padding:0 18px;color:var(--mute)}.seg2 button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 5px rgba(0,0,0,.14)}.chips small{opacity:.65;margin-left:3px}
 #drop{position:fixed;inset:12px;z-index:50;border:3px dashed var(--acc);border-radius:28px;background:rgba(238,244,255,.94);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--acc);pointer-events:none}#drop[hidden],#nHow[hidden]{display:none}
 #nHelp{min-height:44px;padding:0 6px;color:var(--acc);font-weight:600}#nHow{background:#f5f5f8;border-radius:16px;padding:12px 14px}
-#optBtn,#vedit,.li .ed{font-size:22px;font-weight:700}
+.li .ed{font-size:22px;font-weight:700}
 </style>
 </head>
 <body>
 
 <header class="top">
- <div class="bar">
-  <div class="card"><button id="libBtn" aria-label="Bibliothek öffnen">☰ <span id="libName"></span></button></div>
-  <div class="card seg" id="parts" role="tablist" aria-label="Stimme"></div>
-  <div class="card">
-   <button id="here" title="Zum aktuellen Takt" aria-label="Zum aktuellen Takt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
-   <button class="tog on" id="follow" aria-pressed="true">Mitlaufen</button>
-    <button id="muteBtn" aria-pressed="false" title="Stumm: Antippen startet nichts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Stumm</span></button>
-    <button id="inkBtn"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/></svg><span>Eintragen</span></button>
-    <button id="optBtn" aria-label="Weitere Einstellungen">⋯</button>
-  </div>
- </div>
- <nav class="card tabs" id="dTabs" aria-label="Zuletzt gespielt" hidden></nav>
- <nav class="letters card" id="letGrid" aria-label="Zu Buchstabe springen"></nav>
+ <div class="kopf"><div class="ks"><button id="libBtn" aria-label="Bibliothek öffnen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="kw" id="letBtn" aria-expanded="false" aria-controls="letGrid"><span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button></div>
+  <b class="kt" id="libName"></b>
+  <div class="ks kr"><button class="kw" id="partBtn" aria-expanded="false" aria-controls="parts"><span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button><button id="optBtn" aria-label="Weitere Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.200" fill="currentColor"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/><circle cx="19" cy="12" r="1.200" fill="currentColor"/></svg></button></div></div>
+ <nav class="tabs" id="dTabs" aria-label="Zuletzt gespielt" hidden></nav>
+ <div class="pbz"><button class="tog on" id="follow" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v12M8 12h11M15 8l4 4-4 4"/></svg><span>Mitlaufen</span></button><button id="here" title="Zum aktuellen Takt" aria-label="Zum aktuellen Takt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>Zum Takt</span></button><button id="muteBtn" aria-pressed="false" title="Stumm: Antippen startet nichts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Stumm</span></button><button id="inkBtn"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/></svg><span>Eintragen</span></button></div>
+ <div class="unter"><nav class="letters card zu" id="letGrid" aria-label="Zu Buchstabe springen"></nav><div class="card seg zu" id="parts" role="tablist" aria-label="Stimme"></div></div>
 </header>
 
 <main class="desk" id="desk">
@@ -241,7 +232,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <input type="file" id="zipIn" multiple hidden><input type="file" id="heilIn" accept="application/pdf,.pdf" hidden>
 </div>
 <div class="view" id="view" hidden>
- <div class="vhead"><button id="vback">‹ Stücke</button><b id="vtitle"></b><span id="vno"></span><button id="vedit" aria-label="Verschicken, bearbeiten, löschen">⋯</button><nav class="tabs" id="vTabs" aria-label="Zuletzt gespielt" hidden></nav></div>
+ <div class="vhead"><div class="kopf"><div class="ks"><button id="vback" aria-label="Zurück zu den Stücken"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="kw" id="vno"></span></div><b class="kt" id="vtitle"></b><div class="ks kr"><span class="kw" id="vpart"></span><button id="vedit" aria-label="Verschicken, bearbeiten, löschen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.200" fill="currentColor"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/><circle cx="19" cy="12" r="1.200" fill="currentColor"/></svg></button></div></div><nav class="tabs" id="vTabs" aria-label="Zuletzt gespielt" hidden></nav></div>
  <div class="vpages" id="vpages"></div>
  <div class="vbar"><button id="vcrop" aria-haspopup="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></svg><small>Seite anpassen</small></button><button id="vplb" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M10 8.200v7.600l6-3.800z" fill="currentColor"/></svg><small>Playback</small></button><button id="vstim" data-stimm aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 17a8.500 8.500 0 0 1 17 0M12 17l3.500-6.500M3.500 17h17M12 5.500V8"/></svg><small>Stimmgerät</small></button><button id="vmet" data-metro aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3h7l3.500 18H5zM6 16h12M12 16l6.500-9.500"/></svg><small>Metronom</small></button><button id="vink"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20zM14.500 6l3.300 3.300"/></svg><small>Schreiben</small></button></div>
  <div class="card vdock" id="vdock" hidden><button class="pri" id="vGet" hidden></button><div id="vPl"><div class="prog" id="vProg"><i id="vFill"></i></div><div class="row"><select id="vSp" aria-label="Tempo"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option><option value="105">105%</option><option value="110">110%</option><option value="115">115%</option><option value="120">120%</option></select><button id="vBack" aria-label="Ein Stück zurück"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6L4 12l7 6zM20 6l-7 6 7 6z" fill="currentColor"/></svg></button><button class="play" id="vPlay" aria-label="Abspielen"></button><div class="now"><b id="vT"></b><span id="vD"></span></div><select id="vWo" aria-label="Zu einer Stelle springen" hidden></select><button class="tog" id="vSolo" aria-pressed="false" hidden>Mit Solo</button><button class="tog" id="vLoop">Schleife</button></div></div></div>
@@ -285,7 +276,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 28.12., 10:53 Uhr</small><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 28.12., 11:12 Uhr</small><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -347,27 +338,27 @@ let target=null;
 const aim=(k,from)=>{target=from<tKey(k)-.03?{k,from,armed:false}:null};
 const posMem={};
 // Buchstaben, Ziffern und Stimmen klappen sich nach 4 Sekunden ohne Berührung ein, Antippen klappt sie wieder auf
-const CHEV=`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg>`,klT={};
-function letLbl(){const g=$("letGrid"),l=P.letters,o=g.querySelector("[data-k].on"),n=g.querySelector(".lauf");if(!n)return;
- const t=o?(P.movs&&!o.dataset.mv?ROM[km(+o.dataset.k)]+" · ":"")+o.textContent:P.movs?"Sätze":l.length?l[0][0]+"–"+l[l.length-1][0]:"";n.firstChild.textContent=t;n.setAttribute("aria-label",`Stellen aufklappen, ${t}`)}
-function klZu(id){const n=$(id);clearTimeout(klT[id]);if(n.classList.contains("zu")||(id==="parts"&&P.parts.length<2)||n.querySelectorAll("[data-k],[data-p]").length<2)return;
- if(n.querySelector(":focus-visible")){klAuf(id);return}n.classList.add("zu");n.scrollLeft=0;letLbl()}
-function klAuf(id){const n=$(id),war=n.classList.contains("zu");n.classList.remove("zu");clearTimeout(klT[id]);klT[id]=setTimeout(klZu,4000,id);
- if(war&&id==="letGrid"){const c=n.querySelector("[data-k].on");if(c)n.scrollLeft=c.offsetLeft-n.clientWidth/2+c.offsetWidth/2}}
-for(const id of ["letGrid","parts"]){const n=$(id);n.addEventListener("click",e=>{if(n.classList.contains("zu")){e.stopImmediatePropagation();e.preventDefault();klAuf(id)}},true);
- for(const t of ["pointerdown","pointermove","pointerup","touchmove","wheel","click"])n.addEventListener(t,()=>{if(!n.classList.contains("zu"))klAuf(id)},{passive:true})}
-$("desk").addEventListener("pointerdown",()=>{klZu("letGrid");klZu("parts")},{passive:true});
+const klT={};let klWar=0;
+// Buchstaben und Stimmen klappen unter der Leiste auf und nach der Wahl wieder zu
+const klB={letGrid:"letBtn",parts:"partBtn"};
+function letLbl(){const g=$("letGrid"),l=P.letters,o=g.querySelector("[data-k].on"),b=$("letBtn"),t=o?(P.movs&&!o.dataset.mv?ROM[km(+o.dataset.k)]+" · ":"")+o.textContent:P.movs?"Sätze":l.length?l[0][0]+"–"+l[l.length-1][0]:"";b.firstChild.textContent=t;b.style.visibility=t?"":"hidden";b.setAttribute("aria-label",`Stellen aufklappen, ${t}`)}
+function klZu(id){const n=$(id);clearTimeout(klT[id]);if(n.classList.contains("zu"))return;n.classList.add("zu");$(klB[id]).setAttribute("aria-expanded","false")}
+function klAuf(id){const n=$(id);n.classList.remove("zu");$(klB[id]).setAttribute("aria-expanded","true");clearTimeout(klT[id]);klT[id]=setTimeout(klZu,8000,id)}
+for(const id in klB){const n=$(id);$(klB[id]).onclick=()=>{const auf=n.classList.contains("zu");for(const k in klB)klZu(k);if(auf)klAuf(id)};
+ for(const t of ["pointerdown","pointermove","touchmove","wheel"])n.addEventListener(t,()=>{if(!n.classList.contains("zu"))klAuf(id)},{passive:true})}
+document.addEventListener("pointerdown",e=>{for(const k in klB)if(!$(k).classList.contains("zu")&&!e.target.closest("#"+k+",#"+klB[k])){klZu(k);klWar=Date.now()}},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")for(const k in klB)klZu(k)});
 function showPiece(i){
- au.pause();if(P&&au.getAttribute("src"))posMem[P.id]=au.currentTime||0;st.piece=i;P=PIECES[i];target=null;save();$("libName").textContent=P.title.split(" · ")[0];
+ au.pause();if(P&&au.getAttribute("src"))posMem[P.id]=au.currentTime||0;st.piece=i;P=PIECES[i];target=null;save();$("libName").textContent=BUILTIN.find(b=>b.pi===P.id)?.title||P.title.split(" · ")[0];
  if(urls[P.id]){au.src=urls[P.id];au.load();const pm=posMem[P.id];if(pm)au.addEventListener("loadedmetadata",()=>{au.currentTime=pm;ui(true)},{once:true})}else{au.removeAttribute("src");au.load()}
- $("parts").innerHTML=`<span>Horn</span>`+P.parts.map((p,j)=>`<button role="tab" data-p="${j}" aria-label="${p.name}">${p.name.replace("Horn ","")}</button>`).join("")+CHEV;
+ $("parts").innerHTML=`<span>Horn</span>`+P.parts.map((p,j)=>`<button role="tab" data-p="${j}" aria-label="${p.name}">${p.name.replace("Horn ","")}</button>`).join("");
  const chip=(lab,k)=>`<button data-k="${k}">${lab}</button>`;
- $("letGrid").innerHTML=`<button class="lauf" aria-expanded="false"><span></span>${CHEV}</button>`+(P.movs?P.movs.map((name,mi)=>`<button class="mv" data-mv="1" data-k="${K(mi+1,1)}" aria-label="Anfang ${ROM[mi+1]}. Satz, ${name}">${ROM[mi+1]}. Satz</button>`+P.letters.filter(l=>km(l[1])===mi+1).map(([lab,k])=>chip(lab,k)).join("")).join(""):P.letters.map(([lab,k])=>chip(lab,k)).join(""));
- $("letGrid").scrollLeft=0;curChip=null;
+ $("letGrid").innerHTML=(P.movs?P.movs.map((name,mi)=>`${mi?"<i></i>":""}<button class="mv" data-mv="1" data-k="${K(mi+1,1)}" aria-label="Anfang ${ROM[mi+1]}. Satz, ${name}">${ROM[mi+1]}. Satz</button>`+P.letters.filter(l=>km(l[1])===mi+1).map(([lab,k])=>chip(lab,k)).join("")).join(""):P.letters.map(([lab,k])=>chip(lab,k)).join(""));
+ curChip=null;letLbl();
  auLbl();
- loopTimes();applyToggles();showPart(partIdx());tabsUi();klAuf("letGrid");klAuf("parts");
+ loopTimes();applyToggles();showPart(partIdx());tabsUi();klZu("letGrid");klZu("parts");
 }
-function showPart(j){nachl=0;zSet(1);
+function showPart(j){$("partBtn").firstChild.textContent=P.parts[j].name;$("partBtn").disabled=P.parts.length<2;nachl=0;zSet(1);
  st.part[P.id]=j;save();
  const pt=P.parts[j],imgs=P.local?scans[sk(P.id,pt.n)]:null;
  $("stack").innerHTML=(P.local&&!imgs)?`<div class="nonotes">${loading[sk(P.id,pt.n)]?"Noten werden geladen …":`Die Noten von ${pt.name} sind auf diesem Gerät noch nicht geladen.<br>Wähle „${P.kw} - ${pt.name}.pdf“${P.parts.length>1?" (gern alle vier auf einmal)":""}.<br><label for="pdfIn">Noten-PDFs laden</label>`}</div>`:P.parts[j].pages.map((pg,pi)=>`<div class="page" data-n="${pi+1}"><div class="vi"><img src="${imgs?imgs[pi]:st.scharf?pg.img.replace("p","h"):pg.img}" alt="${P.title}, ${P.parts[j].name}, Seite ${pi+1}" style="--ar:1/${pg.h}"><div class="hot">${pg.m.map((m,i)=>{const k=K(m[6]||1,m[4]);return `<div class="m" data-key="${pi}-${i}" data-k="${k}" data-n="${m[5]}" style="left:${m[0]*100}%;width:${(m[1]-m[0])*100}%;top:${m[2]*100}%;height:${(m[3]-m[2])*100}%" title="${(P.movs?ROM[m[6]]+". Satz, ":"")}Takt ${m[5]>1?m[4]+"–"+(m[4]+m[5]-1):m[4]}"></div>`}).join("")}</div></div></div>`).join("");
@@ -393,7 +384,7 @@ function ui(force){
  const dk=target?target.k:k,l=dk?letterOf(dk):null;
  $("lt").textContent=target?(l?l[0]+" · ":"")+"Vorlauf":l?l[0]+" ·":"";
  const lk=l?l[1]:(dk&&P.movs?K(km(dk),1):null);
- if(lk!==curChip){curChip=lk;const g=$("letGrid");g.querySelector(".on")?.classList.remove("on");const c=lk&&g.querySelector(`[data-k="${lk}"]`);if(c){c.classList.add("on");g.scrollTo({left:c.offsetLeft-g.clientWidth/2+c.offsetWidth/2,behavior:"smooth"})}letLbl()}
+ if(lk!==curChip){curChip=lk;const g=$("letGrid");g.querySelector(".on")?.classList.remove("on");const c=lk&&g.querySelector(`[data-k="${lk}"]`);if(c)c.classList.add("on");letLbl()}
  $("barNo").textContent=dk?barLabel(dk):(hasAudio()?"gleich geht's los":"Takt –");
  $("sub").textContent=fmt(t)+" / "+fmt(P.dur)+(k&&!target?" · "+tempoOf(k):"");
  $("progFill").style.width=Math.min(100,t/P.dur*100)+"%";
@@ -546,7 +537,7 @@ function toggleSharp(){st.scharf=!st.scharf;save();applyToggles();
 function applyToggles(){const l=L();$("sharp").classList.toggle("on",st.scharf);$("sharp").setAttribute("aria-pressed",st.scharf);$("loopBtn").classList.toggle("on",l.on||!!pick);$("loopBtn").setAttribute("aria-pressed",!!l.on);$("loopTxt").textContent=pick?"Abbrechen":l.ls==null?"Schleife":l.on?"an":"aus";$("follow").classList.toggle("on",st.follow);$("follow").setAttribute("aria-pressed",st.follow);$("muteBtn").classList.toggle("on",st.mute);$("muteBtn").setAttribute("aria-pressed",st.mute);$("oPb").classList.toggle("on",st.pb);$("oPb").setAttribute("aria-pressed",st.pb);$("fileLbl").parentNode.hidden=!st.pb&&!P.local}
 
 // Bedienung
-$("parts").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;showPart(+b.dataset.p);requestAnimationFrame(()=>{const el=st.pb&&document.querySelector(".m.cur");if(el)goTo(el,true);else $("desk").scrollTop=0})};
+$("parts").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;klZu("parts");showPart(+b.dataset.p);requestAnimationFrame(()=>{const el=st.pb&&document.querySelector(".m.cur");if(el)goTo(el,true);else $("desk").scrollTop=0})};
 $("here").onclick=()=>{holdUntil=0;const el=document.querySelector(".m.cur");if(el)goTo(el)};
 for(const ev of ["wheel","touchmove"])$("desk").addEventListener(ev,()=>{holdUntil=Date.now()+4000},{passive:true});
 $("sharp").onclick=()=>{toggleSharp();if(st.scharf&&P.local)tip("Scharf: gescannte Noten bekommen mehr Kontrast, aber nicht mehr Details als der Scan.")};
@@ -562,7 +553,7 @@ $("stack").addEventListener("click",e=>{if(inkOn||!st.pb)return;const m=e.target
  if(pick==="b"){const a=Math.min(l.ls,k),z=Math.max(l.le,k+n-1);l.ls=a;l.le=z;pick=null;l.on=true;loopTimes();applyToggles();markLoop();save();holdUntil=0;lastSys=null;if(st.mute)ui(true);else if(hasAudio()){aim(l.ls,loopA);seekPlay(loopA);ui()}else $("toast").hidden=false;return}
  holdUntil=0;playFrom(k)});
 $("spBtn").onclick=()=>$("sheet").classList.toggle("on");
-$("letGrid").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;holdUntil=0;lastSys=null;playFrom(+b.dataset.k,true)};
+$("letGrid").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;klZu("letGrid");holdUntil=0;lastSys=null;playFrom(+b.dataset.k,true)};
 document.addEventListener("click",e=>{if(!e.target.closest("#sheet,#spBtn"))$("sheet").classList.remove("on")});
 $("prog").addEventListener("pointerdown",e=>{if(!hasAudio())return;target=null;const r=e.currentTarget.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*P.dur});
 document.addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName)||inkOn||!st.pb||document.querySelector(".dlg:not([hidden])")||!$("lib").hidden||!$("view").hidden)return;if(e.code==="Space"){e.preventDefault();$("playBtn").click()}else if(e.key==="ArrowLeft")$("back").click()});
@@ -758,7 +749,7 @@ const tagIn=()=>$("dTags").value.split(",").map(s=>s.trim()).filter(Boolean),are
 $("dAreas").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const t=tagIn(),a=b.dataset.a;$("dTags").value=(t.includes(a)?t.filter(x=>x!==a):[a,...t]).join(", ");areaOn()};$("dTags").oninput=areaOn;
 $("dform").onsubmit=async e=>{e.preventDefault();const one=editing.length===1,v=id=>$(id).value.trim(),tags=v("dTags").split(",").map(s=>s.trim()).filter(Boolean);
  const next=editing.map(x=>{const n=Object.assign({},x);if(one){n.title=v("dTitle")||x.title;n.composer=v("dComp");n.part=v("dPart");n.project=v("dProj");n.tags=tags}else{if(v("dComp"))n.composer=v("dComp");if(v("dPart"))n.part=v("dPart");if(v("dProj"))n.project=v("dProj");n.tags=[...new Set(x.tags.concat(tags))]}return n});
- try{await tx(s=>next.forEach(n=>s.put(n,"libmeta-"+n.id)));next.forEach(n=>{LIB[LIB.findIndex(x=>x.id===n.id)]=n});$("dlg").hidden=true;selMode=false;sel.clear();if(viewId)$("vtitle").textContent=LIB.find(x=>x.id===viewId)?.title||"";renderLib()}
+ try{await tx(s=>next.forEach(n=>s.put(n,"libmeta-"+n.id)));next.forEach(n=>{LIB[LIB.findIndex(x=>x.id===n.id)]=n});$("dlg").hidden=true;selMode=false;sel.clear();if(viewId){const x=LIB.find(x=>x.id===viewId);$("vtitle").textContent=x?.title||"";$("vpart").textContent=x?.part||""}renderLib()}
  catch(err){$("dhead").textContent=`Speichern fehlgeschlagen (${errName(err)}).`}};
 async function removeItems(ids){if(!ids.length||!confirm(ids.length===1?"Dieses PDF aus der App löschen?":`${ids.length} PDFs aus der App löschen?`))return;
  try{await tx(s=>ids.forEach(id=>{s.delete("libpdf-"+id);s.delete("libmeta-"+id);s.delete("ink-"+id);s.delete("audio-lib-"+id);s.delete("solo-"+id)}));ids.forEach(id=>{recIds.delete(id);const D=DOCS[id];if(D){D.dirty=false;clearTimeout(D.t);delete DOCS[id]}inkIds.delete(id)});await pdfDel(ids);LIB=LIB.filter(x=>!ids.includes(x.id));$("dlg").hidden=true;selMode=false;sel.clear();if(ids.includes(viewId))closeView();renderLib()}
@@ -777,7 +768,7 @@ function layoutView(ratio){nachl=0;const gen=++vgen,box=$("vpages");box.classLis
  vobs=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){el.dataset.near="1";vchain=vchain.then(()=>drawPage(el,gen)).catch(err=>{if(gen===vgen)el.textContent="Seite nicht darstellbar."})}else{delete el.dataset.near;const c=el.querySelector("canvas");if(c){c.width=c.height=0;c.remove()}}}),{root:box,rootMargin:"100% 0px"});
  fit();box.querySelectorAll(".vp").forEach(e=>vobs.observe(e));inkMount();vNo()}
 let vratio="1/1.414";const vNo=()=>{$("vno").textContent=vdoc?`${curPage()+1} / ${vdoc.numPages}`:""};let vnT;$("vpages").addEventListener("scroll",()=>{if(!vnT)vnT=setTimeout(()=>{vnT=0;if(viewId)vNo()},120)},{passive:true});
-async function openView(x,ort){closeView();viewId=x.id;tabsUi();$("vtitle").textContent=x.title;$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
+async function openView(x,ort){closeView();viewId=x.id;tabsUi();$("vtitle").textContent=x.title;$("vpart").textContent=x.part||"";$("view").hidden=false;$("vpages").textContent="Wird geladen …";const gen=vgen;
  try{const buf=await pdfGet(x.id);if(gen!==vgen||viewId!==x.id)return;if(!buf){fehlt.add(x.id);vFehlt(x.id,true,"Von diesem Stück fehlt die PDF-Datei auf dem iPad. Wähl sie einmal neu aus, Titel und Eintragungen bleiben.");vLoad(x.id);return}
   const d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;if(viewId!==x.id){d.destroy();return}vdoc=d;vLoad(x.id);
   const v1=(await d.getPage(1)).getViewport({scale:1});vratio=v1.width+"/"+v1.height;layoutView(vratio);$("vpages").scrollTop=0;if(ort)goPage(...ort);once("turn2","Tippen blendet die Leisten aus und wieder ein. Ganz rechts tippen blättert weiter, ganz links zurück. Mit dem Stift schreibst du sofort los.",8000)}
@@ -1112,7 +1103,7 @@ function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.cl
 function bars(){cZu();document.body.classList.toggle("clean")}
 const zoomIn=()=>(window.visualViewport?.scale||1)>1.05;
 for(const id of ["desk","vpages"]){const c=$(id);let s=null;
- c.addEventListener("click",e=>{if(!reading()||zoomIn()||e.target.closest("button,label,a,input,.toast,.store,.nonotes"))return;if(!$("cpop").hidden){cZu();return}if(zoomed){bars();return}const x=e.clientX,k=Math.max(52,innerWidth*.08);if(x<k)turn(-1);else if(x>innerWidth-k)turn(1);else bars()});
+ c.addEventListener("click",e=>{if(!reading()||zoomIn()||e.target.closest("button,label,a,input,.toast,.store,.nonotes"))return;if(Date.now()-klWar<600){klWar=0;return}if(!$("cpop").hidden){cZu();return}if(zoomed){bars();return}const x=e.clientX,k=Math.max(52,innerWidth*.08);if(x<k)turn(-1);else if(x>innerWidth-k)turn(1);else bars()});
  c.addEventListener("touchstart",e=>{s=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY,Date.now()]:null},{passive:true});
  c.addEventListener("touchend",e=>{if(!s||!reading()||zoomIn()||zoomed)return;const t=e.changedTouches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];if(Math.abs(dx)>70&&Math.abs(dy)<45&&Date.now()-s[2]<700)turn(dx<0?1:-1);s=null},{passive:true})}
 // Blätter-Pedale melden sich als Tastatur
