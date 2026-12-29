@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Blindschach</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Schach gegen den Computer oder zu zweit. Im Blindmodus siehst du nur die Notation und tippst deine Züge ein.">
+<meta property="og:title" content="Blindschach"><meta property="og:description" content="Schach spielen, sehend oder blind nur mit Notation."><meta property="og:image" content="https://lorenzehrich-cmyk.github.io/scores/schach/icon.png">
+<meta name="theme-color" content="#f6c3c8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#240a18" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Hepta Slab";src:url(hepta.woff2) format("woff2");font-weight:1 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f6c3c8,#240a18);--ink:light-dark(#2b0d1c,#ffe0e0);--soft:light-dark(#eeb0b8,#3d1529);--inv:light-dark(#fff0ee,#2b0d1c);--lite:#fbe6df;--dark:#b8475f;--gold:#ffd23f;--note:"Hepta Slab",Rockwell,Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation;border-radius:9px;min-height:44px;padding:0 14px;background:var(--soft);font-weight:600}
+button:focus-visible,input:focus-visible,label:has(:focus-visible){outline:3px solid var(--dark);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--ink);color:var(--inv)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;max-width:1120px;margin:auto}
+h1{font:800 clamp(17px,5.3vw,34px)/1.05 var(--note);margin:0;flex:1}
+.seg{display:flex;background:var(--soft);border-radius:11px;padding:3px}
+.seg button{min-height:40px;padding:0 clamp(8px,3vw,13px);background:none}.seg [aria-pressed=true]{background:var(--ink);color:var(--inv)}
+</style>
+<header>
+  <h1>Blindschach</h1>
+  <div class="seg" role="group" aria-label="Brett"><button id="see">Sehen</button><button id="blind">Blind</button></div>
+  <button id="new">Neu</button>
+</header>
+<style>
+main{max-width:1120px;margin:auto}
+.who{display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 12px;font-weight:600}
+.who b{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);flex:none}.who .w{background:#fff}.who .b{background:#2b0d1c}
+.took{display:flex;align-items:center;margin-left:auto;font-variant-numeric:tabular-nums}.took svg{width:20px;height:20px;margin-left:-6px}.took i{font-style:normal;margin-left:6px}
+#stage{position:relative;overflow:hidden;background:var(--dark)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;user-select:none;-webkit-user-select:none;transition:filter .5s}
+#board button{position:relative;min-height:0;padding:0;border-radius:0;background:var(--lite);aspect-ratio:1}
+#board .d{background:var(--dark)}#board .was{background:light-dark(#ffdf7a,#ffdf7a)}#board .d.was{background:#e2a13a}
+#board .sel{background:var(--gold)}#board .chk{background:radial-gradient(#ff2a2a 25%,#ff2a2a00 72%),var(--lite)}#board .d.chk{background:radial-gradient(#ff2a2a 25%,#ff2a2a00 72%),var(--dark)}
+#board .tip{box-shadow:inset 0 0 0 5px var(--gold)}
+#board svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;z-index:1}#board .mine{touch-action:none}#board .up{z-index:5}#board .up svg{z-index:6;scale:1.25}
+#board .go::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#2b0d1c;opacity:.42;z-index:2}#board .go.hit::after{inset:4%;background:none;border:5px solid #2b0d1c}
+#board span{position:absolute;font:700 13px/1 Figtree,sans-serif;color:#2b0d1c;opacity:.75}#board .f{right:3px;bottom:3px}#board .r{left:3px;top:3px}
+.p{fill:var(--c);stroke:var(--s);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.W{--c:#fff;--s:#2b0d1c}.B{--c:#2b0d1c;--s:#ffd9d6}.p .l{fill:none}.p .e{fill:var(--s);stroke:none}
+#stage.veil #board{filter:blur(clamp(17px,4.6vw,30px));transition:none;scale:1.12;pointer-events:none}
+#sheet{position:absolute;inset:0;background:rgb(43 13 28/.62);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);padding:14px 16px 0}
+#sheet p{margin:0;font-weight:600;opacity:.9}#big{font:800 clamp(46px,15vw,84px)/1.05 var(--note);margin:0 0 8px;overflow-wrap:anywhere}
+#sheet.only{align-content:center;grid-template-rows:auto;text-align:center}#sheet.only #big{font-size:clamp(60px,21vw,120px)}#sheet.only #list{display:none}
+</style>
+<style>
+#side{padding:8px 12px 20px;display:grid;gap:8px;align-content:start}
+#msg{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-weight:600;font-size:17px}#msg button{font-family:var(--note)}
+form.row{display:flex;gap:8px}#zug{flex:1;height:50px;border:2px solid var(--ink);border-radius:9px;background:light-dark(#fff,#170510);padding:0 14px;font:700 22px var(--note)}#zug::placeholder{color:var(--ink);opacity:.5;font-weight:500;font-size:17px}
+form.row button{min-height:50px;padding:0 20px}
+form.row.no{animation:no .3s}@keyframes no{25%{translate:-7px}75%{translate:7px}}
+#pad{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}#pad button{padding:0;font:700 19px var(--note);min-height:44px}#pad .fig{background:var(--ink);color:var(--inv)}
+#tools{display:flex;flex-wrap:wrap;gap:6px}#tools button{flex:1 1 auto;padding:0 11px;font-size:15px}#peek{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#list{display:grid;grid-template-columns:2.6em 1fr 1fr;gap:0 6px;align-content:start;overflow-y:auto;overscroll-behavior:contain;font:500 19px/1.2 var(--note);max-height:230px}
+#list i{font-style:normal;opacity:.7;padding:7px 0;text-align:right;padding-right:6px}#list button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 8px;border-radius:7px}#list button.on{background:var(--gold);color:#2b0d1c;font-weight:700}#list button:focus-visible{outline:3px solid var(--gold)}
+#sheet #list{max-height:none;padding-bottom:12px}#sheet #list button{cursor:default}
+@media (max-width:859px){#stage.veil{height:min(100vw,max(210px,100dvh - 432px))}.veiled .who{display:none}}
+@media (min-width:860px){main{display:grid;grid-template-columns:minmax(0,min(62%,100dvh - 150px)) minmax(0,1fr);gap:24px;padding:4px 12px}#side{padding:32px 0}#stage{border-radius:6px}.who{padding-inline:2px}#list{max-height:calc(100dvh - 470px);min-height:150px}#sheet{padding:26px 30px 0}}
+@media (pointer:fine){#pad{display:none}}
+</style>
+<main id="main">
+  <div>
+    <div class="who" id="top"></div>
+    <div id="stage"><div id="board" role="group" aria-label="Schachbrett"></div>
+      <div id="sheet" hidden aria-live="polite"><div><p id="cap"></p><div id="big"></div></div></div></div>
+    <div class="who" id="bot"></div>
+  </div>
+  <div id="side">
+    <div id="msg" role="status"></div>
+    <form class="row" id="form"><input id="zug" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zug eintippen" placeholder="Zug, z. B. Sf3"><button class="main">Ziehen</button></form>
+    <div id="pad" aria-label="Zugtastatur"></div>
+    <div id="tools"><button id="peek">Spicken</button><button id="only">Nur letzter Zug</button><button id="flip">Drehen</button><button id="prev" aria-label="Einen Zug zurückblättern">‹</button><button id="next" aria-label="Einen Zug vorblättern">›</button><button id="undo">Zurücknehmen</button><button id="tip">Tipp</button><button id="copy">Partie kopieren</button><button id="quit">Aufgeben</button></div>
+    <div id="list" aria-label="Züge"></div>
+  </div>
+</main>
+<style>
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 24px))}dialog::backdrop{background:rgb(43 13 28/.6)}
+dialog h2{font:800 28px/1.1 var(--note);margin:0 0 14px}fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0 0 6px}
+.opt{display:flex;gap:5px}.opt label{flex:1;display:grid;place-items:center;min-height:46px;border-radius:9px;background:var(--soft);font-weight:600;cursor:pointer;text-align:center}.opt label:has(:checked){background:var(--ink);color:var(--inv)}.opt input{position:absolute;opacity:0;pointer-events:none}
+.end{display:flex;gap:8px}.end .main{flex:1}
+</style>
+<dialog id="dlg" aria-labelledby="dh"><form method="dialog" id="setup">
+  <h2 id="dh">Neues Spiel</h2>
+  <fieldset><legend>Gegner</legend><div class="opt"><label><input type="radio" name="mode" value="cpu">Computer</label><label><input type="radio" name="mode" value="zwei">Zu zweit</label></div></fieldset>
+  <fieldset class="cpu"><legend>Stärke, 1 ist leicht</legend><div class="opt" id="lv"></div></fieldset>
+  <fieldset class="cpu"><legend>Deine Farbe</legend><div class="opt"><label><input type="radio" name="me" value="w">Weiß</label><label><input type="radio" name="me" value="b">Schwarz</label><label><input type="radio" name="me" value="z">Zufall</label></div></fieldset>
+  <fieldset class="zwei"><legend>Brett nach jedem Zug drehen</legend><div class="opt"><label><input type="radio" name="auto" value="1">Ja</label><label><input type="radio" name="auto" value="">Nein</label></div></fieldset>
+  <div class="end"><button value="no">Abbrechen</button><button class="main" value="yes">Los geht’s</button></div>
+</form></dialog>
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), KEY = "blindschach-1";
+const ART = { // eigene Figuren, 45er-Raster
+  1: '<path d="M17.5 19.5h10c0 6 2 10.500 5 14.500h-20c3-4 5-8.500 5-14.500z"/><circle cx="22.500" cy="14" r="6.500"/><path d="M10 34h25v5H10z"/>',
+  2: '<path d="M13 34c0-9 9-10 8.500-17-2 2.500-4.500 3-6.500 3.500-1 2-3.500 3.500-5.500 2-2-1.500-1.500-4-.5-5.500 2-3 3.500-8 8.500-10.500l1-4 4 3.500c9.500 2 13.500 12 13 28z"/><circle class="e" cx="18" cy="12.500" r="1.500"/><path d="M10 34h27v5H10z"/>',
+  3: '<circle cx="22.500" cy="7" r="2.800"/><path d="M22.500 10c6 4 9.500 9 9.500 14.500 0 4-2 7-4.500 9.500h-10c-2.500-2.500-4.500-5.500-4.500-9.500 0-5.500 3.500-10.500 9.500-14.500z"/><path class="l" d="M25.500 15.500l-4.500 7.500"/><path d="M10 34h25v5H10z"/>',
+  4: '<path d="M10.500 8h5.500v4h4V8h5v4h4V8h5.500v8.500l-4.500 3.500v11l3.500 3h-22l3.500-3V20l-4.500-3.500z"/><path d="M9 34h27v5H9z"/>',
+  5: '<path d="M7 14l6.500 20h18L38 14l-8 8-2.500-13-5 12-5-12L15 22z"/><circle cx="7" cy="12" r="2.600"/><circle cx="17.500" cy="8" r="2.600"/><circle cx="27.500" cy="8" r="2.600"/><circle cx="38" cy="12" r="2.600"/><path d="M11 34h23v5H11z"/>',
+  6: '<path d="M21 3h3v3.500h3.500v3H24V15h-3V9.500h-3.500v-3H21z"/><path d="M22.500 18c-3.500-5-15-4-15 4 0 5 4 7.500 6 12h18c2-4.500 6-7 6-12 0-8-11.500-9-15-4z"/><path class="l" d="M22.500 18v11"/><path d="M11 34h23v5H11z"/>' };
+const pic = p => `<svg viewBox="0 0 45 42" class="p ${p > 0 ? "W" : "B"}" aria-hidden="true">${ART[Math.abs(p)]}</svg>`;
+const NAME = ["", "Bauer", "Springer", "Läufer", "Turm", "Dame", "König"], SIDE = { w: "Weiß", b: "Schwarz" };
+let st = { moves: [], mode: "cpu", level: 2, want: "w", me: "w", auto: false, flip: false, blind: false, only: false, peeks: 0, quit: "" };
+let g, sans, view = null, sel = -1, peek = false, busy = 0, note = null, tipM = 0, start0 = new Chess.Game();
+const turn = () => g.white ? "w" : "b", over = () => st.quit ? { why: `${SIDE[st.quit]} gibt auf`, winner: st.quit === "w" ? "b" : "w" } : g.result();
+const myTurn = () => !over() && (st.mode === "zwei" || turn() === st.me), hiddenNow = () => st.blind && !over();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+function rebuild() { g = new Chess.Game(); sans = []; const ok = []; for (const u of st.moves) { const L = g.legal(), m = L.find(x => g.uci(x) === u); if (!m) break; sans.push(g.san(m, Chess.GER, L)); g.make(m); ok.push(u); } st.moves = ok; }
+function gameAt(n) { const h = new Chess.Game(); for (const u of st.moves.slice(0, n)) h.make(h.byUci(u)); return h; }
+
+// ---------- Zeichnen ----------
+function draw(slide) {
+  const end = over(), veil = hiddenNow(), dark = veil && !peek, n = view ?? st.moves.length, h = dark ? start0 : view === null ? g : gameAt(n);
+  const last = !dark && n ? h.stack[h.stack.length - 1][0] : 0, live = view === null && !dark && !veil;
+  const goals = sel >= 0 && live ? g.legal().filter(m => Chess.from(m) === sel).map(Chess.to) : [], chk = !dark && h.inCheck() ? h.king[h.white ? 0 : 1] : -1;
+  const black = st.mode === "zwei" && st.auto ? (h.white ? st.flip : !st.flip) : (st.mode === "cpu" && st.me === "b") !== st.flip;
+  let s = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const q = black ? y * 16 + 7 - x : (7 - y) * 16 + x, p = h.b[q], c = [(q ^ q >> 4) & 1 ? "" : "d"];
+    if (last && (q === Chess.from(last) || q === Chess.to(last))) c.push("was"); if (q === chk) c.push("chk"); if (q === sel && live) c.push("sel");
+    if (goals.includes(q)) c.push("go", p ? "hit" : ""); if (tipM && live && (q === Chess.from(tipM) || q === Chess.to(tipM))) c.push("tip");
+    if (live && myTurn() && p * (g.white ? 1 : -1) > 0) c.push("mine");
+    s += `<button data-q="${q}" class="${c.join(" ").trim()}" aria-label="${Chess.sqName(q)}${p ? ", " + NAME[Math.abs(p)] + (p > 0 ? " Weiß" : " Schwarz") : ""}">${x ? "" : `<span class="r">${(q >> 4) + 1}</span>`}${y < 7 ? "" : `<span class="f">${"abcdefgh"[q & 7]}</span>`}${p ? pic(p) : ""}</button>`;
+  }
+  $("board").innerHTML = s; $("board").inert = veil; $("stage").classList.toggle("veil", dark); $("main").classList.toggle("veiled", veil);
+  if (slide && last && !dark && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    const a = document.querySelector(`[data-q="${Chess.from(last)}"]`).getBoundingClientRect(), z = document.querySelector(`[data-q="${Chess.to(last)}"]`), r = z.getBoundingClientRect();
+    z.style.zIndex = 4; z.querySelector("svg").animate([{ transform: `translate(${a.x - r.x}px,${a.y - r.y}px)` }, { transform: "none" }], { duration: 170, easing: "ease-out" }).onfinish = () => z.style.zIndex = "";
+  }
+  // Notation: im Blindmodus auf dem Brett, sonst daneben
+  $("sheet").hidden = !dark; $("sheet").classList.toggle("only", st.only); (veil ? $("sheet") : $("side")).append($("list"));
+  const k = sans.length; $("cap").textContent = k ? `${SIDE[k % 2 ? "w" : "b"]} zog` : "Brett verdeckt";
+  $("big").textContent = k ? `${Math.ceil(k / 2)}.${k % 2 ? "" : ".."} ${sans[k - 1]}` : "Los!";
+  let l = ""; for (let i = 0; i < k; i += 2) l += `<i>${i / 2 + 1}.</i>` + [i, i + 1].map(j => j < k ? `<button data-i="${j + 1}" class="${j + 1 === n ? "on" : ""}">${sans[j]}</button>` : "<span></span>").join("");
+  $("list").innerHTML = l; const on = $("list").querySelector(".on"); if (on) $("list").scrollTop = on.offsetTop - $("list").offsetTop - $("list").clientHeight + on.offsetHeight + 14;
+  // Spieler und geschlagene Figuren
+  const cnt = {}; for (let q = 0; q < 128; q++) if (!(q & 136) && h.b[q]) cnt[h.b[q]] = (cnt[h.b[q]] || 0) + 1;
+  const V = [0, 1, 3, 3, 5, 9], FULL = [0, 8, 2, 2, 2, 1], sum = w => V.reduce((a, v, t) => a + v * (cnt[t * w] || 0), 0), diff = sum(1) - sum(-1);
+  const strip = c => { const w = c === "w" ? 1 : -1, lost = [1, 2, 3, 4, 5].flatMap(t => Array(Math.max(0, FULL[t] - (cnt[-t * w] || 0))).fill(-t * w)), d = diff * w;
+    return `<b class="${c}"></b><span>${st.mode === "zwei" ? SIDE[c] : c === st.me ? "Du" : "Computer, Stufe " + st.level}</span>${veil ? "" : `<div class="took">${lost.map(pic).join("")}${d > 0 ? `<i>+${d}</i>` : ""}</div>`}`; };
+  $("top").innerHTML = strip(black ? "w" : "b"); $("bot").innerHTML = strip(black ? "b" : "w");
+  // Knöpfe
+  $("see").setAttribute("aria-pressed", !st.blind); $("blind").setAttribute("aria-pressed", st.blind);
+  $("peek").hidden = $("only").hidden = !veil; $("flip").hidden = $("prev").hidden = $("next").hidden = veil; $("only").textContent = st.only ? "Alle Züge" : "Nur letzter Zug";
+  $("prev").disabled = !n; $("next").disabled = view === null; $("undo").disabled = !k || !!st.quit; $("tip").hidden = $("quit").hidden = !!end; $("tip").disabled = !myTurn(); $("quit").disabled = !k; $("copy").hidden = !k || veil; $("form").hidden = $("pad").hidden = !!end;
+  if (!veil && !end) $("pad").hidden = document.activeElement !== $("zug") && !$("zug").value;
+  say(end);
+}
+function say(end) {
+  const m = $("msg"); m.textContent = "";
+  const add = (t, f, cls) => { const b = document.createElement("button"); b.textContent = t; b.type = "button"; b.className = cls || ""; b.onclick = f; m.append(b); };
+  if (view !== null) { m.append(`Stellung nach Zug ${Math.ceil(view / 2)}`); return add("Zurück zum Spiel", () => { view = null; draw(); }); }
+  if (end) { const mine = st.mode === "cpu" && end.winner ? (end.winner === st.me ? ", du gewinnst!" : ", der Computer gewinnt.") : end.winner ? `, ${SIDE[end.winner]} gewinnt.` : ".";
+    m.append(end.why + mine + (st.peeks ? ` ${st.peeks}-mal gespickt.` : "")); return add("Nochmal", () => fresh(), "main"); }
+  if (note) { m.append(note.text); (note.pick || []).forEach(x => add(g.san(x), () => play(x))); return; }
+  const c = g.inCheck() ? "Schach! " : "";
+  m.append(st.mode === "zwei" ? `${c}${SIDE[turn()]} ist dran` : myTurn() ? `${c}Du bist dran` : "Computer denkt …");
+}
+
+// ---------- Ziehen ----------
+function play(m) { sans.push(g.san(m)); st.moves.push(g.uci(m)); g.make(m); sel = -1; note = null; tipM = 0; view = null; $("zug").value = ""; save(); draw(true); think(); }
+let worker = null; try { worker = new Worker("engine.js"); worker.onerror = () => { worker = null; if (waiting) { const w = waiting; waiting = null; ask(w.level, w.f); } }; worker.onmessage = ({ data }) => { if (waiting && data.id === waiting.id) { const f = waiting.f; waiting = null; f(data.move); } }; } catch {}
+let waiting = null;
+function ask(level, f) { const id = ++busy; waiting = { id, level, f };
+  if (worker) worker.postMessage({ id, level, moves: st.moves }); else setTimeout(() => { if (waiting?.id === id) { waiting = null; f(g.uci(Chess.best(gameAt(st.moves.length), level))); } }, 60); }
+function think() { waiting = null; if (st.mode !== "cpu" || over() || turn() === st.me) return;
+  const t = Date.now(), n = st.moves.length; ask(st.level, u => setTimeout(() => { if (st.moves.length === n && st.mode === "cpu" && !st.quit && turn() !== st.me) { const m = g.byUci(u); if (m) play(m); } }, Math.max(0, 450 - (Date.now() - t)))); }
+function submit() {
+  const t = $("zug").value.trim(); if (!t) return; view = null;
+  if (!myTurn()) note = { text: "Moment, der Computer ist noch dran." };
+  else { const hit = g.read(t); if (hit.length === 1) return play(hit[0]);
+    note = hit.length ? { text: "Welcher Zug?", pick: hit } : { text: `${t} geht hier nicht.` };
+    if (!hit.length) { $("zug").select(); $("form").classList.remove("no"); void $("form").offsetWidth; $("form").classList.add("no"); } }
+  draw();
+}
+function tryMove(a, z) { const hit = g.legal().filter(m => Chess.from(m) === a && Chess.to(m) === z); if (hit.length === 1) { play(hit[0]); return true; } if (hit.length) { note = { text: "Umwandeln in:", pick: hit }; sel = -1; draw(); return true; } return false; }
+
+// Tippen und Ziehen mit dem Finger
+let drag = null;
+$("board").addEventListener("pointerdown", e => {
+  const b = e.target.closest("[data-q]"); if (!b || e.button || !myTurn()) return; if (view !== null) { view = null; return draw(); }
+  const q = +b.dataset.q, own = g.b[q] * (g.white ? 1 : -1) > 0; note = null;
+  if (sel >= 0 && sel !== q && tryMove(sel, q)) return;
+  if (!own) { sel = -1; return draw(); }
+  const again = sel === q; sel = q; draw(); const n = document.querySelector(`[data-q="${q}"]`); drag = { q, x: e.clientX, y: e.clientY, n, again, id: e.pointerId };
+});
+addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 7) return; drag.on = true; drag.n.classList.add("up"); drag.n.querySelector("svg").style.translate = `${dx}px ${dy}px`; });
+const drop = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
+  if (d.on) { const t = e.type === "pointerup" && document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-q]"); if (!t || !tryMove(d.q, +t.dataset.q)) draw(); } else if (d.again) { sel = -1; draw(); } };
+addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+$("board").addEventListener("click", e => { if (e.detail) return; const b = e.target.closest("[data-q]"); if (!b || !myTurn() || view !== null) return; const q = +b.dataset.q; // Tastatur
+  if (sel >= 0 && tryMove(sel, q)) return; sel = g.b[q] * (g.white ? 1 : -1) > 0 && sel !== q ? q : -1; draw(); document.querySelector(`[data-q="${q}"]`).focus(); });
+
+// ---------- Eingabe ----------
+$("pad").innerHTML = [..."abcdefgh12345678", "K", "D", "T", "L", "S", "x", "0-0", "⌫"].map(k => `<button type="button" data-k="${k}"${"KDTLS".includes(k) ? ' class="fig"' : ""} aria-label="${{ K: "König", D: "Dame", T: "Turm", L: "Läufer", S: "Springer", x: "schlägt", "0-0": "Rochade", "⌫": "Löschen" }[k] || k}">${k}</button>`).join("");
+$("pad").addEventListener("pointerdown", e => e.preventDefault());
+$("pad").onclick = e => { const k = e.target.dataset.k; if (!k) return; const z = $("zug"); if (z.selectionEnd > z.selectionStart) z.value = ""; z.value = k === "⌫" ? z.value.slice(0, -1) : k === "0-0" && z.value === "0-0" ? "0-0-0" : z.value + k; if (note) { note = null; say(over()); } };
+$("form").onsubmit = e => { e.preventDefault(); submit(); };
+$("zug").onfocus = () => { if (!over()) $("pad").hidden = false; }; $("zug").oninput = () => { if (note) { note = null; say(over()); } };
+addEventListener("keydown", e => { if ($("dlg").open || e.ctrlKey || e.metaKey || e.altKey) return; const inField = e.target === $("zug");
+  if (!hiddenNow() && !$("zug").value && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); return step(e.key === "ArrowLeft" ? -1 : 1); }
+  if (!inField && !over() && /^[a-hkdtlsnrqox0-8]$/i.test(e.key)) $("zug").focus(); });
+
+// ---------- Knöpfe ----------
+function step(d) { const n = (view ?? st.moves.length) + d; if (n < 0 || n > st.moves.length) return; view = n === st.moves.length ? null : n; sel = -1; draw(); }
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("list").onclick = e => { const i = +e.target.dataset.i; if (!i || hiddenNow()) return; view = i === st.moves.length ? null : i; sel = -1; draw(); };
+const setBlind = b => { st.blind = b; sel = -1; view = null; note = null; peek = false; save(); draw(); if (b && matchMedia("(pointer:fine)").matches) $("zug").focus(); };
+$("see").onclick = () => setBlind(false); $("blind").onclick = () => setBlind(true);
+$("only").onclick = () => { st.only = !st.only; save(); draw(); };
+const look = on => { if (on === peek || !hiddenNow()) return; peek = on; if (on) st.peeks++; save(); draw(); };
+$("peek").addEventListener("pointerdown", e => { e.preventDefault(); look(true); }); for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, () => look(false));
+$("peek").oncontextmenu = e => e.preventDefault(); $("peek").onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); look(true); } }; $("peek").onkeyup = () => look(false);
+$("flip").onclick = () => { st.flip = !st.flip; save(); draw(); };
+$("undo").onclick = () => { waiting = null; const cut = st.mode === "cpu" && turn() === st.me ? 2 : 1; st.moves.splice(-Math.min(cut, st.moves.length)); rebuild(); sel = -1; view = null; note = null; tipM = 0; save(); draw(); think(); };
+$("tip").onclick = () => { if (!myTurn()) return; view = null; note = { text: "Ich überlege …" }; draw(); const n = st.moves.length; ask(5, u => { if (st.moves.length !== n || over()) return; tipM = g.byUci(u); note = { text: "Tipp: " + g.san(tipM) }; draw(); }); };
+let sure = 0; $("quit").onclick = () => { if (Date.now() > sure) { sure = Date.now() + 3000; $("quit").textContent = "Wirklich?"; setTimeout(() => { sure = 0; $("quit").textContent = "Aufgeben"; }, 3000); return; } sure = 0; $("quit").textContent = "Aufgeben"; waiting = null; note = null; st.quit = st.mode === "cpu" ? st.me : turn(); save(); draw(); };
+$("copy").onclick = async () => { const h = new Chess.Game(), e = over(), r = !e ? "*" : e.winner === "w" ? "1-0" : e.winner === "b" ? "0-1" : "1/2-1/2", d = new Date(), p = x => String(x).padStart(2, "0"); let t = "";
+  const who = c => st.mode === "zwei" ? SIDE[c] : c === st.me ? "Ich" : "Computer Stufe " + st.level;
+  st.moves.forEach((u, i) => { const m = h.byUci(u); t += (i % 2 ? "" : `${i / 2 + 1}. `) + h.san(m, Chess.ENG) + " "; h.make(m); });
+  const pgn = `[Event "Blindschach"]\n[Date "${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}"]\n[White "${who("w")}"]\n[Black "${who("b")}"]\n[Result "${r}"]\n\n${t}${r}`;
+  let ok = true; try { await navigator.clipboard.writeText(pgn); } catch { ok = false; } $("copy").textContent = ok ? "Kopiert" : "Ging nicht"; setTimeout(() => $("copy").textContent = "Partie kopieren", 1600); };
+function fresh() { waiting = null; st.moves = []; st.peeks = 0; st.quit = ""; st.flip = false; st.me = st.want === "z" ? (Math.random() < .5 ? "w" : "b") : st.want; sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); think(); }
+$("lv").innerHTML = [1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="level" value="${i}">${i}</label>`).join("");
+const F = $("setup"), modes = () => { for (const c of ["cpu", "zwei"]) F.querySelectorAll("." + c).forEach(x => x.hidden = F.mode.value !== c); }; F.onchange = modes;
+$("new").onclick = () => { F.mode.value = st.mode; F.level.value = st.level; F.me.value = st.want; F.auto.value = st.auto ? "1" : ""; modes(); $("dlg").returnValue = ""; $("dlg").showModal(); };
+$("dlg").onclose = () => { if ($("dlg").returnValue !== "yes") return; st.mode = F.mode.value; st.level = +F.level.value; st.want = F.me.value; st.auto = !!F.auto.value; fresh(); };
+
+function start(d) { let old = d?.st; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (old && Array.isArray(old.moves)) st = { ...st, ...old }; rebuild(); if (d?.txt) $("zug").value = d.txt; draw(); think(); }
+window.claude?.hot?.snapshot?.(() => ({ st, txt: $("zug").value }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

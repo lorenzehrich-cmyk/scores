@@ -1,0 +1,18 @@
+{
+ "name": "Blindschach",
+ "short_name": "Blindschach",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f6c3c8",
+ "theme_color": "#f6c3c8",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
