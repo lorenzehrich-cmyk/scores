@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation;border-radius:9px;min-height:44px;padding:0 14px;background:var(--soft);font-weight:600}
-button:focus-visible,input:focus-visible,label:has(:focus-visible){outline:3px solid var(--dark);outline-offset:2px}
+button:focus-visible,input:focus-visible,.opt label:has(:focus-visible){outline:3px solid var(--dark);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .main{background:var(--ink);color:var(--inv)}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -108,7 +108,7 @@ dialog h3{font:700 17px/1.2 var(--note);margin:20px 0 10px}#hint{margin:0 0 10px
   <fieldset class="m cpu netz"><legend>Deine Farbe</legend><div class="opt"><label><input type="radio" name="me" value="w">Weiß</label><label><input type="radio" name="me" value="b">Schwarz</label><label><input type="radio" name="me" value="z">Zufall</label></div></fieldset>
   <fieldset class="m netz"><legend>In der Liste zeigen</legend><div class="opt"><label><input type="radio" name="open" value="1" checked>Ja, für alle</label><label><input type="radio" name="open" value="">Nur mit Code</label></div></fieldset>
   <p id="hint" role="alert"></p>
-  <fieldset class="m zwei"><legend>Brett nach jedem Zug drehen</legend><div class="opt"><label><input type="radio" name="auto" value="1">Ja</label><label><input type="radio" name="auto" value="">Nein</label></div></fieldset>
+  <fieldset class="m zwei"><legend>Brett nach jedem Zug drehen</legend><div class="opt"><label><input type="radio" name="auto" value="1">Ja</label><label><input type="radio" name="auto" value="0">Nein</label></div></fieldset>
   <div class="end"><button type="button" id="no">Abbrechen</button><button class="main" value="yes" id="yes">Los geht’s</button></div>
 </form></dialog>
 <script src="engine.js"></script>
@@ -294,7 +294,7 @@ const modes = () => { const v = F.mode.value; F.querySelectorAll(".m").forEach(x
 F.onchange = e => { if (e.target.name === "mode") modes(); ownShow(); };
 function showRooms() { const list = rooms?.filter(r => r.code !== net?.code);
   $("rooms").innerHTML = !list ? "<p>Lade …</p>" : list.length ? list.map(r => `<div><span>${esc(r.name)}<small>Du spielst ${SIDE[r.free] || ""}, ${esc(tcName(r.tc))}</small></span><button type="button" class="main" data-c="${esc(r.code)}">Beitreten</button></div>`).join("") : "<p>Gerade ist keiner offen. Mach einen auf!</p>"; }
-function openDlg(mode, code, hint) { F.mode.value = mode || (net ? "netz" : st.mode); F.level.value = st.level; F.me.value = st.want; F.auto.value = (home || st).auto ? "1" : ""; const o = home || st; F.time.value = o.time; [$("omin").value, $("oinc").value] = o.own.split("+"); ownShow(); $("nick").value = mem.get("name"); $("code").value = code || ""; F.classList.toggle("inv", !!code); modes(); $("hint").textContent = hint || ""; $("dlg").returnValue = ""; if (!$("dlg").open) $("dlg").showModal(); if (code && !$("nick").value) $("nick").focus(); }
+function openDlg(mode, code, hint) { F.mode.value = mode || (net ? "netz" : st.mode); F.level.value = st.level; F.me.value = st.want; F.auto.value = (home || st).auto ? "1" : "0"; const o = home || st; F.time.value = o.time; [$("omin").value, $("oinc").value] = o.own.split("+"); ownShow(); $("nick").value = mem.get("name"); $("code").value = code || ""; F.classList.toggle("inv", !!code); modes(); $("hint").textContent = hint || ""; $("dlg").returnValue = ""; if (!$("dlg").open) $("dlg").showModal(); if (code && !$("nick").value) $("nick").focus(); }
 const nameOk = () => { const n = $("nick").value.replace(/\s+/g, " ").trim(); if (!n) { $("hint").textContent = "Gib oben noch deinen Namen ein."; $("nick").focus(); return false; } mem.set("name", n); return true; };
 const joinCode = c => { c = c.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { $("hint").textContent = "Der Code hat vier Buchstaben."; return; } if (nameOk()) { $("dlg").close("join"); enterNet(c); } };
 $("rooms").onclick = e => { const c = e.target.dataset.c; if (c) joinCode(c); }; $("enter").onclick = () => joinCode($("code").value); $("no").onclick = () => $("dlg").close("");
@@ -305,7 +305,7 @@ $("dlg").onclose = () => { if (lobby) { lobby.close(); lobby = null; } if ($("dl
   save();
   const tcv = o.time === "own" ? o.own.replace(/^\d+/, x => x * 60) : o.time;
   if (F.classList.contains("inv")) return enterNet($("code").value); if (F.mode.value === "netz") return enterNet(newCode(), { color: want, open: !!F.open.value, tc: tcOf(tcv) });
-  if (net) exitNet(true); st.mode = F.mode.value; st.level = +F.level.value; st.want = want; st.auto = !!F.auto.value; fresh(); };
+  if (net) exitNet(true); st.mode = F.mode.value; st.level = +F.level.value; st.want = want; st.auto = F.auto.value === "1"; fresh(); };
 
 // ---------- Online ----------
 const SERVER = (location.hostname === "localhost" ? `ws://${location.host}` : "wss://blindschach.higgsfield.app") + "/ws/";
