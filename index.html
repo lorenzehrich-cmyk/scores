@@ -297,7 +297,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 29.12., 16:26 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 29.12., 19:40 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -1580,8 +1580,10 @@ const fitOne=el=>frame(el,...masse());
 function fit(live){stapel();const r=root(),els=pageEls();if(!els.length)return;if(!gerahmt()){els.forEach(unframe);r.style.paddingBottom="";return}
  const m=masse();for(const e of els)frame(e,...m,live);const z=els[els.length-1];r.style.paddingBottom=inkOn?"":Math.max(40,nachl,r.clientHeight-padTop()-z.offsetHeight-1)+"px"}
 function refit(i=curPage(),f){fit();goPage(i,f)}
-function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.clientHeight-padTop(),y=r.scrollTop,S=[];
- for(const e of els){const t=yOf(e);S.push(t);const n=Math.ceil(e.offsetHeight/H-.12);for(let k=1;k<n;k++)S.push(t+e.offsetHeight*k/n)}
+function turn(d){const r=root(),els=pageEls();if(!els.length)return;const H=r.clientHeight-padTop(),y=r.scrollTop,S=[],pl=planVon(docId());
+ // passt die Seite nicht ganz drauf: weiter mit der ersten Zeile, die noch nicht ganz zu sehen war
+ if(pl&&els.every(e=>e._g)&&els.some(e=>e.offsetHeight>H+4)){let c=yOf(els[0]);S.push(c);els.forEach((e,i)=>{const G=e._g,k=G.s/1000,o=yOf(e)-G.t*G.s*G.q;for(const z of pl.p[i]||[]){const ob=z[6],un=ob+(z[2]-z[1])*pl.f,m=pl.seiten[i].m.find(m=>{const c=(m[2]+m[3])/2*DH;return c>ob&&c<un}),a=o+Math.min(ob,m?m[2]*DH-30:ob)*k,b=Math.min(yOf(e)+e.offsetHeight,o+Math.max(un,m?m[3]*DH+22:un)*k);if(b>c+H+2&&a>c+4)S.push(c=Math.max(yOf(e),a))}})}
+ else for(const e of els){const t=yOf(e);S.push(t);const n=Math.ceil(e.offsetHeight/H-.12);for(let k=1;k<n;k++)S.push(t+e.offsetHeight*k/n)}
  const t=d>0?S.find(v=>v>y+12):S.filter(v=>v<y-12).pop();if(t==null&&d>0&&nachl){blZeig(d,0);return}if(nachl){nachl=0;fit()}const l=els[els.length-1];blaettern(t==null?(d<0?0:yOf(l)+l.offsetHeight<=y+H+3?y:r.scrollHeight):t,d)}
 // ---------- Blättern sichtbar machen: neue Seite schiebt sich rein, am Rand steht kurz, wo man ist ----------
 let anL=[],zurT=0;
@@ -1738,7 +1740,7 @@ function findBox(c,bw=c.width,bh=c.height){const W=600,H=Math.max(1,Math.round(W
  if(!T.length)return{x:0,y:0,w:1,h:1};
  // Zeilenblöcke: Seitenzahl oben und Verlagszeile unten zählen nicht, wenn sie frei stehen
  T.sort((a,b)=>a[1]-b[1]);const B=[];for(const t of T){const l=B[B.length-1];if(l&&t[1]<=l[3]+H*.012){l[0]=Math.min(l[0],t[0]);l[2]=Math.max(l[2],t[2]);l[3]=Math.max(l[3],t[3])}else B.push(t.slice())}
- while(B.length>1){const l=B[B.length-1],v=B[B.length-2];if(l[1]>H*.88&&l[3]-l[1]<H*.025&&l[1]-v[3]>H*.02)B.pop();else break}
+ while(B.length>1){const l=B[B.length-1],v=B[B.length-2];if(l[1]>H*.88&&l[3]-l[1]<H*.025&&l[1]-v[3]>H*.02&&l[2]-l[0]<W*.6)B.pop();else break}
  while(B.length>1){const l=B[0],v=B[1];if(l[3]<H*.1&&l[3]-l[1]<H*.025&&l[2]-l[0]<W*.07&&v[1]-l[3]>H*.012)B.shift();else break}
  const g=6,M=.25,l=Math.min(W*M,Math.max(0,Math.min(...B.map(b=>b[0]))-g)),r=Math.min(W*M,Math.max(0,W-Math.max(...B.map(b=>b[2]))-g)),t=Math.min(H*M,Math.max(0,B[0][1]-g)),b=Math.min(H*M,Math.max(0,H-Math.max(...B.map(b=>b[3]))-g));
  return{x:l/W,y:t/H,w:1-(l+r)/W,h:1-(t+b)/H}}
@@ -1750,7 +1752,8 @@ const zid=()=>docId()+(planVon(docId())?"#d":"");
 function zset(){const id=zid(),Z=st.zo||(st.zo={});if(!Z[id]&&id!==docId())return{z:1,a:Z[docId()]?Z[docId()].a:!!st.crop,p:{}};if(!Z[id]){const C=(st.cr||{})[id];const n=C?{z:C.m==="selbst"?zahl(1/(1-C.s/50),1,ZMAX):1,a:C.m==="auto",p:{}}:{z:1,a:!!st.crop,p:{}};if(!C)return n;Z[id]=n;delete st.cr[id]}return Z[id]}
 const zput=()=>{const n=zset();st.zo[zid()]=n;return n};
 const quot=el=>+el.dataset.q||(()=>{if(!viewing())return P.parts[partIdx()].pages[pageEls().indexOf(el)]?.h||1.414;const [a,b]=vratio.split("/").map(Number);return b/a})();
-function boxOf(el){const n=+el.dataset.n,k=zid()+":"+n;let b=boxes[k];if(!b&&!viewing()){const g=el.querySelector("img");if(g?.complete&&g.naturalWidth)try{b=boxes[k]=findBox(g,g.naturalWidth,g.naturalHeight)}catch(e){}}if(!b)return null;
+function planBox(n){const pl=planVon(docId()),Z=pl?.p[n-1];if(!Z)return null;const x=Math.min(...Z.map(z=>z[5]))/1000-.004,r=Math.max(...Z.map(z=>z[5]+(z[4]-z[3])*pl.f))/1000,y=Math.max(0,Z[0][6]/DH-.004),u=Math.min(1,Math.max(...Z.map(z=>z[6]+(z[2]-z[1])*pl.f))/DH);return{x,y,w:r-x,h:u-y}}
+function boxOf(el){const n=+el.dataset.n,k=zid()+":"+n;let b=planBox(n)||boxes[k];if(!b&&!viewing()){const g=el.querySelector("img");if(g?.complete&&g.naturalWidth)try{b=boxes[k]=findBox(g,g.naturalWidth,g.naturalHeight)}catch(e){}}if(!b)return null;
  // eigene Eintragungen am Rand nie abschneiden
  let l=b.x,t=b.y,r=b.x+b.w,u=b.y+b.h;const q=quot(el);for(const it of DOCS[docId()]?.pages[n-1]||[]){const v=bbox(it);l=Math.min(l,v[0]/1000-.008);r=Math.max(r,v[2]/1000+.008);const s=it.vr;t=Math.min(t,s&&v[1]<s[0]?s[0]/1000/q:v[1]/1000/q-.006);u=Math.max(u,s&&v[3]>s[1]?s[1]/1000/q:v[3]/1000/q+.006)}
  l=Math.max(0,l);t=Math.max(0,t);return{x:l,y:t,w:Math.min(1,r)-l,h:Math.min(1,u)-t}}
@@ -1758,7 +1761,9 @@ function boxOf(el){const n=+el.dataset.n,k=zid()+":"+n;let b=boxes[k];if(!b&&!vi
 function geo(el,W,H,port){const q=quot(el),B=Math.min(1200,W),passt=port&&H/q>W*.72,w0=passt?Math.min(B,H/q):B;
  const Z=zset(),e=Z.p[el.dataset.n],b=!e&&Z.a?boxOf(el):null;let s,cx=.5,cy=.5,h;
  if(b){s=Math.min(W/b.w,passt?H/(q*b.h):1e9,w0*2.2);cx=b.x+b.w/2;cy=b.y+b.h/2;h=passt?Math.min(H,s*q):s*q*b.h}
- else{s=w0*(e?e.z:Z.z);if(e){cx=e.x;cy=e.y}h=passt?Math.min(H,s*q):s*q}
+ else{s=w0*(e?e.z:Z.z);const v=!e&&(!passt||Z.z>1)&&planVon(docId())?boxOf(el):null;if(e){cx=e.x;cy=e.y}h=passt?Math.min(H,s*q):s*q;
+  // Lady ohne Leerzeilen: vergrößert bis zum Bildschirmrand, nach unten läuft die Seite weiter statt abgeschnitten zu werden
+  if(v){s=Math.min(s,W/v.w);cx=v.x+v.w/2;cy=v.y+v.h/2;h=s*q*v.h}}
  const w=Math.min(W,s),vw=w/s,vh=h/(s*q);return{q,w0,s:s*zf,w:w*zf,h:h*zf,l:zahl(cx-vw/2,0,1-vw),t:zahl(cy-vh/2,0,1-vh)}}
 // live: nur verschieben und skalieren. Sonst neu auslegen, damit alles scharf und sauber gezeichnet ist.
 function frame(el,W,H,port,live){const i=el.querySelector(".vi");if(!i)return;const G=geo(el,W,H,port),b=live&&el._b?el._b:G.s;el._b=b;el._g=G;
@@ -1779,7 +1784,7 @@ function cUi(){if($("cpop").hidden)return;const Z=zset(),i=eine>=0?eine:curPage(
 function cZu(){if($("cpop").hidden)return;eine=-1;$("cpop").hidden=true;document.body.classList.remove("eine");for(const b of ["vcrop","dcrop"])$(b).classList.remove("on")}
 $("vcrop").onclick=$("dcrop").onclick=()=>{if(!pageEls().length)return;if($("cpop").hidden){tZu();mZu();aZu(1);setZoom(false);$("cpop").hidden=false;cUi()}else cZu()};
 const ausn=i=>{const Z=zput(),G=pageEls()[i]._g;return Z.p[i+1]||(Z.p[i+1]={z:G.s/G.w0,x:G.l+G.w/G.s/2,y:G.t+G.h/(G.s*G.q)/2})};
-$("cZ").oninput=e=>{let v=e.target.value/100;if(Math.abs(v-1)<.02)v=1;if(eine>=0)ausn(eine).z=v;else{const Z=zput();Z.a=false;Z.z=v;st.crop=false}save();zlive();cUi();if(Math.abs(e.target.value/100-v)>1e-9)e.target.value=v*100};
+$("cZ").oninput=e=>{let v=e.target.value/100;if(Math.abs(v-1)<.02)v=1;if(eine>=0)ausn(eine).z=v;else{const Z=zput(),b=planBox(1);if(b&&v>1){const [W,H,po]=masse(),q=DH/1000;v=Math.min(v,W/b.w/(po&&H/q>W*.72?Math.min(W,1200,H/q):Math.min(1200,W)))}Z.a=false;Z.z=v;st.crop=false}save();zlive();cUi();if(Math.abs(e.target.value/100-v)>1e-9)e.target.value=v*100};
 $("cAuto").onclick=()=>{const Z=zput();Z.a=!Z.a;st.crop=Z.a;save();zlive();setTimeout(cUi,60)};
 $("cEine").onclick=()=>{if(eine>=0){eine=-1;cUi()}else{eine=curPage();goPage(eine);cUi()}};
 $("cNull").onclick=()=>{const Z=zput();if(eine>=0)delete Z.p[eine+1];else{Z.a=false;Z.z=1;Z.p={};st.crop=false}save();zlive();setTimeout(cUi,60)};
