@@ -99,6 +99,8 @@ const Chess = (() => {
       const minor = []; for (let s = 0; s < 128; s++) if (!(s & 136)) { const t = Math.abs(this.b[s]); if (t === P || t === R || t === Q) return false; if (t === N || t === B) minor.push([t, (s ^ s >> 4) & 1]); }
       return minor.length < 2 || minor.every(x => x[0] === B && x[1] === minor[0][1]);
     }
+    // Reicht das Material dieser Seite, um noch zu gewinnen? (Zählt, wenn der Gegner die Zeit überschreitet.)
+    canWin(white) { let minor = 0; for (let s = 0; s < 128; s++) if (!(s & 136)) { const t = this.b[s] * (white ? 1 : -1); if (t === P || t === R || t === Q) return true; if (t === N || t === B) minor++; } return minor > 1; }
     // null, solange gespielt wird, sonst {why, winner}
     result() {
       if (!this.legal().length) return this.inCheck() ? { why: "Schachmatt", winner: this.white ? "b" : "w" } : { why: "Patt" };
@@ -220,18 +222,18 @@ const Chess = (() => {
   }
   // Stufe 1 bis 5. Unten rechnet er wenig voraus und würfelt mit, oben sucht er auf Zeit.
   const LEVELS = [null, { d: 1, noise: 380 }, { d: 1, noise: 150 }, { d: 2, noise: 60 }, { d: 3, noise: 20 }, { ms: 1500 }];
-  function best(g, level) {
+  function best(g, level, limit = Infinity) { // limit: Bedenkzeit in ms, wenn eine Uhr läuft
     let moves = g.legal(); if (moves.length < 2) return moves[0]; const L = LEVELS[level]; hist.fill(0); killer.fill(0); nodes = 0; deadline = Infinity;
-    const opening = L.ms && g.stack.length < 6;
+    const ms = Math.min(L.ms || 0, limit), opening = L.ms && limit >= 800 && g.stack.length < 6;
     if (!L.ms || opening) {
-      const depth = L.ms ? 4 : L.d, noise = L.ms ? 14 : L.noise; let top = -Infinity, pick = moves[0];
+      const depth = L.ms ? 4 : limit < 400 ? Math.min(L.d, 2) : L.d, noise = L.ms ? 14 : L.noise; let top = -Infinity, pick = moves[0];
       for (const m of moves) { g.make(m); const s = -(g.repeats() ? 0 : depth > 1 ? search(g, depth - 1, -MATE * 2, MATE * 2, 1, true) : L.ms ? 0 : -evaluateAfter(g)); g.undo();
         const v = s + (Math.random() - Math.random()) * noise; if (v > top) { top = v; pick = m; } }
       return pick;
     }
     let pick = moves[0]; const t0 = Date.now(), depthStack = g.stack.length;
-    try { for (let d = 1; d < 40; d++) { deadline = d > 1 ? t0 + L.ms : Infinity; const s = search(g, d, -MATE * 2, MATE * 2, 0, false); const i = g.h1 & SIZE - 1;
-      if (tKey[i] === g.h2 && moves.includes(tMove[i])) pick = tMove[i]; best.depth = d; if (Math.abs(s) > MATE - 500 || Date.now() - t0 > L.ms * .6) break; } }
+    try { for (let d = 1; d < 40; d++) { deadline = d > 1 ? t0 + ms : Infinity; const s = search(g, d, -MATE * 2, MATE * 2, 0, false); const i = g.h1 & SIZE - 1;
+      if (tKey[i] === g.h2 && moves.includes(tMove[i])) pick = tMove[i]; best.depth = d; if (Math.abs(s) > MATE - 500 || Date.now() - t0 > ms * .6) break; } }
     catch (e) { if (e !== STOP) throw e; while (g.stack.length > depthStack) g.stack[g.stack.length - 1][0] ? g.undo() : g.unNull(); }
     return pick;
   }
@@ -242,7 +244,7 @@ const Chess = (() => {
 if (typeof document === "undefined" && typeof self !== "undefined" && typeof importScripts === "function") {
   onmessage = ({ data }) => {
     const g = new Chess.Game(); for (const u of data.moves) g.make(g.byUci(u));
-    postMessage({ id: data.id, move: g.uci(Chess.best(g, data.level)) });
+    postMessage({ id: data.id, move: g.uci(Chess.best(g, data.level, data.limit)) });
   };
 }
 if (typeof module !== "undefined") module.exports = Chess;

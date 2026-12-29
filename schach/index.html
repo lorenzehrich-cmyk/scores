@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Blindschach</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Schach gegen den Computer, zu zweit oder online mit Raumcode. Im Blindmodus siehst du nur die Notation und tippst deine Züge ein.">
+<meta name="description" content="Schach gegen den Computer, zu zweit oder online mit Raumcode, mit oder ohne Schachuhr. Im Blindmodus siehst du nur die Notation und tippst deine Züge ein.">
 <meta property="og:title" content="Blindschach"><meta property="og:description" content="Schach spielen, sehend oder blind nur mit Notation."><meta property="og:image" content="https://lorenzehrich-cmyk.github.io/scores/schach/icon.png">
 <meta name="theme-color" content="#f6c3c8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#240a18" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
@@ -37,6 +37,7 @@ h1{font:800 clamp(17px,5.3vw,34px)/1.05 var(--note);margin:0;flex:1}
 <style>
 main{max-width:1120px;margin:auto}
 .who{display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 12px;font-weight:600}
+.clk{margin-left:auto;font:700 21px/1 var(--note);font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:7px;background:var(--soft)}.took+.clk{margin-left:0}.clk.run{background:var(--ink);color:var(--inv)}.clk.low{background:#d3122a;color:#fff}.timed .who{min-height:40px}
 .who .off{opacity:.6;font-weight:500}.who b{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);flex:none}.who .w{background:#fff}.who .b{background:#2b0d1c}
 .took{display:flex;align-items:center;margin-left:auto;font-variant-numeric:tabular-nums}.took svg{width:20px;height:20px;margin-left:-6px}.took i{font-style:normal;margin-left:6px}
 #stage{position:relative;overflow:hidden;background:var(--dark)}
@@ -65,7 +66,7 @@ form.row.no{animation:no .3s}@keyframes no{25%{translate:-7px}75%{translate:7px}
 #list{display:grid;grid-template-columns:2.6em 1fr 1fr;gap:0 6px;align-content:start;overflow-y:auto;overscroll-behavior:contain;font:500 19px/1.2 var(--note);max-height:230px}
 #list i{font-style:normal;opacity:.7;padding:7px 0;text-align:right;padding-right:6px}#list button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 8px;border-radius:7px}#list button.on{background:var(--gold);color:#2b0d1c;font-weight:700}#list button:focus-visible{outline:3px solid var(--gold)}
 #sheet #list{max-height:none;padding-bottom:12px}#sheet #list button{cursor:default}
-@media (max-width:859px){#stage.veil{height:min(100vw,max(210px,100dvh - 432px))}.veiled .who{display:none}}
+@media (max-width:859px){#stage.veil{height:min(100vw,max(210px,100dvh - 432px))}.veiled:not(.timed) .who{display:none}.timed #stage.veil{height:min(100vw,max(170px,100dvh - 512px))}}
 @media (min-width:860px){main{display:grid;grid-template-columns:minmax(0,min(62%,100dvh - 150px)) minmax(0,1fr);gap:24px;padding:4px 12px}#side{padding:32px 0}#stage{border-radius:6px}.who{padding-inline:2px}#list{max-height:calc(100dvh - 470px);min-height:150px}#sheet{padding:26px 30px 0}}
 @media (pointer:fine){#pad{display:none}}
 </style>
@@ -91,6 +92,7 @@ dialog h2{font:800 28px/1.1 var(--note);margin:0 0 14px}fieldset{border:0;paddin
 .txt{width:100%;height:48px;border:2px solid var(--ink);border-radius:9px;background:light-dark(#fff,#170510);padding:0 12px;font-weight:600;font-size:17px}dialog .row{display:flex;gap:8px}dialog .row button,#rooms button{flex:none}.inv fieldset:not(.keep),.inv h3{display:none}#code{text-transform:uppercase;font:700 20px var(--note)}#code::placeholder{font-weight:500;font-size:16px;text-transform:none}
 dialog h3{font:700 17px/1.2 var(--note);margin:20px 0 10px}#hint{margin:0 0 10px;font-weight:700}#hint:empty{display:none}
 #rooms{display:grid;gap:6px;max-height:230px;overflow-y:auto}#rooms div{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:9px;padding:6px 6px 6px 12px}#rooms span{flex:1;line-height:1.25;overflow-wrap:anywhere}#rooms small{display:block;font-size:14px;opacity:.8}#rooms p{margin:0;opacity:.85}
+#times{display:grid;grid-template-columns:repeat(4,1fr)}#times label{line-height:1.15;padding:5px 2px}#times small{display:block;font-size:13px;font-weight:500;opacity:.8}.own{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:8px}.own label{font-weight:600;font-size:15px;display:grid;gap:3px}
 .end{display:flex;gap:8px}.end .main{flex:1}
 </style>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog" id="setup">
@@ -101,6 +103,8 @@ dialog h3{font:700 17px/1.2 var(--note);margin:20px 0 10px}#hint{margin:0 0 10px
   <fieldset class="m netz"><legend>Mit Code rein</legend><div class="row"><input class="txt" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. KFTA"><button type="button" id="enter">Beitreten</button></div></fieldset>
   <h3 class="m netz">Oder eigenen Raum aufmachen</h3>
   <fieldset class="m cpu"><legend>Stärke, 1 ist leicht</legend><div class="opt" id="lv"></div></fieldset>
+  <fieldset class="m cpu zwei netz"><legend>Zeit pro Spieler (+ Sekunden pro Zug)</legend><div class="opt" id="times"></div>
+    <div class="own" id="own" hidden><label>Minuten <input class="txt" id="omin" type="number" inputmode="numeric" min="1" max="180"></label><label>Sekunden dazu pro Zug <input class="txt" id="oinc" type="number" inputmode="numeric" min="0" max="60"></label></div></fieldset>
   <fieldset class="m cpu netz"><legend>Deine Farbe</legend><div class="opt"><label><input type="radio" name="me" value="w">Weiß</label><label><input type="radio" name="me" value="b">Schwarz</label><label><input type="radio" name="me" value="z">Zufall</label></div></fieldset>
   <fieldset class="m netz"><legend>In der Liste zeigen</legend><div class="opt"><label><input type="radio" name="open" value="1" checked>Ja, für alle</label><label><input type="radio" name="open" value="">Nur mit Code</label></div></fieldset>
   <p id="hint" role="alert"></p>
@@ -120,14 +124,33 @@ const ART = { // eigene Figuren, 45er-Raster
   6: '<path d="M21 3h3v3.500h3.500v3H24V15h-3V9.500h-3.500v-3H21z"/><path d="M22.500 18c-3.500-5-15-4-15 4 0 5 4 7.500 6 12h18c2-4.500 6-7 6-12 0-8-11.500-9-15-4z"/><path class="l" d="M22.500 18v11"/><path d="M11 34h23v5H11z"/>' };
 const pic = p => `<svg viewBox="0 0 45 42" class="p ${p > 0 ? "W" : "B"}" aria-hidden="true">${ART[Math.abs(p)]}</svg>`;
 const NAME = ["", "Bauer", "Springer", "Läufer", "Turm", "Dame", "König"], SIDE = { w: "Weiß", b: "Schwarz" };
-let st = { moves: [], mode: "cpu", level: 2, want: "w", me: "w", auto: false, flip: false, blind: false, only: false, peeks: 0, quit: "" };
+let st = { moves: [], mode: "cpu", level: 2, want: "w", me: "w", auto: false, flip: false, blind: false, only: false, peeks: 0, quit: "", time: "0", own: "7+3", tc: null, left: null };
 let g, sans, view = null, sel = -1, peek = false, busy = 0, note = null, tipM = 0, start0 = new Chess.Game();
-const turn = () => g.white ? "w" : "b", over = () => st.quit === "r" ? { why: "Remis vereinbart" } : st.quit ? { why: `${SIDE[st.quit]} gibt auf`, winner: st.quit === "w" ? "b" : "w" } : g.result();
+const turn = () => g.white ? "w" : "b", over = () => st.quit === "tr" ? { why: "Zeit abgelaufen, trotzdem Remis (zu wenig Material)" } : st.quit[0] === "t" ? { why: "Zeit abgelaufen", winner: st.quit === "tw" ? "b" : "w" } : st.quit === "r" ? { why: "Remis vereinbart" } : st.quit ? { why: `${SIDE[st.quit]} gibt auf`, winner: st.quit === "w" ? "b" : "w" } : g.result();
 const myTurn = () => !over() && (st.mode === "zwei" || turn() === st.me && (st.mode === "cpu" || !!net?.you && net.full)), hiddenNow = () => st.blind && !over();
 let net = null, home = null; // laufender Online-Raum, und das Spiel, das solange pausiert
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const mem = { get: k => { try { return localStorage.getItem("blindschach-" + k) || ""; } catch { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem("blindschach-" + k, v) : localStorage.removeItem("blindschach-" + k); } catch {} } };
 const save = () => { if (net) { home.blind = st.blind; home.only = st.only; } try { localStorage.setItem(KEY, JSON.stringify(net ? home : st)); } catch {} };
+
+// ---------- Uhr ----------
+// st.tc = {b: Sekunden, i: Sekunden pro Zug}, st.left = Restzeit in ms. Sie läuft, sobald beide einmal gezogen haben.
+const TIMES = [["0", "Ohne", ""], ["60+0", "1 Min", "Bullet"], ["180+2", "3 + 2", "Blitz"], ["300+0", "5 Min", "Blitz"], ["600+0", "10 Min", "Schnell"], ["900+10", "15 + 10", "Schnell"], ["1800+0", "30 Min", "Lang"], ["own", "Eigene", ""]];
+const tcOf = v => { const [b, i] = v.split("+").map(Number); return b ? { b, i: i || 0 } : null; }, full = tc => tc && { w: tc.b * 1000, b: tc.b * 1000 };
+const tcName = tc => tc ? tc.i ? `${tc.b / 60} + ${tc.i}` : `${tc.b / 60} Min` : "ohne Zeit";
+let seen = Date.now(); // bis wann die Uhr abgerechnet ist
+const running = () => st.tc && st.left && st.moves.length > 1 && !over();
+const rest = c => Math.max(0, st.left[c] - (net && running() && turn() === c ? Date.now() - net.t0 : 0));
+function showClock() { if (!st.tc || !st.left) return; const run = running(); for (const c of ["w", "b"]) { const e = $("clk-" + c); if (!e) continue; const t = rest(c), s = Math.ceil(t / 1000);
+    e.textContent = t < 10000 && t > 0 ? (Math.ceil(t / 100) / 10).toFixed(1).replace(".", ",") : s >= 3600 ? `${s / 3600 | 0}:${String((s % 3600) / 60 | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${s / 60 | 0}:${String(s % 60).padStart(2, "0")}`;
+    e.className = "clk" + (run && turn() === c ? " run" : "") + (t < Math.min(20000, st.tc.b * 200) ? " low" : ""); } }
+// Lokal pausiert die Uhr, solange die Seite im Hintergrund oder „Neues Spiel“ offen ist. Online zählt der Server.
+function tick() { const now = Date.now(), d = Math.min(1500, now - seen); seen = now;
+  if (running()) { const c = turn(); if (net) { if (!rest(c) && now > (net.flagged || 0)) { net.flagged = now + 1500; net.link.send({ type: "flag" }); } }
+    else if (!document.hidden && !$("dlg").open) { st.left[c] -= d; if (st.left[c] <= 0) { st.left[c] = 0; waiting = null; note = null; sel = -1; st.quit = g.canWin(c === "b") ? "t" + c : "tr"; save(); draw(); } } }
+  showClock(); }
+setInterval(tick, 100); addEventListener("pagehide", () => { if (st.tc) save(); });
+function punch() { if (!st.tc || !st.left) return; const c = turn(), now = Date.now(); if (running()) { if (net) st.left[c] = rest(c); st.left[c] += st.tc.i * 1000; } if (net) net.t0 = now; }
 
 function rebuild() { g = new Chess.Game(); sans = []; const ok = []; for (const u of st.moves) { const L = g.legal(), m = L.find(x => g.uci(x) === u); if (!m) break; sans.push(g.san(m, Chess.GER, L)); g.make(m); ok.push(u); } st.moves = ok; }
 function gameAt(n) { const h = new Chess.Game(); for (const u of st.moves.slice(0, n)) h.make(h.byUci(u)); return h; }
@@ -147,7 +170,7 @@ function draw(slide) {
     if (live && myTurn() && p * (g.white ? 1 : -1) > 0) c.push("mine");
     s += `<button data-q="${q}" class="${c.join(" ").trim()}" aria-label="${Chess.sqName(q)}${p ? ", " + NAME[Math.abs(p)] + (p > 0 ? " Weiß" : " Schwarz") : ""}">${x ? "" : `<span class="r">${(q >> 4) + 1}</span>`}${y < 7 ? "" : `<span class="f">${"abcdefgh"[q & 7]}</span>`}${p ? pic(p) : ""}</button>`;
   }
-  $("board").innerHTML = s; $("board").inert = veil; $("stage").classList.toggle("veil", dark); $("main").classList.toggle("veiled", veil);
+  $("board").innerHTML = s; $("board").inert = veil; $("stage").classList.toggle("veil", dark); $("main").classList.toggle("veiled", veil); $("main").classList.toggle("timed", !!st.tc);
   if (slide && last && !dark && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
     const a = document.querySelector(`[data-q="${Chess.from(last)}"]`).getBoundingClientRect(), z = document.querySelector(`[data-q="${Chess.to(last)}"]`), r = z.getBoundingClientRect();
     z.style.zIndex = 4; z.querySelector("svg").animate([{ transform: `translate(${a.x - r.x}px,${a.y - r.y}px)` }, { transform: "none" }], { duration: 170, easing: "ease-out" }).onfinish = () => z.style.zIndex = "";
@@ -162,8 +185,8 @@ function draw(slide) {
   const cnt = {}; for (let q = 0; q < 128; q++) if (!(q & 136) && h.b[q]) cnt[h.b[q]] = (cnt[h.b[q]] || 0) + 1;
   const V = [0, 1, 3, 3, 5, 9], FULL = [0, 8, 2, 2, 2, 1], sum = w => V.reduce((a, v, t) => a + v * (cnt[t * w] || 0), 0), diff = sum(1) - sum(-1);
   const strip = c => { const w = c === "w" ? 1 : -1, lost = [1, 2, 3, 4, 5].flatMap(t => Array(Math.max(0, FULL[t] - (cnt[-t * w] || 0))).fill(-t * w)), d = diff * w;
-    return `<b class="${c}"></b><span>${net ? seat(c) : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Du" : "Computer, Stufe " + st.level}</span>${veil ? "" : `<div class="took">${lost.map(pic).join("")}${d > 0 ? `<i>+${d}</i>` : ""}</div>`}`; };
-  $("top").innerHTML = strip(black ? "w" : "b"); $("bot").innerHTML = strip(black ? "b" : "w");
+    return `<b class="${c}"></b><span>${net ? seat(c) : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Du" : "Computer, Stufe " + st.level}</span>${veil ? "" : `<div class="took">${lost.map(pic).join("")}${d > 0 ? `<i>+${d}</i>` : ""}</div>`}${st.tc ? `<span class="clk" id="clk-${c}"></span>` : ""}`; };
+  $("top").innerHTML = strip(black ? "w" : "b"); $("bot").innerHTML = strip(black ? "b" : "w"); showClock();
   // Knöpfe
   $("see").setAttribute("aria-pressed", !st.blind); $("blind").setAttribute("aria-pressed", st.blind);
   $("peek").hidden = $("only").hidden = !veil; $("flip").hidden = $("prev").hidden = $("next").hidden = veil; $("only").textContent = st.only ? "Alle Züge" : "Nur letzter Zug";
@@ -182,28 +205,31 @@ function say(end) {
     if (!net.link?.up) return m.append("Verbinde …");
     if (end) { m.append(end.why + (end.winner ? (end.winner === net.you ? ", du gewinnst!" : `, ${net.names[end.winner]} gewinnt.`) : ".") + (st.peeks ? ` ${st.peeks}-mal gespickt.` : ""));
       if (net.you) net.again.includes(net.you) ? m.append(" Revanche angefragt …") : add(net.again.includes(o) ? `${foe} will Revanche: Ja!` : "Revanche", () => net.link.send({ type: "again" }), "main"); return; }
-    if (!net.full) { m.append(`Raum ${net.code}: Warte auf Gegner …`); add("Einladen", invite, "main"); return add("Schließen", () => exitNet()); }
+    if (!net.full) { m.append(`Raum ${net.code}: Warte auf Gegner …${st.tc ? ` Zeit: ${tcName(st.tc)}.` : ""}`); add("Einladen", invite, "main"); return add("Schließen", () => exitNet()); }
     if (note?.pick) { m.append(note.text); return note.pick.forEach(x => add(g.san(x), () => play(x))); }
     if (net.you && net.offer === o) { m.append(`${foe} bietet Remis an.`); add("Annehmen", () => net.link.send({ type: "draw" }), "main"); return add("Weiterspielen", () => net.link.send({ type: "nodraw" })); }
     if (note) return m.append(note.text);
-    return m.append((g.inCheck() ? "Schach! " : "") + (!net.you ? `Du schaust zu. ${net.names[turn()]} ist dran` : myTurn() ? "Du bist dran" : `${foe} ist dran`) + (net.offer && net.offer === net.you ? ", Remis angeboten" : ""));
+    const soon = st.tc && st.moves.length < 2 ? " (Uhr startet, wenn beide einmal gezogen haben)" : "";
+    return m.append((g.inCheck() ? "Schach! " : "") + (!net.you ? `Du schaust zu. ${net.names[turn()]} ist dran` : myTurn() ? "Du bist dran" : `${foe} ist dran`) + (net.offer && net.offer === net.you ? ", Remis angeboten" : "") + soon);
   }
   if (end) { const mine = st.mode === "cpu" && end.winner ? (end.winner === st.me ? ", du gewinnst!" : ", der Computer gewinnt.") : end.winner ? `, ${SIDE[end.winner]} gewinnt.` : ".";
     m.append(end.why + mine + (st.peeks ? ` ${st.peeks}-mal gespickt.` : "")); return add("Nochmal", () => fresh(), "main"); }
   if (note) { m.append(note.text); (note.pick || []).forEach(x => add(g.san(x), () => play(x))); return; }
   const c = g.inCheck() ? "Schach! " : "";
   m.append(st.mode === "zwei" ? `${c}${SIDE[turn()]} ist dran` : myTurn() ? `${c}Du bist dran` : "Computer denkt …");
+  if (st.tc && st.moves.length < 2) m.append(" (Uhr startet, wenn beide einmal gezogen haben)");
   if (!st.moves.length) add("Online spielen", () => openDlg("netz"));
 }
 
 // ---------- Ziehen ----------
-function play(m) { sans.push(g.san(m)); st.moves.push(g.uci(m)); g.make(m); sel = -1; note = null; tipM = 0; view = null; $("zug").value = ""; if (net) { net.sent = 0; net.link.send({ type: "move", n: st.moves.length - 1, uci: st.moves.at(-1) }); } save(); draw(true); think(); }
+function play(m) { if (!net) tick(); if (over()) return; punch(); sans.push(g.san(m)); st.moves.push(g.uci(m)); g.make(m); sel = -1; note = null; tipM = 0; view = null; $("zug").value = ""; if (net) { net.sent = 0; net.link.send({ type: "move", n: st.moves.length - 1, uci: st.moves.at(-1) }); } save(); draw(true); think(); }
 let worker = null; try { worker = new Worker("engine.js"); worker.onerror = () => { worker = null; if (waiting) { const w = waiting; waiting = null; ask(w.level, w.f); } }; worker.onmessage = ({ data }) => { if (waiting && data.id === waiting.id) { const f = waiting.f; waiting = null; f(data.move); } }; } catch {}
 let waiting = null;
+const budget = () => running() && !net ? Math.max(40, st.left[turn()] / 35 + st.tc.i * 600) : 1e9;
 function ask(level, f) { const id = ++busy; waiting = { id, level, f };
-  if (worker) worker.postMessage({ id, level, moves: st.moves }); else setTimeout(() => { if (waiting?.id === id) { waiting = null; f(g.uci(Chess.best(gameAt(st.moves.length), level))); } }, 60); }
+  if (worker) worker.postMessage({ id, level, moves: st.moves, limit: budget() }); else setTimeout(() => { if (waiting?.id === id) { waiting = null; f(g.uci(Chess.best(gameAt(st.moves.length), level, budget()))); } }, 60); }
 function think() { waiting = null; if (st.mode !== "cpu" || over() || turn() === st.me) return;
-  const t = Date.now(), n = st.moves.length; ask(st.level, u => setTimeout(() => { if (st.moves.length === n && st.mode === "cpu" && !st.quit && turn() !== st.me) { const m = g.byUci(u); if (m) play(m); } }, Math.max(0, 450 - (Date.now() - t)))); }
+  const t = Date.now(), n = st.moves.length, wait = Math.min(450, budget()); ask(st.level, u => setTimeout(() => { if (st.moves.length === n && st.mode === "cpu" && !over() && turn() !== st.me) { const m = g.byUci(u); if (m) play(m); } }, Math.max(0, wait - (Date.now() - t)))); }
 function submit() {
   const t = $("zug").value.trim(); if (!t) return; view = null;
   if (!myTurn()) note = { text: net ? "Du bist gerade nicht dran." : "Moment, der Computer ist noch dran." };
@@ -257,25 +283,28 @@ let sure = 0; $("quit").onclick = () => { if (Date.now() > sure) { sure = Date.n
 $("copy").onclick = async () => { const h = new Chess.Game(), e = over(), r = !e ? "*" : e.winner === "w" ? "1-0" : e.winner === "b" ? "0-1" : "1/2-1/2", d = new Date(), p = x => String(x).padStart(2, "0"); let t = "";
   const who = c => net ? net.names[c].replace(/["\\]/g, "") : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Ich" : "Computer Stufe " + st.level;
   st.moves.forEach((u, i) => { const m = h.byUci(u); t += (i % 2 ? "" : `${i / 2 + 1}. `) + h.san(m, Chess.ENG) + " "; h.make(m); });
-  const pgn = `[Event "Blindschach"]\n[Date "${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}"]\n[White "${who("w")}"]\n[Black "${who("b")}"]\n[Result "${r}"]\n\n${t}${r}`;
+  const pgn = `[Event "Blindschach"]\n[Date "${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}"]\n[White "${who("w")}"]\n[Black "${who("b")}"]\n[Result "${r}"]${st.tc ? `\n[TimeControl "${st.tc.b}+${st.tc.i}"]` : ""}\n\n${t}${r}`;
   let ok = true; try { await navigator.clipboard.writeText(pgn); } catch { ok = false; } $("copy").textContent = ok ? "Kopiert" : "Ging nicht"; setTimeout(() => $("copy").textContent = "Partie kopieren", 1600); };
-function fresh() { waiting = null; st.moves = []; st.peeks = 0; st.quit = ""; st.flip = false; st.me = st.want === "z" ? (Math.random() < .5 ? "w" : "b") : st.want; sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); think(); }
+function fresh() { waiting = null; st.moves = []; st.peeks = 0; st.quit = ""; st.flip = false; st.tc = tcOf(st.time === "own" ? st.own.replace(/^\d+/, x => x * 60) : st.time); st.left = full(st.tc); seen = Date.now(); st.me = st.want === "z" ? (Math.random() < .5 ? "w" : "b") : st.want; sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); think(); }
 $("lv").innerHTML = [1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="level" value="${i}">${i}</label>`).join("");
-const F = $("setup"); let lobby = null, rooms = null;
+$("times").innerHTML = TIMES.map(([v, a, b]) => `<label><input type="radio" name="time" value="${v}"><span>${a}${b && `<small>${b}</small>`}</span></label>`).join("");
+const F = $("setup"), ownShow = () => $("own").hidden = F.time.value !== "own"; let lobby = null, rooms = null;
 const modes = () => { const v = F.mode.value; F.querySelectorAll(".m").forEach(x => x.hidden = !x.classList.contains(v)); $("dh").textContent = F.classList.contains("inv") ? `Einladung in Raum ${$("code").value}` : "Neues Spiel"; $("yes").textContent = F.classList.contains("inv") ? "Beitreten" : v === "netz" ? "Raum aufmachen" : "Los geht’s"; $("hint").textContent = "";
   if (v === "netz" && !lobby) { rooms = null; showRooms(); lobby = connect("lobby", null, d => { rooms = d.rooms; showRooms(); }, () => { rooms = null; showRooms(); }); } else if (v !== "netz" && lobby) { lobby.close(); lobby = null; } };
-F.onchange = e => { if (e.target.name === "mode") modes(); };
+F.onchange = e => { if (e.target.name === "mode") modes(); ownShow(); };
 function showRooms() { const list = rooms?.filter(r => r.code !== net?.code);
-  $("rooms").innerHTML = !list ? "<p>Lade …</p>" : list.length ? list.map(r => `<div><span>${esc(r.name)}<small>Du spielst ${SIDE[r.free] || ""}</small></span><button type="button" class="main" data-c="${esc(r.code)}">Beitreten</button></div>`).join("") : "<p>Gerade ist keiner offen. Mach einen auf!</p>"; }
-function openDlg(mode, code, hint) { F.mode.value = mode || (net ? "netz" : st.mode); F.level.value = st.level; F.me.value = st.want; F.auto.value = (home || st).auto ? "1" : ""; $("nick").value = mem.get("name"); $("code").value = code || ""; F.classList.toggle("inv", !!code); modes(); $("hint").textContent = hint || ""; $("dlg").returnValue = ""; if (!$("dlg").open) $("dlg").showModal(); if (code && !$("nick").value) $("nick").focus(); }
+  $("rooms").innerHTML = !list ? "<p>Lade …</p>" : list.length ? list.map(r => `<div><span>${esc(r.name)}<small>Du spielst ${SIDE[r.free] || ""}, ${esc(tcName(r.tc))}</small></span><button type="button" class="main" data-c="${esc(r.code)}">Beitreten</button></div>`).join("") : "<p>Gerade ist keiner offen. Mach einen auf!</p>"; }
+function openDlg(mode, code, hint) { F.mode.value = mode || (net ? "netz" : st.mode); F.level.value = st.level; F.me.value = st.want; F.auto.value = (home || st).auto ? "1" : ""; const o = home || st; F.time.value = o.time; [$("omin").value, $("oinc").value] = o.own.split("+"); ownShow(); $("nick").value = mem.get("name"); $("code").value = code || ""; F.classList.toggle("inv", !!code); modes(); $("hint").textContent = hint || ""; $("dlg").returnValue = ""; if (!$("dlg").open) $("dlg").showModal(); if (code && !$("nick").value) $("nick").focus(); }
 const nameOk = () => { const n = $("nick").value.replace(/\s+/g, " ").trim(); if (!n) { $("hint").textContent = "Gib oben noch deinen Namen ein."; $("nick").focus(); return false; } mem.set("name", n); return true; };
 const joinCode = c => { c = c.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { $("hint").textContent = "Der Code hat vier Buchstaben."; return; } if (nameOk()) { $("dlg").close("join"); enterNet(c); } };
 $("rooms").onclick = e => { const c = e.target.dataset.c; if (c) joinCode(c); }; $("enter").onclick = () => joinCode($("code").value); $("no").onclick = () => $("dlg").close("");
 $("code").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); joinCode($("code").value); } }; $("nick").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if ($("code").value) joinCode($("code").value); else $("nick").blur(); } };
 F.onsubmit = e => { if (F.mode.value === "netz" && !nameOk()) e.preventDefault(); };
 $("new").onclick = () => openDlg();
-$("dlg").onclose = () => { if (lobby) { lobby.close(); lobby = null; } if ($("dlg").returnValue !== "yes") return; const want = F.me.value;
-  if (F.classList.contains("inv")) return enterNet($("code").value); if (F.mode.value === "netz") return enterNet(newCode(), { color: want, open: !!F.open.value });
+$("dlg").onclose = () => { if (lobby) { lobby.close(); lobby = null; } if ($("dlg").returnValue !== "yes") return; const want = F.me.value, o = home || st, clamp = (x, a, z, d) => Number.isFinite(x = Math.round(+x)) ? Math.min(z, Math.max(a, x)) : d; if (!F.classList.contains("inv")) { o.time = F.time.value || "0"; o.own = `${clamp($("omin").value || 5, 1, 180, 5)}+${clamp($("oinc").value, 0, 60, 0)}`; }
+  save();
+  const tcv = o.time === "own" ? o.own.replace(/^\d+/, x => x * 60) : o.time;
+  if (F.classList.contains("inv")) return enterNet($("code").value); if (F.mode.value === "netz") return enterNet(newCode(), { color: want, open: !!F.open.value, tc: tcOf(tcv) });
   if (net) exitNet(true); st.mode = F.mode.value; st.level = +F.level.value; st.want = want; st.auto = !!F.auto.value; fresh(); };
 
 // ---------- Online ----------
@@ -301,14 +330,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) link
 
 function enterNet(code, create) {
   if (net) dropNet(); else home = st; waiting = null;
-  st = { ...home, mode: "netz", moves: [], me: "w", auto: false, flip: false, peeks: 0, quit: "" };
-  const n = net = { code, create, you: null, full: false, names: { w: "", b: "" }, online: {}, again: [], offer: "", round: 0, sent: 0 };
+  st = { ...home, mode: "netz", moves: [], me: "w", auto: false, flip: false, peeks: 0, quit: "", tc: create?.tc || null, left: full(create?.tc) };
+  const n = net = { code, create, you: null, full: false, names: { w: "", b: "" }, online: {}, again: [], offer: "", round: 0, sent: 0, t0: Date.now() };
   sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild();
   n.link = connect(code, o => { o.send({ type: "join", token, name: mem.get("name"), code, ...(n.create && { create: true, ...n.create }) }); }, d => { if (net === n) d.type === "state" ? gotState(d) : gotError(d); }, () => { if (net === n && n.link) draw(); });
   draw();
 }
 function dropNet() { if (net.you && !net.full) net.link.send({ type: "leave" }); const l = net.link; net = null; setTimeout(() => l.close(), 150); links.delete(l); mem.set("room", ""); try { history.replaceState(null, "", location.pathname); } catch {} }
-function exitNet(quiet) { if (!net) return; dropNet(); st = home; home = null; sel = -1; view = null; note = null; $("zug").value = ""; rebuild(); if (quiet) return; save(); draw(); think(); }
+function exitNet(quiet) { if (!net) return; dropNet(); st = home; home = null; sel = -1; view = null; note = null; $("zug").value = ""; seen = Date.now(); rebuild(); if (quiet) return; save(); draw(); think(); }
 function gotError(d) { const code = net.code, c = net.create;
   if (d.code === "taken") return enterNet(newCode(), c);
   if (d.code === "missing" || d.code === "name") { exitNet(); return openDlg("netz", d.code === "name" ? code : "", d.code === "name" ? "Wie heißt du?" : `Den Raum ${code} gibt es nicht mehr.`); }
@@ -317,10 +346,11 @@ function gotState(d) {
   const n = net, fresh = d.round !== n.round; Object.assign(n, { you: d.you, names: d.names, online: d.online, again: d.again, offer: d.offer, round: d.round, full: !!(d.names.w && d.names.b), create: null });
   mem.set("room", n.code); try { history.replaceState(null, "", "#" + n.code); } catch {}
   st.me = d.you || "w"; if (fresh) { st.moves = []; st.peeks = 0; note = null; view = null; sel = -1; $("zug").value = ""; rebuild(); } st.quit = d.quit;
+  const setClock = () => { st.tc = d.tc || null; st.left = d.left || null; n.t0 = Date.now() - (d.run || 0); }; if (st.moves.length <= d.moves.length || d.quit) setClock();
   const a = st.moves, z = d.moves, pre = (x, y) => x.every((u, i) => u === y[i]);
   if (a.length === z.length && pre(a, z)) return draw();
   if (a.length === z.length + 1 && pre(z, a) && n.sent < 3) { n.sent++; n.link.send({ type: "move", n: z.length, uci: a.at(-1) }); return draw(); } // Zug ging im Funkloch verloren
-  sel = -1; view = null; note = null; n.sent = 0;
+  sel = -1; view = null; note = null; n.sent = 0; setClock();
   if (z.length === a.length + 1 && pre(a, z)) { const m = g.byUci(z.at(-1)); if (m) { sans.push(g.san(m)); a.push(z.at(-1)); g.make(m); return draw(true); } }
   st.moves = [...z]; rebuild(); draw();
 }
@@ -334,7 +364,7 @@ const arrive = () => { const c = fromHash(); if (c && c !== net?.code) mem.get("
 addEventListener("hashchange", arrive);
 
 function start(d) { let old = d?.st; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  if (old && Array.isArray(old.moves)) st = { ...st, ...old }; rebuild(); if (d?.txt) $("zug").value = d.txt; draw(); think(); if (fromHash()) return arrive(); const back = mem.get("room"); if (back && mem.get("name")) enterNet(back); }
+  if (old && Array.isArray(old.moves)) st = { ...st, ...old }; seen = Date.now(); rebuild(); if (d?.txt) $("zug").value = d.txt; draw(); think(); if (fromHash()) return arrive(); const back = mem.get("room"); if (back && mem.get("name")) enterNet(back); }
 window.claude?.hot?.snapshot?.(() => ({ st, txt: $("zug").value }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }
