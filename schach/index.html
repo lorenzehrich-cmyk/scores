@@ -88,15 +88,15 @@ form.row.no{animation:no .3s}@keyframes no{25%{translate:-7px}75%{translate:7px}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 24px))}dialog::backdrop{background:rgb(43 13 28/.6)}
 dialog h2{font:800 28px/1.1 var(--note);margin:0 0 14px}fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0 0 6px}
 .opt{display:flex;gap:5px}.opt label{flex:1;display:grid;place-items:center;min-height:46px;border-radius:9px;background:var(--soft);font-weight:600;cursor:pointer;text-align:center}.opt label:has(:checked){background:var(--ink);color:var(--inv)}.opt input{position:absolute;opacity:0;pointer-events:none}
-.txt{width:100%;height:48px;border:2px solid var(--ink);border-radius:9px;background:light-dark(#fff,#170510);padding:0 12px;font-weight:600;font-size:17px}dialog .row{display:flex;gap:8px}#code{text-transform:uppercase;font:700 20px var(--note)}#code::placeholder{font-weight:500;font-size:16px;text-transform:none}
-dialog h3{font:700 19px/1.2 var(--note);margin:20px 0 10px}#hint{margin:0 0 10px;font-weight:700}#hint:empty{display:none}
+.txt{width:100%;height:48px;border:2px solid var(--ink);border-radius:9px;background:light-dark(#fff,#170510);padding:0 12px;font-weight:600;font-size:17px}dialog .row{display:flex;gap:8px}dialog .row button,#rooms button{flex:none}.inv fieldset:not(.keep),.inv h3{display:none}#code{text-transform:uppercase;font:700 20px var(--note)}#code::placeholder{font-weight:500;font-size:16px;text-transform:none}
+dialog h3{font:700 17px/1.2 var(--note);margin:20px 0 10px}#hint{margin:0 0 10px;font-weight:700}#hint:empty{display:none}
 #rooms{display:grid;gap:6px;max-height:230px;overflow-y:auto}#rooms div{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:9px;padding:6px 6px 6px 12px}#rooms span{flex:1;line-height:1.25;overflow-wrap:anywhere}#rooms small{display:block;font-size:14px;opacity:.8}#rooms p{margin:0;opacity:.85}
 .end{display:flex;gap:8px}.end .main{flex:1}
 </style>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog" id="setup">
   <h2 id="dh">Neues Spiel</h2>
   <fieldset><legend>Gegner</legend><div class="opt"><label><input type="radio" name="mode" value="cpu">Computer</label><label><input type="radio" name="mode" value="zwei">Zu zweit</label><label><input type="radio" name="mode" value="netz">Online</label></div></fieldset>
-  <fieldset class="m netz"><legend>Dein Name</legend><input class="txt" id="nick" maxlength="14" autocomplete="nickname" placeholder="Sehen die anderen"></fieldset>
+  <fieldset class="m netz keep"><legend>Dein Name</legend><input class="txt" id="nick" maxlength="14" autocomplete="nickname" placeholder="Sehen die anderen"></fieldset>
   <fieldset class="m netz"><legend>Offene Räume</legend><div id="rooms" aria-live="polite"></div></fieldset>
   <fieldset class="m netz"><legend>Mit Code rein</legend><div class="row"><input class="txt" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. KFTA"><button type="button" id="enter">Beitreten</button></div></fieldset>
   <h3 class="m netz">Oder eigenen Raum aufmachen</h3>
@@ -262,12 +262,12 @@ $("copy").onclick = async () => { const h = new Chess.Game(), e = over(), r = !e
 function fresh() { waiting = null; st.moves = []; st.peeks = 0; st.quit = ""; st.flip = false; st.me = st.want === "z" ? (Math.random() < .5 ? "w" : "b") : st.want; sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); think(); }
 $("lv").innerHTML = [1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="level" value="${i}">${i}</label>`).join("");
 const F = $("setup"); let lobby = null, rooms = null;
-const modes = () => { const v = F.mode.value; F.querySelectorAll(".m").forEach(x => x.hidden = !x.classList.contains(v)); $("yes").textContent = v === "netz" ? "Raum aufmachen" : "Los geht’s"; $("hint").textContent = "";
+const modes = () => { const v = F.mode.value; F.querySelectorAll(".m").forEach(x => x.hidden = !x.classList.contains(v)); $("dh").textContent = F.classList.contains("inv") ? `Einladung in Raum ${$("code").value}` : "Neues Spiel"; $("yes").textContent = F.classList.contains("inv") ? "Beitreten" : v === "netz" ? "Raum aufmachen" : "Los geht’s"; $("hint").textContent = "";
   if (v === "netz" && !lobby) { rooms = null; showRooms(); lobby = connect("lobby", null, d => { rooms = d.rooms; showRooms(); }, () => { rooms = null; showRooms(); }); } else if (v !== "netz" && lobby) { lobby.close(); lobby = null; } };
 F.onchange = e => { if (e.target.name === "mode") modes(); };
 function showRooms() { const list = rooms?.filter(r => r.code !== net?.code);
   $("rooms").innerHTML = !list ? "<p>Lade …</p>" : list.length ? list.map(r => `<div><span>${esc(r.name)}<small>Du spielst ${SIDE[r.free] || ""}</small></span><button type="button" class="main" data-c="${esc(r.code)}">Beitreten</button></div>`).join("") : "<p>Gerade ist keiner offen. Mach einen auf!</p>"; }
-function openDlg(mode, code, hint) { F.mode.value = mode || (net ? "netz" : st.mode); F.level.value = st.level; F.me.value = st.want; F.auto.value = (home || st).auto ? "1" : ""; $("nick").value = mem.get("name"); $("code").value = code || ""; modes(); $("hint").textContent = hint || ""; $("dlg").returnValue = ""; if (!$("dlg").open) $("dlg").showModal(); if (code && !$("nick").value) $("nick").focus(); }
+function openDlg(mode, code, hint) { F.mode.value = mode || (net ? "netz" : st.mode); F.level.value = st.level; F.me.value = st.want; F.auto.value = (home || st).auto ? "1" : ""; $("nick").value = mem.get("name"); $("code").value = code || ""; F.classList.toggle("inv", !!code); modes(); $("hint").textContent = hint || ""; $("dlg").returnValue = ""; if (!$("dlg").open) $("dlg").showModal(); if (code && !$("nick").value) $("nick").focus(); }
 const nameOk = () => { const n = $("nick").value.replace(/\s+/g, " ").trim(); if (!n) { $("hint").textContent = "Gib oben noch deinen Namen ein."; $("nick").focus(); return false; } mem.set("name", n); return true; };
 const joinCode = c => { c = c.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { $("hint").textContent = "Der Code hat vier Buchstaben."; return; } if (nameOk()) { $("dlg").close("join"); enterNet(c); } };
 $("rooms").onclick = e => { const c = e.target.dataset.c; if (c) joinCode(c); }; $("enter").onclick = () => joinCode($("code").value); $("no").onclick = () => $("dlg").close("");
@@ -275,7 +275,7 @@ $("code").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); joinCo
 F.onsubmit = e => { if (F.mode.value === "netz" && !nameOk()) e.preventDefault(); };
 $("new").onclick = () => openDlg();
 $("dlg").onclose = () => { if (lobby) { lobby.close(); lobby = null; } if ($("dlg").returnValue !== "yes") return; const want = F.me.value;
-  if (F.mode.value === "netz") return enterNet(newCode(), { color: want, open: !!F.open.value });
+  if (F.classList.contains("inv")) return enterNet($("code").value); if (F.mode.value === "netz") return enterNet(newCode(), { color: want, open: !!F.open.value });
   if (net) exitNet(true); st.mode = F.mode.value; st.level = +F.level.value; st.want = want; st.auto = !!F.auto.value; fresh(); };
 
 // ---------- Online ----------
@@ -330,7 +330,7 @@ async function invite() { const url = location.origin + location.pathname + "#" 
 $("remis").onclick = () => net?.link.send({ type: "draw" });
 let gone = 0; $("leave").onclick = () => { const run = net.you && !over(); if (run && Date.now() > gone) { gone = Date.now() + 3000; $("leave").textContent = "Wirklich raus?"; setTimeout(() => { gone = 0; $("leave").textContent = "Raum verlassen"; }, 3000); return; } gone = 0; $("leave").textContent = "Raum verlassen"; exitNet(); };
 const fromHash = () => /^#[A-Za-z]{4}$/.test(location.hash) ? location.hash.slice(1).toUpperCase() : "";
-const arrive = () => { const c = fromHash(); if (c && c !== net?.code) mem.get("name") ? enterNet(c) : openDlg("netz", c, "Du bist eingeladen! Sag noch, wie du heißt."); };
+const arrive = () => { const c = fromHash(); if (c && c !== net?.code) mem.get("name") ? enterNet(c) : openDlg("netz", c, ""); };
 addEventListener("hashchange", arrive);
 
 function start(d) { let old = d?.st; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
