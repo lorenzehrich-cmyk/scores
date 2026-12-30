@@ -298,6 +298,7 @@ $("oH").onclick=e=>{const b=e.target.closest("[data-n]");if(b){st.n=+b.dataset.n
 const alles=()=>{save();optUi();decke();kopf();zeile()};
 $("oF").onclick=()=>{st.farbe=!st.farbe;alles()};$("oZ").onclick=$("zBtn").onclick=$("zX").onclick=()=>{st.zeile=!st.zeile;alles()};$("oE").onclick=()=>{st.eins=!st.eins;alles()};$("oA").onclick=()=>{if(R)stopp();st.ton=!st.ton;alles()};
 $("zu").onclick=()=>{stopp();if(A?.zu)A.zu(st.k);else location.href="../"};
+document.addEventListener("dragstart",e=>e.preventDefault());
 document.addEventListener("pointerdown",()=>A?.wach?.(),{capture:true,passive:true});
 // von der App gerufen
 window.partitur={auf(k,n,f){if(n)st.n=n;if(k&&IX.has(k))st.k=k;if(k)nK="";alles();if(f)neu(f);else if(doc)zeige(st.k,true);requestAnimationFrame(()=>{neuMass();malen()})},neu,stopp,st};
