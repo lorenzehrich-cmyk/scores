@@ -23,26 +23,32 @@ header>:last-child{justify-self:end;display:flex}#zu{justify-self:start;color:va
 #wo small{font-weight:500;font-size:14px;color:var(--mute)}
 main{flex:1;position:relative;overflow:hidden}
 #sc{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:none}
-#sc.auf{touch-action:pan-x pan-y}
+#sc.auf{touch-action:pan-x pan-y}#sc.hoch{touch-action:pan-y}
 #pg{position:relative;margin:0 auto;background:#fff}
 #pg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{position:absolute;inset:0}
-#ov i{position:absolute;display:block;mix-blend-mode:multiply;pointer-events:none}
-.h0{background:#eef1f6}.h1{background:#e3edfd}.h2{background:#a9ccff}
-#ov .cur{background:rgba(255,196,0,.20);box-shadow:inset 0 0 0 2px #e0a100;border-radius:6px;mix-blend-mode:normal}
-#ov .ein{width:0!important;height:0!important;border:7px solid transparent;border-left:11px solid var(--acc);border-right:0;mix-blend-mode:normal}
+#ov i{position:absolute;display:block;pointer-events:none}
+.h0{background:rgba(90,105,130,.09)}.h1{background:rgba(225,20,35,.09)}.h2{background:rgba(225,20,35,.24)}
+#ov .cur{background:rgba(255,196,0,.13);box-shadow:inset 0 0 0 2px #e0a100;border-radius:6px}
+#ov .ein{width:0!important;height:0!important;border:7px solid transparent;border-left:11px solid #d0121f;border-right:0}
 #ov .mk{position:absolute;transform:translateY(-100%);background:#ffe27a;color:#3d2f00;border-radius:9px;padding:2px 8px;font-size:12px;font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0;min-width:0;display:block;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 #lad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);pointer-events:none}
 #leer{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px}
 #leer p{max-width:430px;margin:0;font-size:17px}#leer .err{color:#b3261e;font-size:15px}
 .pri{background:var(--acc)!important;color:#fff!important;font-weight:700}
-#zl{flex:none;position:relative;overflow:hidden;border-top:1px solid var(--line);background:#fff}
-#zl>div{position:relative;overflow:hidden;margin:0 auto}#zl img{position:absolute;left:0;width:100%;height:auto;display:block}#zl i{position:absolute;background:rgba(255,196,0,.22);box-shadow:inset 0 0 0 2px #e0a100;border-radius:5px}
-#zl p{margin:0;padding:12px;text-align:center;color:var(--mute);font-size:14px}
+#zl{flex:none;position:relative;border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;box-shadow:0 -4px 14px rgba(0,0,0,.06);z-index:2}
+#zg{flex:none;height:40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;touch-action:none;cursor:row-resize;padding:0 8px;background:#f7f7f9}
+#zg b{font-size:14px;padding-left:6px;color:var(--mute)}#zg i{width:64px;height:6px;border-radius:3px;background:#b9b9c3;box-shadow:0 0 0 14px transparent}#zg div{justify-self:end;display:flex}#zg button{min-height:40px;height:40px;font-size:22px;padding:0}
+#zs{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;position:relative;overscroll-behavior:contain}
+#zi{position:relative;margin:0 auto}#zi .zp{position:relative;overflow:hidden}#zi img{position:absolute;inset:0;width:100%;height:100%;display:block}#zi svg{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visible;pointer-events:none}
+#zc{position:absolute;background:rgba(255,196,0,.15);box-shadow:inset 0 0 0 2px #e0a100;border-radius:6px;pointer-events:none;z-index:2}
+#zl p{margin:0;padding:16px;text-align:center;color:var(--mute);font-size:14px}
+.hb{color:var(--acc);font-weight:600}.hb.on{background:#e8f0fd}
+body.frei header,body.frei footer{display:none}body.frei main{margin-top:env(safe-area-inset-top)}body.frei #zl{padding-bottom:env(safe-area-inset-bottom)}
 footer{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--line);padding:5px calc(10px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
 #inf{flex:1;max-width:430px;flex-direction:column;gap:0;line-height:1.2;background:#eef4ff;border-radius:18px;min-height:50px;overflow:hidden}
 #inf b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--acc);max-width:100%;overflow:hidden;text-overflow:ellipsis}#inf small{font-size:12px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#inf.sp{background:var(--acc)}#inf.sp b,#inf.sp small{color:#fff}
+#inf.sp{background:#d0121f}#inf.sp b,#inf.sp small{color:#fff}
 #lauf{width:auto;min-height:50px;border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}#lauf.on{background:#fff4d1;border-color:#e0a100}
 .pf{width:50px;height:50px;border:1px solid var(--line);padding:0}
 .dlg{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.28);display:flex;align-items:flex-start;justify-content:center;padding:calc(58px + env(safe-area-inset-top)) 12px 12px}
@@ -59,16 +65,16 @@ footer{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;
 #mIn{width:100%;min-height:50px;border:1px solid var(--line);border-radius:16px;padding:0 14px;font-size:17px;-webkit-user-select:text;user-select:text}
 .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #tip{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:20;background:#1d1d21;color:#fff;border-radius:20px;padding:11px 18px;max-width:min(520px,calc(100vw - 32px));width:max-content;text-align:center;pointer-events:none}
-@media(max-width:560px){#zu span,#lauf span.l{display:none}header{padding-left:4px;padding-right:4px}#wo{font-size:16px;padding:0 12px}footer{gap:4px;padding-left:6px;padding-right:6px}.pf{width:44px}#inf b{font-size:14px}}
+@media(max-width:560px){#zu span,#lauf span.l,.hb span{display:none}header{padding-left:4px;padding-right:4px}#wo{font-size:16px;padding:0 12px}footer{gap:4px;padding-left:6px;padding-right:6px}.pf{width:44px}#inf b{font-size:14px}}
 </style>
 </head>
 <body>
 <header><button id="zu" aria-label="Zurück zu meiner Stimme"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Meine Stimme</span></button>
 <button id="wo" aria-haspopup="dialog">Partitur</button>
-<div><button id="hBtn" aria-label="Hornzeilen färben" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/><path d="M12 21h8"/></svg></button><button id="opt" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button></div></header>
+<div><button class="hb" id="zBtn" aria-label="Meine Stimme unten zeigen"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 14h16M8 17.500h8"/></svg><span>Stimme unten</span></button><button class="hb" id="sBtn" aria-label="Spielmodus"><svg class="i" viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/></svg><span>Spielen</span></button><button id="opt" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button></div></header>
 <main><div id="sc"><div id="pg"><div id="ov"></div></div></div><div id="lad" hidden>Seite wird geladen …</div>
 <div id="leer" hidden><p id="leT">Such einmal die Datei <b>„Brahms Klavierkonzert 1 - Partitur.pdf“</b> aus. Danach ist sie auf diesem Gerät gespeichert und geht auch ohne Internet.</p><button class="pri" id="leB">Partitur-PDF auswählen</button><p class="err" id="leE" role="alert" hidden></p><input type="file" id="fi" accept="application/pdf,.pdf" hidden></div></main>
-<div id="zl" hidden></div>
+<div id="zl" hidden><div id="zg"><b></b><i></i><div><button id="zMi" aria-label="Stimme kleiner">−</button><button id="zPl" aria-label="Stimme größer">+</button><button id="zX" aria-label="Stimme ausblenden" style="font-size:17px">✕</button></div></div><div id="zs"><div id="zi"></div></div></div>
 <footer><button class="pf" id="vor" aria-label="Seite zurück"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="inf"><b></b><small></small></button><button id="lauf" aria-pressed="false"></button><button class="pf" id="nach" aria-label="Seite vor"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></footer>
 
 <div class="dlg" id="jd" role="dialog" aria-label="Zu Takt oder Buchstabe" hidden><div class="card">
@@ -82,7 +88,7 @@ footer{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;
 <div class="dlg" id="od" role="dialog" aria-label="Einstellungen" hidden><div class="card">
 <div class="zr"><span>Ich spiele Horn</span><div class="seg" id="oH"></div></div>
 <button class="sw" id="oF">Hornzeilen färben</button>
-<button class="sw" id="oZ">Meine Hornzeile unten einblenden</button>
+<button class="sw" id="oZ">Meine Stimme unten einblenden</button>
 <button class="sw" id="oE">„1 nach C“ ist der Takt, an dem C steht</button>
 <button class="sw" id="oA">Mitlaufen mit meiner Aufnahme (mit Ton)</button>
 <div class="zr"><span>Tempo beim Mitlaufen</span><div style="display:flex;align-items:center"><button id="tM" aria-label="Langsamer">−</button><b id="tA"></b><button id="tP" aria-label="Schneller">+</button></div></div>
@@ -104,7 +110,7 @@ const buch=k=>{let r=null;for(const l of D.letters)if(mv(l[1])===mv(k)&&l[1]<=k)
 const tempo=k=>{let r="";for(const [q,n] of D.tempi)if(q<=k&&mv(q)===mv(k))r=n;return r};
 
 const SK="partitur-stand",MK="partitur-merker";
-let st={k:10001,n:2,farbe:true,zeile:false,eins:true,ton:false,rate:1},merk={};
+let st={k:10001,n:2,farbe:true,zeile:false,eins:true,ton:false,rate:1,zh:.3,zz:1},merk={};
 try{Object.assign(st,JSON.parse(localStorage.getItem(SK))||{})}catch(e){}try{merk=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
 if(!IX.has(st.k))st.k=10001;
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}},saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(merk));return true}catch(e){return false}};
@@ -133,7 +139,7 @@ $("leB").onclick=$("oN").onclick=()=>$("fi").click();$("fi").onchange=e=>{const 
 
 // ---------- Seite zeichnen ----------
 let seite=-1,z=1;
-const grund=()=>{const m=$("sc"),W=m.clientWidth,H=m.clientHeight;return Math.max(120,innerHeight>=innerWidth?Math.min(W,H/VH):W)};
+const grund=()=>{const m=$("sc"),W=m.clientWidth,H=m.clientHeight+($("zl").hidden?0:$("zl").offsetHeight);return Math.max(120,innerHeight>=innerWidth?Math.min(W,H/VH):W)};
 const breite=()=>Math.round(Math.min(3000,Math.max(1500,grund()*Math.max(1,z)*(devicePixelRatio||1))));
 function holen(p,w=breite()){const c=bild.get(p);if(c&&c.width>=w*.86)return Promise.resolve(c);const s=p+":"+w;if(laeuft.has(s))return laeuft.get(s);const g=gen;
  const q=(async()=>{const pg=await doc.getPage(p+1),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w/v1.width}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
@@ -146,7 +152,7 @@ async function malen(){if(!doc||seite<0)return;const p=seite;const alt=bild.get(
  try{const c=await holen(p);if(p===seite&&c)setzen(c)}catch(e){if(p===seite&&!bild.get(p)){clearTimeout(malT);malT=setTimeout(malen,800)}}
  clearTimeout(malT);malT=setTimeout(async()=>{for(const q of [p+1,p-1])if(q>=0&&q<91&&seite===p&&!bild.has(q))try{await holen(q)}catch(e){}},120)}
 function setzen(c){const o=$("pg").querySelector("canvas");if(o!==c){o?.remove();$("pg").prepend(c)}$("lad").hidden=true}
-function mass(){const w=grund()*z,m=$("sc"),h=w*VH;$("pg").style.width=w+"px";$("pg").style.height=h+"px";$("pg").style.marginTop=Math.max(0,(m.clientHeight-h)/2)+"px";m.classList.toggle("auf",z>1.01||h>m.clientHeight+2)}
+function mass(){const w=grund()*z,m=$("sc"),h=w*VH;$("pg").style.width=w+"px";$("pg").style.height=h+"px";$("pg").style.marginTop=Math.max(0,(m.clientHeight-h)/2)+"px";const b=w>m.clientWidth+2;m.classList.toggle("auf",b);m.classList.toggle("hoch",!b&&h>m.clientHeight+2)}
 const pc=v=>(v*100).toFixed(2)+"%";
 function spielt(k,n=st.n){return D.spiel[n-1][IX.get(k)]==="1"}
 // Einsatz: Takt mit Noten nach mindestens 3 Takten Pause
@@ -160,9 +166,9 @@ function decke(){if(seite<0)return;let h="";const me=st.n<3?0:1;
    if(merk[k])h+=`<button class="mk" data-mk="${k}" style="left:${pc(Math.min(a,.7))};top:${pc(Math.max(.014,y0-.006))}">${esc(merk[k])}</button>`})});
  $("ov").innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function blatt(p,sanft){p=Math.max(0,Math.min(90,p));if(p===seite)return false;seite=p;mass();$("sc").scrollTop=0;if(z<=1.01)$("sc").scrollLeft=0;decke();malen();$("vor").disabled=p===0;$("nach").disabled=p===90;if(sanft)$("pg").animate?.([{opacity:.25},{opacity:1}],{duration:160});return true}
+function blatt(p,sanft){p=Math.max(0,Math.min(90,p));if(p===seite)return false;seite=p;mass();$("sc").scrollTop=0;if(z<=1.01)$("sc").scrollLeft=0;decke();malen();if(sanft)$("pg").animate?.([{opacity:.25},{opacity:1}],{duration:160});return true}
 // zum System rollen, wenn die Seite größer ist als der Bildschirm
-function hin(k){const o=ORT.get(k),m=$("sc"),s=D.seiten[o.p][o.i],h=$("pg").offsetHeight,w=$("pg").offsetWidth;if(h>m.clientHeight+2){const y0=s[2]*h,y1=s[3]*h,t=m.scrollTop;if(y0-20<t||y1+20>t+m.clientHeight)m.scrollTop=y1-y0>m.clientHeight-30?y0-16:y0-(m.clientHeight-(y1-y0))/2}
+function hin(k){const o=ORT.get(k),m=$("sc"),s=D.seiten[o.p][o.i],h=$("pg").offsetHeight,w=$("pg").offsetWidth;if(h>m.clientHeight+2){const y0=s[2]*h,y1=s[3]*h,t=m.scrollTop;if(y1-y0>m.clientHeight-30){const r=s[5][st.n<3?0:1]||s[5][0]||s[5][1],q=r?(r[0]+r[1])/2*h:y0;m.scrollTop=Math.max(y0-18,Math.min(y1+18-m.clientHeight,q-m.clientHeight*.45))}else if(y0-20<t||y1+20>t+m.clientHeight)m.scrollTop=y0-Math.min(26,(m.clientHeight-(y1-y0))/2)}
  if(w>m.clientWidth+2){const a=(o.j?s[4][o.j-1]:s[1])*w,b=s[4][o.j]*w;if(a<m.scrollLeft+10||b>m.scrollLeft+m.clientWidth-10)m.scrollLeft=a-m.clientWidth*.25}}
 function zeige(k,fest){if(!IX.has(k))return;st.k=k;save();if(doc){if(!blatt(ORT.get(k).p,!fest))decke();hin(k)}kopf();zeile()}
 const name=k=>{const l=buch(k);return ROM[mv(k)]+(l?" · "+l[0]:"")};
@@ -177,11 +183,31 @@ function kopf(){$("wo").innerHTML=`<small>${name(st.k)}</small> Takt ${bn(st.k)}
 // nächster Einsatz
 $("inf").onclick=()=>{let i=IX.get(st.k)+1;const S=D.spiel[st.n-1];while(i<K.length&&!(S[i]==="1"&&(S[i-1]!=="1"||mv(K[i-1])!==mv(K[i]))))i++;if(i<K.length){springe(K[i]);tip(`Nächster Einsatz: ${ROM[mv(K[i])]}, Takt ${bn(K[i])}`)}else tip("Danach kommt kein Einsatz mehr.")};
 // ---------- meine Zeile ----------
-function zeile(){const e=$("zl");if(!st.zeile||!doc){if(!e.hidden){e.hidden=true;neuMass()}return}const f=A?.zeile?.(st.k,st.n),war=e.hidden?0:e.offsetHeight;e.hidden=false;
- if(!f)e.innerHTML=`<p>Die Noten von Horn ${st.n} sind in der App noch nicht geladen.</p>`;
- else{const w=Math.min(e.clientWidth||innerWidth,900),a=Math.max(0,f.y0-.014),b=Math.min(f.h,f.y1+.012);e.innerHTML=`<div style="width:${w}px;height:${Math.round((b-a)*w)}px"><img alt="" src="${f.img}" style="top:${-a*w}px"><i style="left:${pc(f.x0)};width:${pc(f.x1-f.x0)};top:${(f.y0-a)*w}px;height:${(f.y1-f.y0)*w}px"></i></div>`}
- if(Math.abs(e.offsetHeight-war)>1)neuMass()}
-const neuMass=()=>{mass();if(doc&&seite>=0)hin(st.k)};
+let N=null,nK="",nL=0,zHalt=0;
+function zeile(){const e=$("zl"),an=st.zeile&&!!doc&&!!A;if(e.hidden===an){e.hidden=!an;if(an)zHoch();neuMass()}if(!an)return;$("zg").firstElementChild.textContent="Horn "+st.n;if(nK!==st.n)zBau();else zMark()}
+function zHoch(){const h=Math.round(Math.max(110,Math.min(innerHeight*.86,innerHeight*st.zh)));$("zl").style.height=h+"px"}
+async function zBau(){const n=st.n,l=++nL;nK=n;let q=null;try{q=await A.noten(n)}catch(e){}if(l!==nL)return;N=q;const e=$("zi");
+ if(!q){e.style.width="";e.innerHTML=`<p>Die Noten von Horn ${n} sind in der App noch nicht geladen.</p>`;return}
+ e.innerHTML=q.map((p,i)=>`<div class="zp" data-i="${i}" style="aspect-ratio:1/${p.h}"><img alt="Horn ${n}, Seite ${i+1}" src="${p.img}"><svg viewBox="0 0 1000 1000" aria-hidden="true">${p.svg}</svg></div>`).join("")+'<div id="zc"></div>';zBreit();zMark(true)}
+const zBreit=()=>{$("zi").style.width=$("zs").clientWidth*st.zz+"px"};
+function zFind(k){if(!N)return null;for(let i=0;i<N.length;i++)for(const m of N[i].m){const a=(m[6]||1)*10000+m[4];if(k>=a&&k<a+m[5])return{i,m}}return null}
+function zMark(fest){const f=zFind(st.k),c=$("zc");if(!c)return;c.hidden=!f;if(!f)return;const w=$("zi").offsetWidth;let o=0;for(let i=0;i<f.i;i++)o+=N[i].h*w;const H=N[f.i].h*w,m=f.m,y=o+m[2]*H,h=(m[3]-m[2])*H;
+ c.style.cssText=`left:${m[0]*w}px;width:${(m[1]-m[0])*w}px;top:${y}px;height:${h}px`;
+ if(!fest&&performance.now()<zHalt)return;const s=$("zs"),v=s.clientHeight,t=s.scrollTop,unten=v>h*3?h*1.35:4;
+ if(fest||y-4<t||y+h+unten>t+v)s.scrollTo({top:Math.max(0,y-Math.min(h*.35,Math.max(4,(v-h)/2))),behavior:fest?"auto":"smooth"});
+ if(w>s.clientWidth+2){const a=m[0]*w,b=m[1]*w;if(a<s.scrollLeft+8||b>s.scrollLeft+s.clientWidth-8)s.scrollLeft=a-s.clientWidth*.2}}
+function zZoom(n,cx,cy){const s=$("zs"),r=s.getBoundingClientRect(),g=$("zi"),x=(cx??r.width/2),y=(cy??0),w0=g.offsetWidth,u=(s.scrollLeft+x-g.offsetLeft)/w0,v=(s.scrollTop+y)/w0;st.zz=Math.max(.5,Math.min(3,n));zBreit();const w=g.offsetWidth;s.scrollLeft=u*w+g.offsetLeft-x;s.scrollTop=v*w-y;const z0=zHalt;zHalt=1e15;zMark();zHalt=z0;save()}
+$("zPl").onclick=()=>zZoom(st.zz*1.15);$("zMi").onclick=()=>zZoom(st.zz/1.15);
+{const g=$("zg");let d=null;g.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;d={y:e.clientY,h:$("zl").offsetHeight};g.setPointerCapture(e.pointerId)});
+ const zieh=e=>{if(!d)return;st.zh=Math.max(.09,Math.min(.86,(d.h+d.y-e.clientY)/innerHeight));zHoch();mass()};g.addEventListener("pointermove",zieh);
+ const aus=e=>{if(!d)return;if(e.type==="pointerup"&&Math.abs(e.clientY-d.y)>3)zieh(e);d=null;save();neuMass();zMark()};g.addEventListener("pointerup",aus);g.addEventListener("pointercancel",aus);
+ const s=$("zs");let p=null,halt=()=>{zHalt=performance.now()+4000};s.addEventListener("wheel",halt,{passive:true});
+ s.addEventListener("touchstart",e=>{if(e.touches.length===2){e.preventDefault();const [a,b]=e.touches;p={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,z:st.zz}}},{passive:false});
+ s.addEventListener("touchmove",e=>{halt();if(p&&e.touches.length===2){e.preventDefault();const [a,b]=e.touches,r=s.getBoundingClientRect();zZoom(p.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/p.d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}},{passive:false});
+ s.addEventListener("touchend",e=>{if(e.touches.length<2)p=null});
+ s.addEventListener("click",e=>{const q=e.target.closest(".zp");if(!q||!N)return;const r=q.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,i=+q.dataset.i;let best=null,bd=.02;for(const m of N[i].m){if(x<m[0]-.01||x>m[1]+.01)continue;const d=y<m[2]?m[2]-y:y>m[3]?y-m[3]:0;if(d<bd){bd=d;best=m}}
+  if(best){const n=best[5],k=(best[6]||1)*10000+best[4]+Math.max(0,Math.min(n-1,Math.floor((x-best[0])/(best[1]-best[0])*n)));zHalt=performance.now()+600;springe(k,true)}})}
+const neuMass=()=>{mass();if(doc&&seite>=0){decke();hin(st.k)}};
 
 // ---------- Mitlaufen: eigene Uhr, Antippen gleicht Stelle und Tempo an ----------
 let R=null,uhr=0,tapp=null;
@@ -203,7 +229,7 @@ function springe(k,getippt){if(R){const w=performance.now();
   if(!R.ton&&getippt&&tapp&&mv(tapp.k)===mv(k)&&k>tapp.k){const s=(w-tapp.w)/1e3,r=(T(k)-T(tapp.k))/s,q=r/st.rate;if(s>4&&k-tapp.k>=2&&q>.62&&q<1.6){st.rate=Math.max(.4,Math.min(1.8,s>12?r:(r+st.rate)/2));tip(`Tempo angepasst: ${Math.round(st.rate*100)} %`,1500)}}
   R.t=T(k);R.w=w;tapp={k,w};if(R.ton)au().currentTime=T(k)}
  zeige(k);blitz()}
-const blitz=()=>$("ov").querySelector(".cur")?.animate?.([{background:"rgba(255,196,0,.6)"},{background:"rgba(255,196,0,.2)"}],{duration:700});
+const blitz=()=>$("ov").querySelector(".cur")?.animate?.([{background:"rgba(255,196,0,.6)"},{background:"rgba(255,196,0,.13)"}],{duration:700});
 const tempoPl=d=>{if(R&&!R.ton){R.t=jetztT();R.w=performance.now()}st.rate=Math.max(.4,Math.min(1.8,Math.round((st.rate+d)*20)/20));save();laufUi()};$("tM").onclick=()=>tempoPl(-.05);$("tP").onclick=()=>tempoPl(.05);
 
 // ---------- Tippen, Wischen, Zoomen ----------
@@ -216,10 +242,13 @@ sc.addEventListener("pointermove",e=>{if(P&&Math.hypot(e.clientX-P.x,e.clientY-P
 const weg=e=>{fing.delete(e.pointerId);clearTimeout(lang)};
 sc.addEventListener("pointercancel",e=>{weg(e);P=null});
 sc.addEventListener("pointerup",e=>{weg(e);if(!P||!doc)return;const dx=e.clientX-P.x,dy=e.clientY-P.y,q=P;P=null;
- if(Math.hypot(dx,dy)<12){const k=treffer(e.clientX,e.clientY);if(k)springe(k,true)}
+ if(Math.hypot(dx,dy)<12){if(spiel){const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x>.72)blaettern(1);else if(x<.28)blaettern(-1);else frei(!document.body.classList.contains("frei"));return}const k=treffer(e.clientX,e.clientY);if(k)springe(k,true)}
  else if(q.z<=1.01&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)blaettern(dx<0?1:-1)});
 sc.addEventListener("contextmenu",e=>e.preventDefault());
-function blaettern(d){if(!doc)return;const alt=seite;if(blatt(seite+d,true)&&!R){st.k=D.seiten[seite][0][0];save();decke();kopf();zeile()}return alt!==seite}
+function blaettern(d){if(!doc)return;const h=$("pg").offsetHeight,hoch=h>sc.clientHeight+2,S=D.seiten[seite],t=sc.scrollTop,v=sc.clientHeight;let k=null;
+ if(hoch&&z<=1.01){if(d>0){const q=S.find(s=>s[3]*h>t+v+4&&s[2]*h>t+30);if(q)k=q[0]}else{const q=[...S].reverse().find(s=>s[2]*h<t-4);if(q)k=q[0]}}
+ if(k!=null){if(!R){zeige(k)}else hin(k);const s=S.find(s=>s[0]===k);if((s[3]-s[2])*h<=v-30)sc.scrollTo({top:s[2]*h-26,behavior:"smooth"});return}
+ const p=seite+d;if(p<0||p>90)return;blatt(p,true);const q=D.seiten[p][d<0&&hoch?D.seiten[p].length-1:0][0];if(!R)zeige(q);else hin(q)}
 $("vor").onclick=()=>blaettern(-1);$("nach").onclick=()=>blaettern(1);
 $("ov").onclick=e=>{const b=e.target.closest("[data-mk]");if(b)merkAuf(+b.dataset.mk)};
 function zoomAuf(n,cx,cy){n=Math.max(1,Math.min(4,n));if(n<1.06)n=1;const r=$("pg").getBoundingClientRect(),m=sc.getBoundingClientRect(),u=(cx-r.left)/r.width,v=(cy-r.top)/r.height;z=n;mass();const g=$("pg");sc.scrollLeft=u*g.offsetWidth+g.offsetLeft-(cx-m.left);sc.scrollTop=v*g.offsetHeight+parseFloat(g.style.marginTop)-(cy-m.top)}
@@ -227,11 +256,14 @@ sc.addEventListener("touchstart",e=>{if(e.touches.length===2){e.preventDefault()
 sc.addEventListener("touchmove",e=>{if(zo&&e.touches.length===2){e.preventDefault();const [a,b]=e.touches;zoomAuf(zo.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/zo.d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}},{passive:false});
 sc.addEventListener("touchend",e=>{if(zo&&e.touches.length<2){zo=null;P=null;malen()}});
 sc.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();zoomAuf(z*(e.deltaY<0?1.08:.93),e.clientX,e.clientY);clearTimeout(malT);malT=setTimeout(malen,250)}},{passive:false});
-document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const offen=document.querySelector(".dlg:not([hidden])");if(e.key==="Escape"){if(offen)offen.hidden=true;else $("zu").click();return}
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const offen=document.querySelector(".dlg:not([hidden])");if(e.key==="Escape"){if(offen)offen.hidden=true;else if(document.body.classList.contains("frei"))frei(false);else $("zu").click();return}
  if(offen){if(offen.id==="jd"){if(/^\d$/.test(e.key))taste({z:e.key});else if(e.key==="Backspace")taste({x:1});else if(e.key==="Enter")los();else if(/^[a-z]$/i.test(e.key)){const l=D.letters.find(q=>mv(q[1])===J.m&&q[0]===e.key.toUpperCase());if(l)zuBuch(l)}else if(e.key==="+")taste({w:1});else if(e.key==="-")taste({w:-1})}return}
  if(["PageDown","ArrowRight","ArrowDown"].includes(e.key)){e.preventDefault();blaettern(1)}else if(["PageUp","ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();blaettern(-1)}else if(e.code==="Space"){e.preventDefault();$("lauf").click()}else if(/^\d$/.test(e.key)){springAuf();taste({z:e.key})}});
-let rT;addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{zeile();neuMass();malen()},100)});
+let rT;addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{zHoch();zBreit();neuMass();zMark(true);malen()},100)});
 
+// ---------- Spielmodus: ohne Leisten, am Rand tippen blättert ----------
+let spiel=false;const frei=a=>{document.body.classList.toggle("frei",a);zHoch();neuMass();malen()};
+$("sBtn").onclick=()=>{spiel=!spiel;$("sBtn").classList.toggle("on",spiel);$("sBtn").setAttribute("aria-pressed",spiel);if(spiel){frei(true);tip("Rechts tippen blättert vor, links zurück. In der Mitte tippen holt die Leisten wieder.",4500)}else tip("Spielmodus aus: Tippen wählt wieder den Takt.",2500)};
 // ---------- Springen: Takt, Buchstabe, „5 nach C“ ----------
 let J={m:1,z:"",w:0};
 function springAuf(){$("tip").hidden=true;J={m:mv(st.k),z:"",w:0};springUi();$("jd").hidden=false}
@@ -260,15 +292,15 @@ $("md").firstElementChild.onsubmit=e=>{e.preventDefault();const t=$("mIn").value
 $("mD").onclick=()=>{delete merk[mk];saveM();$("md").hidden=true;decke()};$("mX").onclick=()=>$("md").hidden=true;
 
 // ---------- Einstellungen ----------
-function optUi(){$("oH").innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" class="${n===st.n?"on":""}">${n}</button>`).join("");for(const [id,k] of [["oF","farbe"],["oZ","zeile"],["oE","eins"],["oA","ton"]]){$(id).classList.toggle("on",!!st[k]);$(id).setAttribute("aria-pressed",!!st[k])}$("oA").hidden=!A;$("oZ").hidden=!A;$("hBtn").style.color=st.farbe?"var(--acc)":"var(--mute)";$("hBtn").setAttribute("aria-pressed",st.farbe);laufUi()}
+function optUi(){$("oH").innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" class="${n===st.n?"on":""}">${n}</button>`).join("");for(const [id,k] of [["oF","farbe"],["oZ","zeile"],["oE","eins"],["oA","ton"]]){$(id).classList.toggle("on",!!st[k]);$(id).setAttribute("aria-pressed",!!st[k])}$("oA").hidden=!A;$("oZ").hidden=!A;$("zBtn").hidden=!A;$("zBtn").classList.toggle("on",st.zeile);laufUi()}
 $("opt").onclick=()=>{optUi();$("od").hidden=false};$("oX").onclick=()=>$("od").hidden=true;
 $("oH").onclick=e=>{const b=e.target.closest("[data-n]");if(b){st.n=+b.dataset.n;alles()}};
 const alles=()=>{save();optUi();decke();kopf();zeile()};
-$("oF").onclick=$("hBtn").onclick=()=>{st.farbe=!st.farbe;alles()};$("oZ").onclick=()=>{st.zeile=!st.zeile;alles()};$("oE").onclick=()=>{st.eins=!st.eins;alles()};$("oA").onclick=()=>{if(R)stopp();st.ton=!st.ton;alles()};
+$("oF").onclick=()=>{st.farbe=!st.farbe;alles()};$("oZ").onclick=$("zBtn").onclick=$("zX").onclick=()=>{st.zeile=!st.zeile;alles()};$("oE").onclick=()=>{st.eins=!st.eins;alles()};$("oA").onclick=()=>{if(R)stopp();st.ton=!st.ton;alles()};
 $("zu").onclick=()=>{stopp();if(A?.zu)A.zu(st.k);else location.href="../"};
 document.addEventListener("pointerdown",()=>A?.wach?.(),{capture:true,passive:true});
 // von der App gerufen
-window.partitur={auf(k,n,f){if(n)st.n=n;if(k&&IX.has(k))st.k=k;alles();if(f)neu(f);else if(doc)zeige(st.k,true);requestAnimationFrame(()=>{neuMass();malen()})},neu,stopp,st};
+window.partitur={auf(k,n,f){if(n)st.n=n;if(k&&IX.has(k))st.k=k;if(k)nK="";alles();if(f)neu(f);else if(doc)zeige(st.k,true);requestAnimationFrame(()=>{neuMass();malen()})},neu,stopp,st};
 if(A?.start){const s=A.start();if(s.n)st.n=s.n;if(s.k&&IX.has(s.k))st.k=s.k;optUi();kopf();if(s.f)neu(s.f);else laden()}else{optUi();kopf();laden()}
 }
 </script>

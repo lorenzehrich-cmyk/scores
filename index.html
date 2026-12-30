@@ -298,7 +298,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 30.12., 20:10 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 30.12., 20:40 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -511,7 +511,7 @@ async function loadScan(id,n){
   if(!v){noPdf[s]=true;goneNote(key,pdfLabel(id,n))}else{if(isCur(id,n))redraw();const im=await renderPdf(v.buf,id,n);setMark(key,{name:v.name||"",size:v.buf.byteLength});if(!scans[s])scans[s]=im}
  }catch(e){noPdf[s]=true;goneNote(key,pdfLabel(id,n),e)}
  loading[s]=false;if(isCur(id,n))redraw()}
-const PTG=6169821; // Größe der Brahms-Partitur aus dem Chat
+const PTG=[6169821,6158650]; // Größe der Brahms-Partitur aus dem Chat
 const horn=f=>{const h=/horn[ _\-]*([1-4])/i.exec(f.name||"");return h?+h[1]:0};
 const pieceOf=name=>/brahms/i.test(name)?"brahms1":/lady|weill/i.test(name)?"lady":/karneval|carni|dvo/i.test(name)?"karneval":null;
 const pdfPiece=f=>{const p=pieceOf(f.name||"");return p&&pieceBy(p).local?p:P.local?P.id:"lady"};
@@ -539,7 +539,7 @@ async function audioPiece(f){const n=pieceOf(f.name||"");if(n)return n;const d=a
 // Eine Auswahl für alles: MP3 und PDFs zusammen, Zuordnung nach Typ, Name und Länge
 const builtinPdf=f=>/brahms.*(klavierkonzert|piano.?concerto)|lady.?in.?the.?dark|weill.*horn/i.test((f.name||"").replace(/[_]+/g," "));
 async function takeFiles(files,forPiece){
- const pt=files.find(f=>f.size===PTG||(/partitur/i.test(f.name||"")&&/brahms/i.test(f.name||"")));if(pt){files=files.filter(f=>f!==pt);const i=PIECES.findIndex(p=>p.id==="brahms1");if(P.id!=="brahms1")showPiece(i);ptAuf(pt);if(!files.length)return}
+ const pt=files.find(f=>PTG.includes(f.size)||(/partitur/i.test(f.name||"")&&/brahms/i.test(f.name||"")));if(pt){files=files.filter(f=>f!==pt);const i=PIECES.findIndex(p=>p.id==="brahms1");if(P.id!=="brahms1")showPiece(i);ptAuf(pt);if(!files.length)return}
  const zips=files.filter(f=>/\.zip$/i.test(f.name||"")||/zip/.test(f.type||""));if(zips.length){await importPdfs(zips);files=files.filter(f=>!zips.includes(f));if(!files.length)return}
  const isPdf=f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name||"");
  const all=files.filter(isPdf),auds=files.filter(f=>!isPdf(f));
@@ -1634,9 +1634,9 @@ function ptAuf(f){if(inkOn)inkOff();cZu();tZu();mZu(1);aZu(1);aEnde();au.pause()
 $("ptBtn").onclick=()=>ptAuf();
 window.hornApp={au,start:()=>{const z=ptS||{};ptS=null;return z},audio:()=>P.id==="brahms1"&&st.pb&&hasAudio(),wach:()=>{wZeit=Date.now();wRuhe();wach()},
  zu(k){au.pause();ptF.hidden=true;window.focus();if(P.id!=="brahms1")return;if(st.pb&&hasAudio()){target=null;au.currentTime=tKey(k);ui(true)}holdUntil=0;hop(k)},
- zeile(k,n){const pt=pieceBy("brahms1").parts.find(p=>p.n===n),s=sk("brahms1",n),im=scans[s];if(!im){if(!loading[s]&&!noPdf[s])loadScan("brahms1",n).then(()=>{if(scans[s]&&ptF&&!ptF.hidden)ptF.contentWindow.partitur?.auf()});return null}
-  for(let i=0;i<pt.pages.length;i++)for(const m of pt.pages[i].m){const a=K(m[6]||1,m[4]);if(k>=a&&k<a+m[5])return {img:im[i],h:pt.pages[i].h,x0:m[0],x1:m[1],y0:m[2]*pt.pages[i].h,y1:m[3]*pt.pages[i].h}}return null},
- async suche(){if(!libLoaded)await loadLib();const x=LIB.find(e=>e.size===PTG);if(!x)return null;const b=await pdfGet(x.id);return b?new Blob([b],{type:"application/pdf"}):null}};
+ async noten(n){const L=pieceBy("brahms1").parts,j=L.findIndex(p=>p.n===n),s=sk("brahms1",n);if(!scans[s]&&!loading[s]&&!noPdf[s])loadScan("brahms1",n);for(let w=0;w<120&&!scans[s]&&loading[s];w++)await new Promise(r=>setTimeout(r,250));
+  const im=scans[s];if(!im)return null;const D=await inkGet("b:brahms1:"+j),T=TZ.brahms1?.[n];return L[j].pages.map((p,i)=>{const a=D.pages[i]||[];return{img:im[i],h:p.h,m:p.m,svg:tzItems(T,i,a).concat(a).map(svgOf).join("")}})},
+ async suche(){if(!libLoaded)await loadLib();const x=LIB.find(e=>PTG.includes(e.size));if(!x)return null;const b=await pdfGet(x.id);return b?new Blob([b],{type:"application/pdf"}):null}};
 $("optBtn").onclick=()=>{tzUi(docId());$("odlg").hidden=false};$("oClose").onclick=()=>$("odlg").hidden=true;
 $("oPb").onclick=()=>{setPb(!st.pb);$("odlg").hidden=true;tip(st.pb?"Playback ist wieder an.":"Playback ist aus. Tippen blendet die Leisten aus und wieder ein. Rechts und links am Rand blättert, oben am Rand springt es ans Ende oder an den Anfang.",7000)};
 $("oPdf").onclick=()=>{$("odlg").hidden=true;openMenu(bId())};
