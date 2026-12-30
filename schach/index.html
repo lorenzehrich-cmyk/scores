@@ -81,7 +81,7 @@ form.row.no{animation:no .3s}@keyframes no{25%{translate:-7px}75%{translate:7px}
     <div id="msg" role="status"></div>
     <form class="row" id="form"><input id="zug" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zug eintippen" placeholder="Zug, z. B. Sf3"><button class="main">Ziehen</button></form>
     <div id="pad" aria-label="Zugtastatur"></div>
-    <div id="tools"><button id="peek">Spicken</button><button id="only">Nur letzter Zug</button><button id="flip">Drehen</button><button id="prev" aria-label="Einen Zug zurückblättern">‹</button><button id="next" aria-label="Einen Zug vorblättern">›</button><button id="undo">Zurücknehmen</button><button id="tip">Tipp</button><button id="remis">Remis anbieten</button><button id="leave">Raum verlassen</button><button id="copy">Partie kopieren</button><button id="quit">Aufgeben</button></div>
+    <div id="tools"><button id="peek">Spicken</button><button id="only">Nur letzter Zug</button><button id="flip">Drehen</button><button id="prev" aria-label="Einen Zug zurückblättern">‹</button><button id="next" aria-label="Einen Zug vorblättern">›</button><button id="undo">Zurücknehmen</button><button id="tip">Tipp</button><button id="remis">Remis anbieten</button><button id="leave">Raum verlassen</button><button id="copy">Partie kopieren</button><button id="paste">Partie einfügen</button><button id="quit">Aufgeben</button></div>
     <div id="list" aria-label="Züge"></div>
   </div>
 </main>
@@ -93,8 +93,17 @@ dialog h2{font:800 28px/1.1 var(--note);margin:0 0 14px}fieldset{border:0;paddin
 dialog h3{font:700 17px/1.2 var(--note);margin:20px 0 10px}#hint{margin:0 0 10px;font-weight:700}#hint:empty{display:none}
 #rooms{display:grid;gap:6px;max-height:230px;overflow-y:auto}#rooms div{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:9px;padding:6px 6px 6px 12px}#rooms span{flex:1;line-height:1.25;overflow-wrap:anywhere}#rooms small{display:block;font-size:14px;opacity:.8}#rooms p{margin:0;opacity:.85}
 #times{display:grid;grid-template-columns:repeat(4,1fr)}#times label{line-height:1.15;padding:5px 2px}#times small{display:block;font-size:13px;font-weight:500;opacity:.8}.own{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:8px}.own label{font-weight:600;font-size:15px;display:grid;gap:3px}
+.how{margin:0 0 10px}#itext{height:auto;padding:10px 12px;resize:vertical;font:500 17px/1.4 var(--note);display:block;margin-bottom:8px}#iclip{width:100%;margin-bottom:12px}#ierr{margin:0 0 10px;font-weight:700}#ierr:empty,#iwarn:empty{display:none}
 .end{display:flex;gap:8px}.end .main{flex:1}
 </style>
+<dialog id="imp" aria-labelledby="ih"><form id="iform">
+  <h2 id="ih">Partie einfügen</h2>
+  <p class="how">Füg hier die Züge ein, z. B. die PGN von Lichess oder Chess.com. Deutsch (Sf3) oder Englisch (Nf3) geht beides.</p>
+  <textarea class="txt" id="itext" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Züge der Partie" placeholder="1. e4 e5 2. Sf3 Sc6 3. Lb5 …"></textarea>
+  <button type="button" id="iclip">Aus der Zwischenablage</button>
+  <p id="iwarn" class="how"></p><p id="ierr" role="alert"></p>
+  <div class="end"><button type="button" id="ino">Abbrechen</button><button class="main" id="iyes">Einfügen</button></div>
+</form></dialog>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog" id="setup">
   <h2 id="dh">Neues Spiel</h2>
   <fieldset><legend>Gegner</legend><div class="opt"><label><input type="radio" name="mode" value="cpu">Computer</label><label><input type="radio" name="mode" value="zwei">Zu zweit</label><label><input type="radio" name="mode" value="netz">Online</label></div></fieldset>
@@ -124,10 +133,11 @@ const ART = { // eigene Figuren, 45er-Raster
   6: '<path d="M21 3h3v3.500h3.500v3H24V15h-3V9.500h-3.500v-3H21z"/><path d="M22.500 18c-3.500-5-15-4-15 4 0 5 4 7.500 6 12h18c2-4.500 6-7 6-12 0-8-11.500-9-15-4z"/><path class="l" d="M22.500 18v11"/><path d="M11 34h23v5H11z"/>' };
 const pic = p => `<svg viewBox="0 0 45 42" class="p ${p > 0 ? "W" : "B"}" aria-hidden="true">${ART[Math.abs(p)]}</svg>`;
 const NAME = ["", "Bauer", "Springer", "Läufer", "Turm", "Dame", "König"], SIDE = { w: "Weiß", b: "Schwarz" };
-let st = { moves: [], mode: "cpu", level: 2, want: "w", me: "w", auto: false, flip: false, blind: false, only: false, peeks: 0, quit: "", time: "0", own: "7+3", tc: null, left: null };
+let st = { moves: [], mode: "cpu", level: 2, want: "w", me: "w", auto: false, flip: false, blind: false, only: false, peeks: 0, quit: "", time: "0", own: "7+3", tc: null, left: null, study: null };
 let g, sans, view = null, sel = -1, peek = false, busy = 0, note = null, tipM = 0, start0 = new Chess.Game();
 const turn = () => g.white ? "w" : "b", over = () => st.quit === "tr" ? { why: "Zeit abgelaufen, trotzdem Remis (zu wenig Material)" } : st.quit[0] === "t" ? { why: "Zeit abgelaufen", winner: st.quit === "tw" ? "b" : "w" } : st.quit === "r" ? { why: "Remis vereinbart" } : st.quit ? { why: `${SIDE[st.quit]} gibt auf`, winner: st.quit === "w" ? "b" : "w" } : g.result();
-const myTurn = () => !over() && (st.mode === "zwei" || turn() === st.me && (st.mode === "cpu" || !!net?.you && net.full)), hiddenNow = () => st.blind && !over();
+// st.study = {w, b}: eine eingefügte Partie wird nur durchgeklickt, bis man irgendwo weiterspielt
+const myTurn = () => !over() && !st.study && (st.mode === "zwei" || turn() === st.me && (st.mode === "cpu" || !!net?.you && net.full)), hiddenNow = () => st.blind && !over() && !st.study;
 let net = null, home = null; // laufender Online-Raum, und das Spiel, das solange pausiert
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const mem = { get: k => { try { return localStorage.getItem("blindschach-" + k) || ""; } catch { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem("blindschach-" + k, v) : localStorage.removeItem("blindschach-" + k); } catch {} } };
@@ -147,7 +157,7 @@ function showClock() { if (!st.tc || !st.left) return; const run = running(); fo
 // Lokal pausiert die Uhr, solange die Seite im Hintergrund oder „Neues Spiel“ offen ist. Online zählt der Server.
 function tick() { const now = Date.now(), d = Math.min(1500, now - seen); seen = now;
   if (running()) { const c = turn(); if (net) { if (!rest(c) && now > (net.flagged || 0)) { net.flagged = now + 1500; net.link.send({ type: "flag" }); } }
-    else if (!document.hidden && !$("dlg").open) { st.left[c] -= d; if (st.left[c] <= 0) { st.left[c] = 0; waiting = null; note = null; sel = -1; st.quit = g.canWin(c === "b") ? "t" + c : "tr"; save(); draw(); } } }
+    else if (!document.hidden && !$("dlg").open && !$("imp").open) { st.left[c] -= d; if (st.left[c] <= 0) { st.left[c] = 0; waiting = null; note = null; sel = -1; st.quit = g.canWin(c === "b") ? "t" + c : "tr"; save(); draw(); } } }
   showClock(); }
 setInterval(tick, 100); addEventListener("pagehide", () => { if (st.tc) save(); });
 function punch() { if (!st.tc || !st.left) return; const c = turn(), now = Date.now(); if (running()) { if (net) st.left[c] = rest(c); st.left[c] += st.tc.i * 1000; } if (net) net.t0 = now; }
@@ -185,13 +195,14 @@ function draw(slide) {
   const cnt = {}; for (let q = 0; q < 128; q++) if (!(q & 136) && h.b[q]) cnt[h.b[q]] = (cnt[h.b[q]] || 0) + 1;
   const V = [0, 1, 3, 3, 5, 9], FULL = [0, 8, 2, 2, 2, 1], sum = w => V.reduce((a, v, t) => a + v * (cnt[t * w] || 0), 0), diff = sum(1) - sum(-1);
   const strip = c => { const w = c === "w" ? 1 : -1, lost = [1, 2, 3, 4, 5].flatMap(t => Array(Math.max(0, FULL[t] - (cnt[-t * w] || 0))).fill(-t * w)), d = diff * w;
-    return `<b class="${c}"></b><span>${net ? seat(c) : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Du" : "Computer, Stufe " + st.level}</span>${veil ? "" : `<div class="took">${lost.map(pic).join("")}${d > 0 ? `<i>+${d}</i>` : ""}</div>`}${st.tc ? `<span class="clk" id="clk-${c}"></span>` : ""}`; };
+    return `<b class="${c}"></b><span>${net ? seat(c) : st.study ? esc(st.study[c] || SIDE[c]) : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Du" : "Computer, Stufe " + st.level}</span>${veil ? "" : `<div class="took">${lost.map(pic).join("")}${d > 0 ? `<i>+${d}</i>` : ""}</div>`}${st.tc ? `<span class="clk" id="clk-${c}"></span>` : ""}`; };
   $("top").innerHTML = strip(black ? "w" : "b"); $("bot").innerHTML = strip(black ? "b" : "w"); showClock();
   // Knöpfe
   $("see").setAttribute("aria-pressed", !st.blind); $("blind").setAttribute("aria-pressed", st.blind);
   $("peek").hidden = $("only").hidden = !veil; $("flip").hidden = $("prev").hidden = $("next").hidden = veil; $("only").textContent = st.only ? "Alle Züge" : "Nur letzter Zug";
   $("prev").disabled = !n; $("next").disabled = view === null; $("undo").disabled = !k || !!st.quit; $("tip").hidden = $("quit").hidden = !!end; $("tip").disabled = !myTurn(); $("quit").disabled = !k; $("copy").hidden = !k || veil; $("form").hidden = $("pad").hidden = !!end;
   $("undo").hidden = !!net; if (net) { $("tip").hidden = true; $("quit").hidden = $("remis").hidden = !!end || !net.you || !net.full; $("form").hidden = $("form").hidden || !net.you || !net.full; $("pad").hidden = $("form").hidden; $("remis").disabled = !!net.offer || !k; } else $("remis").hidden = true;
+  if (st.study) $("undo").hidden = $("tip").hidden = $("quit").hidden = $("form").hidden = $("pad").hidden = true; $("paste").hidden = !!net || veil;
   $("leave").hidden = !net || !net.full && !!net.you; document.title = net && myTurn() ? "● Du bist dran" : "Blindschach";
   if (!veil && !end && !$("form").hidden) $("pad").hidden = document.activeElement !== $("zug") && !$("zug").value;
   say(end);
@@ -199,6 +210,12 @@ function draw(slide) {
 function say(end) {
   const m = $("msg"); m.textContent = "";
   const add = (t, f, cls) => { const b = document.createElement("button"); b.textContent = t; b.type = "button"; b.className = cls || ""; b.onclick = f; m.append(b); };
+  if (st.study) {
+    const n = view ?? st.moves.length, last = n === st.moves.length;
+    if (note?.go) { m.append("Weiterspielen:"); add("Als Weiß gegen Computer", () => resume("cpu", "w")); add("Als Schwarz gegen Computer", () => resume("cpu", "b")); add("Zu zweit", () => resume("zwei", "w")); return add("Abbrechen", () => { note = null; draw(); }); }
+    m.append(!n ? "Eingefügte Partie, mit › durchklicken" : last && end ? end.why + (end.winner ? `, ${SIDE[end.winner]} gewinnt.` : ".") : last ? "Ende der eingefügten Partie" : `Stellung nach ${Math.ceil(n / 2)}.${n % 2 ? "" : ".."} ${sans[n - 1]}`);
+    if (!(last && end)) add("Ab hier weiterspielen", () => { note = { go: true }; draw(); }, "main"); return;
+  }
   if (view !== null) { m.append(`Stellung nach Zug ${Math.ceil(view / 2)}`); return add("Zurück zum Spiel", () => { view = null; draw(); }); }
   if (net) {
     const o = net.you === "w" ? "b" : "w", foe = net.names[o];
@@ -262,14 +279,14 @@ $("pad").addEventListener("pointerdown", e => e.preventDefault());
 $("pad").onclick = e => { const k = e.target.dataset.k; if (!k) return; const z = $("zug"); if (z.selectionEnd > z.selectionStart) z.value = ""; z.value = k === "⌫" ? z.value.slice(0, -1) : k === "0-0" && z.value === "0-0" ? "0-0-0" : z.value + k; if (note) { note = null; say(over()); } };
 $("form").onsubmit = e => { e.preventDefault(); submit(); };
 $("zug").onfocus = () => { if (!over()) $("pad").hidden = false; }; $("zug").oninput = () => { if (note) { note = null; say(over()); } };
-addEventListener("keydown", e => { if ($("dlg").open || e.ctrlKey || e.metaKey || e.altKey) return; const inField = e.target === $("zug");
+addEventListener("keydown", e => { if ($("dlg").open || $("imp").open || e.ctrlKey || e.metaKey || e.altKey) return; const inField = e.target === $("zug");
   if (!hiddenNow() && !$("zug").value && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); return step(e.key === "ArrowLeft" ? -1 : 1); }
   if (!inField && !over() && /^[a-hkdtlsnrqox0-8]$/i.test(e.key)) $("zug").focus(); });
 
 // ---------- Knöpfe ----------
-function step(d) { const n = (view ?? st.moves.length) + d; if (n < 0 || n > st.moves.length) return; view = n === st.moves.length ? null : n; sel = -1; draw(); }
+function step(d) { const n = (view ?? st.moves.length) + d; if (n < 0 || n > st.moves.length) return; if (st.study) note = null; view = n === st.moves.length ? null : n; sel = -1; draw(); }
 $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
-$("list").onclick = e => { const i = +e.target.dataset.i; if (!i || hiddenNow()) return; view = i === st.moves.length ? null : i; sel = -1; draw(); };
+$("list").onclick = e => { const i = +e.target.dataset.i; if (!i || hiddenNow()) return; if (st.study) note = null; view = i === st.moves.length ? null : i; sel = -1; draw(); };
 const setBlind = b => { st.blind = b; sel = -1; view = null; note = null; peek = false; save(); draw(); if (b && matchMedia("(pointer:fine)").matches) $("zug").focus(); };
 $("see").onclick = () => setBlind(false); $("blind").onclick = () => setBlind(true);
 $("only").onclick = () => { st.only = !st.only; save(); draw(); };
@@ -281,11 +298,41 @@ $("undo").onclick = () => { waiting = null; const cut = st.mode === "cpu" && tur
 $("tip").onclick = () => { if (!myTurn()) return; view = null; note = { text: "Ich überlege …" }; draw(); const n = st.moves.length; ask(5, u => { if (st.moves.length !== n || over()) return; tipM = g.byUci(u); note = { text: "Tipp: " + g.san(tipM) }; draw(); }); };
 let sure = 0; $("quit").onclick = () => { if (Date.now() > sure) { sure = Date.now() + 3000; $("quit").textContent = "Wirklich?"; setTimeout(() => { sure = 0; $("quit").textContent = "Aufgeben"; }, 3000); return; } sure = 0; $("quit").textContent = "Aufgeben"; waiting = null; note = null; if (net) return net.link.send({ type: "quit" }); st.quit = st.mode === "cpu" ? st.me : turn(); save(); draw(); };
 $("copy").onclick = async () => { const h = new Chess.Game(), e = over(), r = !e ? "*" : e.winner === "w" ? "1-0" : e.winner === "b" ? "0-1" : "1/2-1/2", d = new Date(), p = x => String(x).padStart(2, "0"); let t = "";
-  const who = c => net ? net.names[c].replace(/["\\]/g, "") : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Ich" : "Computer Stufe " + st.level;
+  const who = c => net ? net.names[c].replace(/["\\]/g, "") : st.study ? (st.study[c] || SIDE[c]).replace(/["\\]/g, "") : st.mode === "zwei" ? SIDE[c] : c === st.me ? "Ich" : "Computer Stufe " + st.level;
   st.moves.forEach((u, i) => { const m = h.byUci(u); t += (i % 2 ? "" : `${i / 2 + 1}. `) + h.san(m, Chess.ENG) + " "; h.make(m); });
   const pgn = `[Event "Blindschach"]\n[Date "${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}"]\n[White "${who("w")}"]\n[Black "${who("b")}"]\n[Result "${r}"]${st.tc ? `\n[TimeControl "${st.tc.b}+${st.tc.i}"]` : ""}\n\n${t}${r}`;
   let ok = true; try { await navigator.clipboard.writeText(pgn); } catch { ok = false; } $("copy").textContent = ok ? "Kopiert" : "Ging nicht"; setTimeout(() => $("copy").textContent = "Partie kopieren", 1600); };
-function fresh() { waiting = null; st.moves = []; st.peeks = 0; st.quit = ""; st.flip = false; st.tc = tcOf(st.time === "own" ? st.own.replace(/^\d+/, x => x * 60) : st.time); st.left = full(st.tc); seen = Date.now(); st.me = st.want === "z" ? (Math.random() < .5 ? "w" : "b") : st.want; sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); think(); }
+function resume(mode, me) { st.moves = st.moves.slice(0, view ?? st.moves.length); Object.assign(st, { study: null, mode, me, auto: false, flip: false, peeks: 0, quit: "", tc: null, left: null }); waiting = null; sel = -1; view = null; note = null; tipM = 0; rebuild(); save(); draw(); think(); }
+// ---------- Partie einfügen ----------
+// Streng nach Groß- und Kleinschreibung, denn in fremden Partien ist „Bxc6“ ein Läufer und „bxc6“ ein Bauer.
+const PIECE = { K: 6, D: 5, Q: 5, T: 4, R: 4, L: 3, B: 3, S: 2, N: 2 }, FIG = { "♔": "K", "♚": "K", "♕": "D", "♛": "D", "♖": "T", "♜": "T", "♗": "L", "♝": "L", "♘": "S", "♞": "S", "♙": "", "♟": "" };
+function findMove(h, t) { const L = h.legal(), c = t.replace(/[+#!?]/g, "").replace(/[–—]/g, "-");
+  if (/^[0oO](-?[0oO]){1,2}$/.test(c)) { const long = c.replace(/-/g, "").length === 3; return L.filter(m => Chess.kind(m) === 2 && (Chess.to(m) < Chess.from(m)) === long); }
+  const x = /^([KDQTRLBSN]?)([a-h]?)([1-8]?)([a-h][1-8])([DQTRLBSN]?)$/i.exec(c.replace(/[-x:=()]/g, "")) , y = x && /^[a-h]?[1-8]?[a-h][1-8]/.test(c.replace(/[-x:=()]/g, "")) ? /^()([a-h]?)([1-8]?)([a-h][1-8])([DQTRLBSNdqtrlbsn]?)$/.exec(c.replace(/[-x:=()]/g, "")) : x;
+  if (!y) return []; const [, p, f, r, z, q] = y, any = !p && f && r;
+  return L.filter(m => { const a = Chess.sqName(Chess.from(m)), pm = Chess.promo(m); return Chess.sqName(Chess.to(m)) === z && (!f || a[0] === f) && (!r || a[1] === r) && (any || Math.abs(h.b[Chess.from(m)]) === (p ? PIECE[p] : 1)) && (pm ? pm === PIECE[q.toUpperCase()] : !q); }); }
+function parseGame(text) {
+  const head = k => { const v = new RegExp(`\\[${k}\\s+"([^"]*)"`).exec(text)?.[1].trim().slice(0, 24) || ""; return /^\?*$/.test(v) ? "" : v; };
+  if (/\[FEN\s+"/.test(text) && !text.includes(Chess.START)) return { moves: [], error: "Die Partie beginnt nicht mit der Grundstellung. Das geht hier noch nicht." };
+  let t = text.replace(/[♔-♟]\uFE0E?/g, c => FIG[c[0]]).replace(/^\s*\[[^\]\n]*\]\s*$/gm, " ").replace(/\{[^}]*\}/g, " ").replace(/;[^\n]*/g, " ");
+  for (let o; o !== t;) { o = t; t = t.replace(/\([^()]*\)/g, " "); }
+  const h = new Chess.Game(), moves = [];
+  for (let w of t.replace(/\$\d+/g, " ").replace(/(^|\s)\d+\s*\.+/g, " ").split(/\s+/)) {
+    if (!w || /^(e\.?p\.?|[.…]+|[+#!?=]+|\d+)$/.test(w)) continue;
+    if (/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(w)) { if (moves.length) break; continue; }
+    const hit = findMove(h, w), nr = `${(moves.length >> 1) + 1}.${moves.length % 2 ? ".." : ""} ${w.slice(0, 20)}`;
+    if (hit.length !== 1) return { moves, names: { w: head("White"), b: head("Black") }, error: moves.length ? `${nr} ${hit.length ? "ist nicht eindeutig" : "geht in der Stellung nicht"}.` : /^https?:/.test(w) ? "Ein Link reicht nicht, kopier die Züge selbst (PGN)." : "Das sind keine Schachzüge, die ich lesen kann." };
+    moves.push(h.uci(hit[0])); h.make(hit[0]);
+  }
+  return { moves, names: { w: head("White"), b: head("Black") }, error: moves.length ? "" : "Da stehen noch keine Züge drin." };
+}
+let part = false; const partial = on => { part = on; $("iyes").textContent = on ? "Bis dahin einfügen" : "Einfügen"; };
+$("paste").onclick = () => { $("itext").value = ""; $("ierr").textContent = ""; partial(false); $("iwarn").textContent = st.moves.length && !over() && !st.study ? "Deine laufende Partie wird dabei ersetzt." : ""; $("imp").showModal(); $("itext").focus(); };
+$("ino").onclick = () => $("imp").close(); $("itext").oninput = () => { $("ierr").textContent = ""; partial(false); };
+$("iclip").onclick = async () => { try { $("itext").value = await navigator.clipboard.readText(); $("ierr").textContent = ""; partial(false); } catch { $("ierr").textContent = "Das darf die Seite nicht. Halt das Textfeld gedrückt und wähl „Einfügen“."; } };
+$("iform").onsubmit = e => { e.preventDefault(); const d = parseGame($("itext").value); if (d.error && !(part && d.moves.length)) { $("ierr").textContent = d.error; return partial(d.moves.length > 0); }
+  $("imp").close(); waiting = null; Object.assign(st, { moves: d.moves, study: d.names, mode: "zwei", me: "w", auto: false, flip: false, peeks: 0, quit: "", tc: null, left: null }); sel = -1; view = 0; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); };
+function fresh() { waiting = null; st.study = null; st.moves = []; st.peeks = 0; st.quit = ""; st.flip = false; st.tc = tcOf(st.time === "own" ? st.own.replace(/^\d+/, x => x * 60) : st.time); st.left = full(st.tc); seen = Date.now(); st.me = st.want === "z" ? (Math.random() < .5 ? "w" : "b") : st.want; sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild(); save(); draw(); think(); }
 $("lv").innerHTML = [1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="level" value="${i}">${i}</label>`).join("");
 $("times").innerHTML = TIMES.map(([v, a, b]) => `<label><input type="radio" name="time" value="${v}"><span>${a}${b && `<small>${b}</small>`}</span></label>`).join("");
 const F = $("setup"), ownShow = () => $("own").hidden = F.time.value !== "own"; let lobby = null, rooms = null;
@@ -330,7 +377,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) link
 
 function enterNet(code, create) {
   if (net) dropNet(); else home = st; waiting = null;
-  st = { ...home, mode: "netz", moves: [], me: "w", auto: false, flip: false, peeks: 0, quit: "", tc: create?.tc || null, left: full(create?.tc) };
+  st = { ...home, study: null, mode: "netz", moves: [], me: "w", auto: false, flip: false, peeks: 0, quit: "", tc: create?.tc || null, left: full(create?.tc) };
   const n = net = { code, create, you: null, full: false, names: { w: "", b: "" }, online: {}, again: [], offer: "", round: 0, sent: 0, t0: Date.now() };
   sel = -1; view = null; note = null; tipM = 0; $("zug").value = ""; rebuild();
   n.link = connect(code, o => { o.send({ type: "join", token, name: mem.get("name"), code, ...(n.create && { create: true, ...n.create }) }); }, d => { if (net === n) d.type === "state" ? gotState(d) : gotError(d); }, () => { if (net === n && n.link) draw(); });
