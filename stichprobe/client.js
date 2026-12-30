@@ -47,14 +47,17 @@ const glyph = (s) => svg(T().suits[s][0]);
 const backCard = () => `<div class="back">${T().back ? svg(T().back) : ""}</div>`;
 
 // ── Verbindung ──────────────────────────────────────────────────────────
-let room = null, ws = null, view = null, online = [], waitedAt = 0, notice = "", up = false;
+// Die Seite liegt auch auf GitHub Pages, der Spielserver ist aber immer derselbe.
+const HERE = /(^|\.)higgsfield\.app$|^localhost$/.test(location.hostname);
+const SERVER = HERE ? `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}` : "wss://stichprobe.higgsfield.app";
+const pageUrl = (code) => location.pathname + (code ? "?r=" + code : "");
+let room = null, ws = null, view = null, online = [], waitedAt = 0, hostAwaySince = 0, notice = "", up = false;
 let creating = false, retry = 0, retryTimer = 0, pongAt = 0, picked = null, busy = false;
-let oldServer = false;
 let shown = 0, shownRound = -1, stepTimer = 0, settled = true, dealing = false, lastStep = 0;
 const LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ";
 const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => LETTERS[n % LETTERS.length]).join("");
 const cleanCode = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
-const link = () => `${location.origin}${location.pathname}?r=${room}`;
+const link = () => location.origin + pageUrl(room);
 const myName = () => (store.get("sp-name") ?? "").trim();
 const send = (m) => ws?.readyState === 1 && (ws.send(JSON.stringify(m)), true);
 function act(action) {
@@ -69,7 +72,7 @@ function connect() {
   const old = ws;
   ws = null;
   try { old?.close(); } catch { /* egal */ }
-  const s = new WebSocket(`wss://stichprobe.higgsfield.app/ws/${room}`);
+  const s = new WebSocket(`${SERVER}/ws/${room}`);
   ws = s;
   pongAt = Date.now();
   s.onopen = () => s === ws && send({ type: "join", token, name: myName(), create: creating });
@@ -106,26 +109,21 @@ function receive(m) {
   busy = false;
   if (m.type === "error") {
     if (m.code === "taken") { room = newCode(); return connect(); }
-    if (m.code === "missing" || m.code === "full" || m.code === "name") {
-      if (m.code === "missing") forget(room);
+    if (["missing", "closed", "full", "name"].includes(m.code)) {
+      if (m.code === "missing" || m.code === "closed") forget(room);
       const back = m.code === "name" ? room : null;
-      return goHome(m.code === "missing" ? `Den Raum ${room} gibt es nicht. Stimmt der Code?` : m.error, back);
+      return goHome(m.code === "closed" && isAdmin() ? "Der Raum ist geschlossen." : m.code === "missing" ? `Den Raum ${room} gibt es nicht oder er wurde geschlossen.` : m.error, back);
     }
     return toast(m.error);
   }
   const before = view;
   view = m.view;
-  // Der ältere Server kennt die neuen Regeln noch nicht: fehlende Felder ergänzen.
-  oldServer = view.waiting === undefined;
-  if (oldServer) {
-    const n = view.players.length, max = Math.min(20, Math.floor(60 / Math.max(2, n)));
-    view = { order: "up", secret: false, minus: true, specials: 4, trumpOn: true, max, ...view, cards: view.round, waiting: view.turn ? [view.turn] : [], players: view.players.map((p) => ({ ...p, said: p.bid !== null })) };
-  }
   online = m.online;
   waitedAt = Date.now() - m.waited;
+  hostAwaySince = m.hostAway ? Date.now() - m.hostAway : 0;
   up = true; retry = 0; creating = false;
   if (!before) {
-    history.replaceState(null, "", location.pathname + "?r=" + room);
+    history.replaceState(null, "", pageUrl(room));
     if (view.you) remember(room);
   }
   if (!view.hand.includes(picked)) picked = null;
@@ -142,6 +140,9 @@ function receive(m) {
   const named = before && !fresh && before.trump === null && view.trump !== null;
   pump();
   if (named) popTrump();
+  if (before && before.phase !== "over" && view.phase === "over" && settled) party();
+  if (before?.you && before.host !== view.host && view.host === view.you) toast("Du bist jetzt Admin");
+  if (before && !before.last && view.last && !isAdmin()) toast("Das ist die letzte Runde");
   if (sheetFn && sheet.open) sheetFn();
   if (mine() && before && !before.waiting.includes(view.you) && pref.buzz) { try { navigator.vibrate?.(60); } catch { /* egal */ } }
   document.title = mine() ? "Du bist dran! – Stichprobe" : "Stichprobe";
@@ -343,7 +344,7 @@ function goHome(msg = "", code = null) {
   clearTimeout(retryTimer); clearTimeout(stepTimer);
   clearFly(); dealing = false; sheetFn = null; handAt.clear();
   try { old?.close(); } catch { /* egal */ }
-  history.replaceState(null, "", location.pathname + (code ? "?r=" + code : ""));
+  history.replaceState(null, "", pageUrl(code));
   document.title = "Stichprobe";
   if (sheet.open) sheet.close();
   render();
@@ -440,6 +441,8 @@ function home(code) {
   <button class="text" data-do="rules">So geht’s</button></div>`;
 }
 const isOn = (p) => p.bot || online.includes(p.id);
+const isAdmin = () => !!view?.you && view.you === view.host;
+const canTakeOver = () => view.you && !isAdmin() && hostAwaySince && Date.now() - hostAwaySince >= 5 * 60000;
 const lead = () => view.you && (view.you === view.host || !online.includes(view.host));
 const ORDER = { up: "1, 2, 3 …", down: "… 3, 2, 1", updown: "rauf und runter" };
 const ruleText = () => [
@@ -453,17 +456,18 @@ function lobby() {
   const n = view.players.length, l = lead();
   return `<div class="paper code"><div class="scene">${T().scene}</div><p>Raumcode</p><div class="num">${esc(room)}</div><button data-do="share">Link teilen</button></div>
   <div class="body"><section><div class="row" style="margin-bottom:8px"><h2>${n} von 6 dabei</h2>${l && n < 6 ? '<button data-do="bot">+ Computer</button>' : ""}</div>
-  <ul class="list">${view.players.map((p) => `<li><i class="dot ${isOn(p) ? "" : "off"}"></i><span>${esc(p.name)}${p.id === view.you ? " (du)" : ""}</span><em>${p.bot ? "Computer" : p.id === view.host ? "Gastgeber" : ""}</em>${l && p.id !== view.you ? `<button class="text" data-do="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">weg</button>` : ""}</li>`).join("")}</ul></section>
+  <ul class="list">${view.players.map((p) => `<li><i class="dot ${isOn(p) ? "" : "off"}"></i><span>${esc(p.name)}${p.id === view.you ? " (du)" : ""}</span><em>${p.bot ? "Computer" : p.id === view.host ? "Admin" : ""}</em>${l && p.id !== view.you ? `<button class="text" data-do="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">weg</button>` : ""}</li>`).join("")}</ul></section>
   <button class="rulesline" data-do="options"><span>Spieleinstellungen<small>${ruleText()}</small></span><span>${l ? "Ändern" : "Ansehen"}</span></button>
   <button class="rulesline" data-do="look"><span>Design und Bedienung<small>${T().label}, nur auf deinem Handy</small></span><span>Ändern</span></button></div>
   <div class="foot">${l ? `<button class="main wide" data-do="start" ${n < 2 ? "disabled" : ""}>${n < 2 ? "Warte auf Mitspieler" : "Los geht’s"}</button>` : `<p style="margin:0;text-align:center;font-weight:600">${esc(view.players.find((p) => p.id === view.host)?.name)} startet das Spiel</p>`}
-  <div class="btns"><button class="text" data-do="rules">So geht’s</button><button class="text" data-do="leave">Raum verlassen</button></div></div>`;
+  <div class="btns"><button class="text" data-do="rules">So geht’s</button>${isAdmin() ? '<button class="text" data-do="askclose">Raum schließen</button>' : '<button class="text" data-do="leave">Raum verlassen</button>'}</div></div>`;
 }
 
 function top() {
   const t = view.trump, open = view.phase === "trump";
-  return `<div class="top"><div class="num">Runde ${view.round}<span style="opacity:.6"> / ${view.total}</span></div>
-  ${dealing ? "" : `<div class="trump ${t === null ? "" : "s" + t}">${t === null ? (open ? "Trumpf ?" : "Kein Trumpf") : `${glyph(t)}Trumpf ${SUITS[t]}`}</div>`}<button class="icon" data-do="menu" aria-label="Menü">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button></div>`;
+  const done = view.history.length;
+  return `<div class="top"><div class="num">${view.phase === "over" && settled ? `Endstand<span style="opacity:.6"> nach ${done} ${done === 1 ? "Runde" : "Runden"}</span>` : `Runde ${view.round}<span style="opacity:.6"> / ${view.total}</span>`}</div>
+  ${dealing || (view.phase === "over" && settled) ? "" : `<div class="trump ${t === null ? "" : "s" + t}">${t === null ? (open ? "Trumpf ?" : "Kein Trumpf") : `${glyph(t)}Trumpf ${SUITS[t]}`}</div>`}<button class="icon" data-do="menu" aria-label="Menü">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button></div>`;
 }
 function chips(live) {
   const n = view.players.length, done = Math.floor(shown / n), first = view.trickNo - view.lastTricks.length;
@@ -504,7 +508,7 @@ const waited = () => { const m = Math.floor((Date.now() - waitedAt) / 60000); re
 function action(live, over) {
   const me = who(view.you);
   if (view.phase === "over") return over ? '<button class="main" data-do="again">Nochmal spielen</button>' : "";
-  if (view.phase === "round") return over ? `<button class="main" data-do="next">Runde ${view.round + 1} geben</button>` : "";
+  if (view.phase === "round") return over ? `<div class="btns"><button class="main" data-do="next">Runde ${view.round + 1} geben</button>${isAdmin() ? '<button data-do="askfinish">Hier aufhören</button>' : ""}</div>` : "";
   if (dealing) return "<p><small>Antippen zum Überspringen</small></p>";
   if (me.auto) return '<p>Deine Vertretung spielt gerade für dich</p><button class="main" data-do="back">Ich bin wieder da</button>';
   if (!live) return "";
@@ -545,21 +549,37 @@ function rules() {
   <h3>Sonderkarten</h3><div class="cards">${card(52)}${card(56)}</div><p><strong>${T().top[0]}:</strong> gewinnt immer. Liegen mehrere, zählt der erste. Eröffnet er den Stich, dürfen alle spielen, was sie wollen.</p><p><strong>${T().low[0]}:</strong> gewinnt nie. Nur wenn alle so eine Karte legen, gehört der Stich der ersten.</p><p>Je nach Design heißen die beiden anders, sie können aber immer dasselbe.</p>
   <h3>Trumpf</h3><p>Nach dem Geben wird eine Karte aufgedeckt. Ihre Farbe ist Trumpf. Kommt „${T().top[0]}“, wählt der Geber die Farbe. Bei „${T().low[0]}“ gibt es keinen Trumpf, in der letzten Runde mit allen Karten auch nicht.</p>
   <h3>Punkte</h3><p>Genau getroffen: 20 Punkte plus 10 pro Stich. Daneben: 10 Minuspunkte für jeden Stich Unterschied.</p>
+  <h3>Admin</h3><p>Wer den Raum öffnet, ist Admin. Der Admin stellt das Spiel ein, kann es jederzeit beenden und den Raum schließen. Ist er länger als 5 Minuten weg, kann im Menü jemand anderes übernehmen.</p>
   <h3>Wenn die Probe weitergeht</h3><p>Einfach Handy weg. Der Stand bleibt 30 Tage gespeichert, mit demselben Link bist du wieder drin. Für Abwesende kann eine Vertretung einspringen.</p>${closeBtn}`);
 }
 function scores() {
   const ps = view.players;
   openSheet(`<h2>Punkteblock</h2>${view.history.length ? `<div class="tablewrap"><table class="score"><tr><th></th>${ps.map((p) => `<th>${esc(p.name)}</th>`).join("")}</tr>${view.history.map((r, i) => `<tr><td>${i + 1}</td>${ps.map((p) => `<td><span class="${r[p.id].pts > 0 ? "plus" : "minus"}">${r[p.id].sum}</span><br><small>${r[p.id].won}/${r[p.id].bid}</small></td>`).join("")}</tr>`).join("")}<tr><td>Σ</td>${ps.map((p) => `<td>${view.history.at(-1)[p.id].sum}</td>`).join("")}</tr></table></div><p style="margin-top:10px">Klein darunter: gemachte / angesagte Stiche.</p>` : "<p>Nach der ersten Runde stehen hier die Punkte.</p>"}${closeBtn}`);
 }
+const running = () => !["lobby", "over"].includes(view.phase);
 function menu() {
-  const me = who(view.you), can = me && !me.auto && view.phase !== "over";
-  openSheet(`<h2>Raum ${esc(room)}</h2><div class="stack"><button data-do="scores">Punkteblock</button>${view.phase !== "lobby" && view.lastTricks.length ? '<button data-do="last">Letzter Stich</button>' : ""}<button data-do="look">Design und Bedienung</button><button data-do="options">Spieleinstellungen</button><button data-do="rules">So geht’s</button><button data-do="share">Link teilen</button>${can ? '<button data-do="subme">Ich muss spielen, Vertretung übernimmt</button>' : ""}<button data-do="home">Zur Startseite (Platz bleibt)</button>${closeBtn.replace('class="wide"', 'class="main"')}</div>`);
+  const me = who(view.you), can = me && !me.auto && running(), admin = who(view.host);
+  openSheet(`<h2>Raum ${esc(room)}</h2><p>Admin: <strong>${isAdmin() ? "du" : esc(admin?.name ?? "niemand")}</strong></p>
+  <div class="stack"><button data-do="scores">Punkteblock</button>${view.phase !== "lobby" && view.lastTricks.length ? '<button data-do="last">Letzter Stich</button>' : ""}<div class="pair2"><button data-do="look">Design</button><button data-do="options">Einstellungen</button><button data-do="rules">So geht’s</button><button data-do="share">Link teilen</button></div>${can ? '<button data-do="subme">Ich muss spielen, Vertretung übernimmt</button>' : ""}<button data-do="home">Zur Startseite (Platz bleibt)</button></div>
+  ${isAdmin() ? `<h3>Nur für dich als Admin</h3><div class="stack">${["trump", "bid", "play"].includes(view.phase) && (view.last || view.round < view.total) ? sw("lastround", "", view.last, "Nach dieser Runde Schluss", "Danach kommt gleich der Endstand") : ""}${running() ? '<button data-do="askfinish">Spiel jetzt beenden</button>' : ""}<button data-do="askclose">Raum schließen</button></div><p style="margin-top:8px">Admin abgeben: im Spiel oben auf einen Namen tippen.</p>` : canTakeOver() ? `<div class="stack" style="margin-top:8px"><button data-do="takeover">${esc(admin?.name)} ist weg, ich werde Admin</button></div>` : ""}
+  <div class="stack" style="margin-top:8px"><button class="main" data-do="close">Zurück zum Spiel</button></div>`);
+  sheetFn = menu;
 }
+/** Rückfrage vor allem, was man nicht zurücknehmen kann. */
+function ask(title, text, yes, action) {
+  openSheet(`<h2>${title}</h2><p>${text}</p><div class="stack"><button class="main" data-do="${action}">${yes}</button><button data-do="close">Abbrechen</button></div>`);
+  sheetFn = null;
+}
+const askFinish = () => {
+  const n = view.history.length;
+  ask("Spiel beenden?", !n ? "Es ist noch keine Runde fertig, deshalb geht es ohne Wertung zurück in den Raum." : `Ihr seht dann den Endstand nach ${n === 1 ? "einer Runde" : `${n} Runden`}.${view.phase === "round" ? "" : ` Die angefangene Runde ${view.round} zählt nicht.`}`, "Spiel beenden", "finish");
+};
+const askClose = () => ask("Raum schließen?", "Alle fliegen raus und der Spielstand ist weg. Das lässt sich nicht rückgängig machen.", "Raum schließen", "closeroom");
 function player(id) {
   const p = who(id);
   if (!p) return;
   const away = !isOn(p) && !p.auto && view.you && p.id !== view.you && !["round", "over"].includes(view.phase);
-  openSheet(`<h2>${esc(p.name)}</h2><p>${p.score} Punkte. ${p.bid === null ? "Noch keine Ansage." : `Angesagt: ${p.bid}, gemacht: ${p.won}.`} ${p.bot ? "Spielt als Computer." : p.auto ? "Wird gerade vertreten." : isOn(p) ? "Ist gerade da." : "Ist gerade nicht da."}</p><div class="stack">${away ? `<button data-do="sub" data-id="${esc(id)}">Vertretung spielen lassen</button>` : ""}${closeBtn}</div>`);
+  openSheet(`<h2>${esc(p.name)}</h2><p>${p.score} Punkte. ${p.bid === null ? "Noch keine Ansage." : `Angesagt: ${p.bid}, gemacht: ${p.won}.`} ${p.bot ? "Spielt als Computer." : p.auto ? "Wird gerade vertreten." : isOn(p) ? "Ist gerade da." : "Ist gerade nicht da."}${id === view.host ? " Ist Admin." : ""}</p><div class="stack">${isAdmin() && !p.bot && id !== view.you ? `<button data-do="makehost" data-id="${esc(id)}">Zum Admin machen</button>` : ""}${away ? `<button data-do="sub" data-id="${esc(id)}">Vertretung spielen lassen</button>` : ""}${closeBtn}</div>`);
 }
 
 function last() {
@@ -568,12 +588,11 @@ function last() {
 }
 const seg = (act, cur, opts, off = "") => `<div class="seg">${opts.map(([v, t]) => `<button data-do="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}" ${off}>${t}</button>`).join("")}</div>`;
 const sw = (act, key, on, t, small, off = "") => `<button class="sw" role="switch" aria-checked="${on}" data-do="${act}" data-v="${key}" ${off}><span>${t}<small>${small}</small></span><i></i></button>`;
-/** Regeln fürs ganze Spiel, stellt der Gastgeber vor dem Start ein. */
+/** Regeln fürs ganze Spiel, stellt der Admin vor dem Start ein. */
 function options() {
   if (!view) return;
-  if (oldServer) return optionsOld();
   const free = view.phase === "lobby" && lead(), off = free ? "" : "disabled", y = sheet.scrollTop;
-  openSheet(`<h2>Spieleinstellungen</h2>${free ? "" : `<p>${view.phase === "lobby" ? "Das stellt der Gastgeber ein." : "Während des Spiels fest. Vor dem nächsten Spiel könnt ihr sie ändern."}</p>`}
+  openSheet(`<h2>Spieleinstellungen</h2>${free ? "" : `<p>${view.phase === "lobby" ? "Das stellt der Admin ein." : "Während des Spiels fest. Vor dem nächsten Spiel könnt ihr sie ändern."}</p>`}
   <div class="opt"><b>Runden</b><div class="step"><button data-do="fewer" aria-label="Weniger Runden" ${free && view.total > 1 ? "" : "disabled"}>−</button><span>${view.total}</span><button data-do="more" aria-label="Mehr Runden" ${free && view.total < view.max ? "" : "disabled"}>+</button></div><small>Höchstens ${view.max} mit ${view.players.length} Leuten</small></div>
   <div class="opt"><b>Karten pro Runde</b>${seg("order", view.order, [["up", "1, 2, 3 …"], ["down", "… 3, 2, 1"], ["updown", "Rauf, runter"]], off)}</div>
   <div class="opt"><b>Ansagen</b>${seg("secret", view.secret, [[false, "Reihum, offen"], [true, "Alle verdeckt"]], off)}<small>Verdeckt geht schneller: alle sagen gleichzeitig an, keiner muss warten.</small></div>
@@ -584,13 +603,6 @@ function options() {
   <button class="main wide" data-do="close">Fertig</button>`);
   sheetFn = options;
   sheet.scrollTop = y;
-}
-function optionsOld() {
-  const off = view.phase === "lobby" && lead() ? "" : "disabled", cur = view.rounds >= view.max ? 0 : view.rounds;
-  openSheet(`<h2>Spieleinstellungen</h2><div class="opt"><b>Runden</b>${seg("rounds", cur, [[5, "5"], ...(view.max > 10 ? [[10, "10"]] : []), [0, `Alle ${view.max}`]], off)}</div>
-  ${sw("flip", "strict", view.strict, "Ansagen dürfen nicht aufgehen", "Einer liegt dann garantiert daneben", off)}
-  <button class="main wide" data-do="close">Fertig</button>`);
-  sheetFn = optionsOld;
 }
 /** Nur für dieses Handy. */
 function look() {
@@ -617,7 +629,13 @@ const DO = {
   bot: () => act({ type: "addBot" }),
   kick: (d) => act({ type: "remove", id: d.id }),
   options, look, last,
-  rounds: (d) => act({ type: "options", rounds: +d.v }),
+  askfinish: () => askFinish(),
+  askclose: () => askClose(),
+  finish: () => { sheet.close(); act({ type: "finish" }); },
+  closeroom: () => { sheet.close(); act({ type: "close" }); },
+  lastround: () => act({ type: "last", on: !view.last }),
+  makehost: (d) => { sheet.close(); act({ type: "host", id: d.id }); },
+  takeover: () => { sheet.close(); act({ type: "host", id: view.you }); },
   fewer: () => act({ type: "options", rounds: Math.max(1, view.total - 1) }),
   more: () => act({ type: "options", rounds: view.total + 1 }),
   order: (d) => act({ type: "options", order: d.v }),

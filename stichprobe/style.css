@@ -217,3 +217,5 @@ dialog .seg button[aria-pressed=true]{background:var(--bg);color:var(--text)}
 #app{overflow-x:clip}
 /* Ergebnis erscheint erst, wenn der letzte Stich eingesammelt ist */
 .res h2{animation:rise .4s .55s both}.res tr{animation-delay:calc(.6s + var(--i,0)*.12s)}
+dialog .stack .sw{margin:0}
+.pair2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
