@@ -107,6 +107,8 @@ button[hidden]{display:none}
 .dlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.3);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px}
 .dlg form{background:#fff;border-radius:24px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px;max-height:84vh;overflow:auto}
 .dlg label[hidden]{display:none}
+.adl{display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.4}.adl[hidden]{display:none}.adl div{display:flex;flex-direction:column}.adl span{color:var(--mute);font-size:14px}.adl .fe{color:#a3341f}
+.alk{display:flex;align-items:center;gap:14px;background:#eaf1fe;border-radius:22px;padding:16px 18px;margin:0 0 14px}.alk[hidden]{display:none}.alk span{flex:1;font-size:15px;line-height:1.4}.alk button{flex:none;background:var(--acc);color:#fff}
 .lprog{background:#eef4ff;border-radius:20px;padding:14px 16px;margin-top:14px}.lpt{display:flex;justify-content:space-between;align-items:center;gap:12px}.lpt span{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lpC{flex:none}.lpb{height:12px;border-radius:6px;background:#d5e2f8;overflow:hidden;margin:8px 0}.lpb i{display:block;height:100%;width:0;border-radius:6px;background:#0b57d0}
 #ndlg form>button{min-height:52px;font-size:17px;justify-content:center;border-radius:26px}#ndlg .alt{border:1px solid var(--line)}#ndlg .row{justify-content:space-between;align-items:center}
 .sst{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.sst>b{width:28px;height:28px;border-radius:50%;background:#eef1f5;text-align:center;line-height:28px;font-size:14px}.sst button{grid-column:2;justify-self:start}.sst button:not(.pri){border:1px solid var(--line);border-radius:22px;padding:0 16px}.sst button:disabled{opacity:.4}.sp{margin:0;white-space:pre-line;color:var(--mute);overflow-wrap:anywhere}
@@ -229,6 +231,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
   <div class="lhead"><div class="lsw"><input class="lsearch" id="lq" type="search" placeholder="Stück, Komponist oder Stichwort" aria-label="Suchen"><button id="lqx" aria-label="Suche löschen" hidden><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></i></button></div><button id="lsel">Auswählen</button><button id="lclose" aria-label="Schließen">✕</button></div>
   <div class="lprog" id="lprog" hidden><div class="lpt"><b id="lpA"></b><button id="lpStop">Anhalten</button></div><div class="lpb"><i id="lpI"></i></div><div class="lpt"><span id="lpB"></span><span id="lpC"></span></div></div>
   <div class="lstat" id="lstat" role="status" hidden></div>
+  <div class="alk" id="alk" hidden><span id="alkT"></span><button id="alkB">Alles laden</button></div>
   <div class="seg2" id="lmode" role="tablist"><button role="tab" data-l="art">Nach Art</button><button role="tab" data-l="projekt">Nach Projekt</button></div><div class="chips" id="lchips"></div><div class="chips sub" id="lchips2" hidden></div>
   <div class="lstat bad" id="lfehlt" hidden><span id="lfT"></span><br><button class="pri" id="lfB" style="margin-top:10px">ZIP oder PDFs auswählen</button></div>
   <div id="llist"></div>
@@ -281,9 +284,20 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
  <button type="button" class="pri" id="kGib" hidden></button>
  <span class="fl"><input type="file" id="kIn" accept="application/zip,.zip" multiple><label for="kIn">Sicherung laden</label></span>
  <button type="button" id="kZu">Schließen</button></form></div>
+<div class="dlg" id="adlg" hidden><form onsubmit="return false">
+ <b>Alles auf einmal laden</b>
+ <p class="sp" id="adTxt">Wähl den ganzen Ordner aus. Noten und Aufnahmen kommen automatisch zum richtigen Stück.</p>
+ <button type="button" class="pri" id="adO">Ordner auswählen</button>
+ <button type="button" class="alt" id="adD">ZIP oder einzelne Dateien auswählen</button>
+ <div id="adL" class="adl" role="status" hidden></div>
+ <div class="row"><button type="button" id="adX">Schließen</button></div>
+ <input type="file" id="ordIn" webkitdirectory directory multiple hidden><input type="file" id="alleIn" multiple hidden>
+</form></div>
 <div class="dlg" id="ndlg" hidden><form onsubmit="return false">
  <b>Noten hinzufügen</b>
- <button type="button" class="pri" id="nZip">ZIP-Datei auswählen</button>
+ <button type="button" class="pri" id="nAll">Alles auf einmal laden</button>
+ <p class="sp">Ein ganzer Ordner mit Noten und Aufnahmen, die App sortiert ihn.</p>
+ <button type="button" class="alt" id="nZip">ZIP-Datei auswählen</button>
  <p class="sp">Für viele Noten auf einmal. Im nächsten Fenster „Datei auswählen“ tippen und die ZIP-Datei antippen. Den Fortschritt siehst du dann hier in der App.</p>
  <button type="button" class="alt" id="nClip">Geteiltes PDF einfügen</button>
  <p class="sp"><span id="nCs"></span> Für PDFs aus Mail, WhatsApp und anderen Apps. <button type="button" id="nHelp">So geht's</button></p>
@@ -297,7 +311,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 30.12., 14:45 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 30.12., 15:02 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -488,8 +502,8 @@ const pdfLabel=(id,n)=>`Die Cellostimme ${pieceBy(id).kw} (PDF)`;
 function updToast(){
  const needA=st.pb&&!hasAudio(),pt=P.parts[partIdx()],has=P.local&&scans[sk(P.id,pt.n)],needP=!!P.local&&!has&&!loading[sk(P.id,pt.n)];
  $("toast").hidden=!needA&&!needP;$("toastAu").hidden=!needA;$("toastPdf").hidden=!needP||needA;
- $("toastAu").textContent=needP?"Dateien laden (MP3 + PDF)":"Aufnahme laden";
- $("toastTxt").textContent=needA&&needP?`Für ${P.title}: MP3 und ${P.parts.length>1?"alle vier Noten-PDFs":"das Noten-PDF"} auf einmal auswählen.`:needP?`Noch die Noten von ${pt.name} laden.`:`Lade einmal die Aufnahme von ${P.title} (MP3), dann tippst du auf einen Takt und es geht ab dort los.`;
+ $("toastAu").textContent=$("toastPdf").textContent="Alles laden";
+ $("toastTxt").textContent=needA&&needP?"Lade einmal den Ordner mit Noten und Aufnahmen. Die App sortiert alles.":needP?`Noch die Noten von ${pt.name} laden.`:`Lade einmal den Ordner mit den Aufnahmen. Dann tippst du auf einen Takt und es geht ab dort los.`;
 }
 const isCur=(id,n)=>P.id===id&&P.parts[partIdx()].n===n;
 function redraw(){showPart(partIdx());requestAnimationFrame(()=>{const el=document.querySelector(".m.cur");if(el)goTo(el,true)})}
@@ -553,7 +567,46 @@ async function takeFiles(files,forPiece){
  const keys=[...jobs.map(([id])=>dbKey(id)),...pk],bad=keys.filter(k=>unsaved[k]);
  if(files.length>1&&keys.length){if(bad.length)note(`${bad.length} von ${keys.length} Dateien nicht gespeichert (${unsaved[bad[0]]}). Geht nur, bis die Seite geschlossen wird.`,true);else note(`✓ ${keys.length} Dateien sind auf diesem Gerät gespeichert.`)}
  updToast();auLbl()}
-for(const id of ["fileIn","pdfIn"])$(id).addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length)takeFiles(f,id==="pdfIn"&&P.local)});
+for(const id of ["fileIn","pdfIn"])$(id).addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length>1||f.some(istZip))allesLaden(f);else if(f.length)takeFiles(f,id==="pdfIn"&&P.local)});
+// Ordner, ZIP oder viele Dateien auf einmal
+const istZip=f=>/\.zip$/i.test(f.name||"")||/zip/.test(f.type||""),AUD={mp3:"audio/mpeg",m4a:"audio/mp4",m4b:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",flac:"audio/flac",webm:"audio/webm"};
+const endung=n=>(/\.([a-z0-9]+)$/i.exec(n||"")||[])[1]?.toLowerCase()||"",WEILL={id:"lady",title:"Lady in the Dark",composer:"Weill",dur:1033.2};
+// wohin gehört ein PDF: Stück der App, "da" (schon eingebaut) oder null (eigene Noten)
+function pdfZiel(n){n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/_+/g," ");if(/horn|partitur|score|violin|viola|geige|bratsch|kontrabass/.test(n.replace(/violoncell/g,"cello")))return null;
+ if(/karneval|carni/.test(n)&&!/brahms|weill|lady/.test(n))return "da";
+ if(/brahms/.test(n)&&/klavierkonzert|klavier konzert|piano.?concerto|op.? ?15|cello|vcl?\b/.test(n)&&!/sinf|symph|ungar|hungar|sonat|(konzert|concerto)[^0-9]*2|nr.? ?2|no.? ?2/.test(n))return "brahms1";return null}
+const istWeill=n=>/lady|weill/i.test(n);let ladend=false;
+const adSag=t=>{$("adL").hidden=false;$("adL").innerHTML=`<span>${esc(t)}</span>`};
+function adAuf(){$("ndlg").hidden=true;if(!ladend){$("adL").hidden=true;$("adO").hidden=$("adD").hidden=$("adTxt").hidden=false}$("adlg").hidden=false}
+async function allesLaden(sel){if(ladend)return;if(busy){tip("Es läuft schon ein Import.",4000);return}ladend=true;adAuf();$("adO").hidden=$("adD").hidden=$("adTxt").hidden=true;$("adX").disabled=true;adSag("Dateien werden gelesen …");
+ let wake=null;try{wake=await navigator.wakeLock?.request("screen")}catch(e){}try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+ const zeilen=[],rest=[],fehl=[];let sicher=null;
+ try{const A=[],B=[],eigen=[],zips=[];let da=false;
+  const zu=(name,holen,quelle)=>{const x=endung(name);if(name.startsWith("."))return;if(x==="pdf"){const z=pdfZiel(name);if(z==="da")da=true;else if(z)B.push({name,holen});else{eigen.push(name);if(!zips.includes(quelle))zips.push(quelle)}}else if(AUD[x])A.push({name,holen:async()=>{const f=await holen();return new File([f],name,{type:AUD[x]})}});else if(x!=="txt")rest.push(name)};
+  for(const f of sel){if(istZip(f)){let l;try{l=await zipList(f,true)}catch(e){fehl.push(`${f.name}: ${e.message||errName(e)}`);continue}if(l.some(q=>q.path===KJ)){sicher=f;continue}for(const q of l)zu(q.name,()=>q.get(),f)}else zu(f.name||"",async()=>f,f)}
+  // Aufnahmen: zuerst nach Länge, dann nach Name; je Stück die am besten passende
+  const ZI=[...PIECES,WEILL],best={};
+  for(const a of A){adSag(`Aufnahme wird erkannt: ${a.name}`);try{a.f=await a.holen();a.d=await durOf(a.f)}catch(e){fehl.push(`${a.name}: ${errName(e)}`);continue}
+   const t=a.d&&ZI.find(p=>Math.abs(p.dur-a.d)<6),n=pieceOf(a.name);a.id=t?t.id:n;const p=ZI.find(p=>p.id===a.id);if(!p){rest.push(a.name);continue}a.ab=a.d?Math.abs(p.dur-a.d):3;
+   const b=best[a.id];if(b&&b.ab<=a.ab)rest.push(a.name);else{if(b)rest.push(b.name);best[a.id]=a}}
+  for(const p of PIECES){const a=best[p.id];if(!a)continue;adSag(`Wird gespeichert: ${p.title}`);setAudio(p.id,a.f);await keep(p.id,a.f);if(unsaved[dbKey(p.id)])fehl.push(`${a.name}: nicht gespeichert (${unsaved[dbKey(p.id)]||"Speicher voll"})`)}
+  let brNeu=null;for(const b of B){if(brNeu){rest.push(b.name);continue}adSag(`Noten werden geladen: ${b.name}`);try{const f=await b.holen(),k=await addPdfs([new File([f],b.name,{type:"application/pdf"})]);if(k.length)brNeu=b.name;else fehl.push(`${b.name}: passt nicht zur eingebauten Cellostimme (andere Ausgabe?)`)}catch(e){fehl.push(`${b.name}: ${errName(e)}`)}}
+  let mitWeill=false;const W=best.lady;
+  if(eigen.length){adSag("Eigene Noten werden gespeichert …");const S=new Set(eigen),offen=$("lib").hidden&&!viewing();await importPdfs(zips,f=>S.has(f.name));if(!$("lstat").classList.contains("bad"))lstat("")}
+  if(eigen.some(istWeill)||W){if(!libLoaded)await loadLib();const l=LIB.filter(x=>istWeill(x.file)||istWeill(x.title)),x=l.find(x=>/cell|\bvc/i.test(x.file+" "+(x.part||"")))||l[0];
+   if(x&&W)mitWeill=await anhaengen(x.id,await W.f.arrayBuffer(),W.f.type,W.name);
+   const re=!!x&&(mitWeill||recIds.has(x.id));zeilen.push([`${WEILL.composer} · ${WEILL.title}`,x?re?"Noten und Aufnahme da. Takte antippen geht hier noch nicht.":"Noten da, Aufnahme fehlt noch":"Aufnahme erkannt, aber die Noten (PDF) fehlen. Lade beides zusammen.",!x])}
+  for(const p of [...PIECES].reverse()){const no=!p.local||!!scans[sk(p.id,p.parts[0].n)]||!!marks()[pkey(p.id,p.parts[0].n)],au=!!urls[p.id]||!!marks()[dbKey(p.id)],a=best[p.id],kurz=a&&a.d&&Math.abs(p.dur-a.d)>4;
+   zeilen.unshift([p.title,kurz?`Aufnahme dauert ${fmt(a.d)}, die Takte passen zu einer mit ${fmt(p.dur)}. Nimm genau dieselbe Aufnahme.`:no&&au?"Noten und Aufnahme da":no?"Noten da, Aufnahme fehlt noch":au?"Aufnahme da, Noten (PDF) fehlen noch":"Noten und Aufnahme fehlen noch",kurz||!no||!au])}
+  const we=eigen.filter(n=>!istWeill(n)).length;if(we)zeilen.push(["Andere Noten",`${we} PDF${we===1?"":"s"} unter den Stücken`,false]);
+ }catch(e){fehl.push(e.message||errName(e))}
+ try{wake?.release()}catch(e){}ladend=false;$("adX").disabled=false;updToast();auLbl();if(!$("lib").hidden)renderLib();
+ if(sicher&&!zeilen.length){$("adlg").hidden=true;importPdfs([sicher]);return}
+ $("adL").innerHTML=zeilen.map(([a,b,x])=>`<div><b>${esc(a)}</b><span class="${x?"fe":""}">${esc(b)}</span></div>`).join("")+(fehl.length?`<div><b>Ging nicht</b><span class="fe">${fehl.map(esc).join("<br>")}</span></div>`:"")+(rest.length?`<div><b>Nicht verwendet</b><span>${rest.slice(0,12).map(esc).join("<br>")}${rest.length>12?`<br>und ${rest.length-12} weitere`:""}</span></div>`:"")}
+$("adO").onclick=()=>$("ordIn").click();$("adD").onclick=()=>$("alleIn").click();$("adX").onclick=()=>{$("adlg").hidden=true;if(!$("lib").hidden)renderLib()};$("nAll").onclick=$("alkB").onclick=adAuf;
+for(const id of ["ordIn","alleIn"])$(id).onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)allesLaden(f);else adSag("Es kamen keine Dateien an. Nimm stattdessen „ZIP oder einzelne Dateien auswählen“.")};
+for(const id of ["toastAu","toastPdf"])$(id).addEventListener("click",e=>{e.preventDefault();adAuf()});
+function alkUi(){const f=[];for(const p of PIECES){if(!urls[p.id]&&!marks()[dbKey(p.id)])f.push(`Aufnahme ${p.id==="karneval"?"Karneval":"Brahms"}`);if(p.local&&!scans[sk(p.id,p.parts[0].n)]&&!marks()[pkey(p.id,p.parts[0].n)])f.push(`Noten ${p.id==="karneval"?"Karneval":"Brahms"}`)}$("alk").hidden=!f.length;$("alkT").textContent=f.length?`Es fehlt noch: ${f.join(", ")}.`:""}
 
 au.addEventListener("loadedmetadata",()=>{if(isFinite(au.duration)&&Math.abs(au.duration-P.dur)>4)tip(`Diese Aufnahme dauert ${fmt(au.duration)}, die Takte passen aber zu einer mit ${fmt(P.dur)}. Du brauchst genau dieselbe Aufnahme wie in der Horn-App.`,9000)});
 function applySpeed(){au.playbackRate=st.speed/100;au.preservesPitch=true;$("speed").value=st.speed;$("spOut").textContent=st.speed+"%"}
@@ -672,7 +725,7 @@ function matches(x){
  return true}
 const card=x=>{const own=!x.pi,on=sel.has(x.id);return `<div class="li${on?" sel":""}" data-id="${esc(x.id)}"><button class="open"${selMode&&own?` aria-pressed="${on}"`:""}><b>${selMode&&own?(on?"☑ ":"☐ "):""}${esc(x.title)}</b><small>${esc(chip==="?dup"&&x.file?x.file+" · "+(x.size/1e6).toFixed(1)+" MB":sub(x))}</small></button>${inkIds.has(x.id)?'<span class="badge" style="display:inline!important">✎</span>':""}${own&&fehlt.has(x.id)?'<span class="badge" style="display:inline!important;color:#b3261e">Datei fehlt</span>':""}${hasRec(x)?'<span class="badge au">▷ Aufnahme</span>':'<span class="badge">nur Noten</span>'}${own&&!selMode?'<button class="ed" aria-label="Verschicken, bearbeiten, löschen">⋯</button>':""}</div>`};
 function fill(id,label,vals,extra=""){const el=$(id),v=el.value;el.innerHTML=`<option value="">${label} ▾</option>`+[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de",{numeric:true})).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")+extra;el.value=v;if(el.selectedIndex<0)el.value="";el.classList.toggle("on",!!el.value)}
-function renderLib(){fUi();tabsUi();
+function renderLib(){alkUi();fUi();tabsUi();
  const all=items();findDup();
  fill("fComp","Komponist",all.map(x=>x.composer),all.some(x=>!x.composer)?'<option value="?">Unsortiert</option>':"");
  fill("fProj","Projekt",all.flatMap(projs));fill("fPart","Stimme",all.map(x=>x.part));
@@ -733,7 +786,7 @@ async function zipList(z,alle){const rd=async(a,b)=>new DataView(await z.slice(a
 const dauer=s=>s<50?"gleich fertig":s<90?"noch etwa 1 Min.":`noch etwa ${Math.round(s/60)} Min.`;
 let impStop=false;
 // Import: nacheinander, nichts wird dabei gerendert
-async function importPdfs(sel){
+async function importPdfs(sel,nur){
  if(busy){lstat("Es läuft schon ein Import.",true);return}busy=true;impStop=false;
  if($("lib").hidden)await openLib();if(!libLoaded)await loadLib();await pruefe(true);
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
@@ -741,6 +794,7 @@ async function importPdfs(sel){
  lstat("");$("lprog").hidden=false;$("lpA").textContent="Dateien werden gelesen …";$("lpB").textContent=$("lpC").textContent="";$("lpI").style.width="0";$("lpStop").disabled=false;
  let files=[];try{for(const f of sel){const k=new Uint8Array(await f.slice(0,4).arrayBuffer());if(k[0]===80&&k[1]===75&&!/\.pdf$/i.test(f.name)&&(await zipList(f,true)).some(q=>q.path===KJ)){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}kAuf();kLaden([f]);return}if(k[0]===80&&k[1]===75&&!/\.pdf$/i.test(f.name))files.push(...await zipList(f));else files.push({name:f.name,size:f.size,get:async()=>f})}}
  catch(e){busy=false;$("lprog").hidden=true;try{wake?.release()}catch(_){}lstat(e.message||errName(e),true);return}
+ if(nur)files=files.filter(nur);
  if(!files.length){busy=false;$("lprog").hidden=true;lstat("Da waren keine PDFs drin.",true);return}
  const ges=files.reduce((a,f)=>a+f.size,0),t0=Date.now();let done=0,work=0;
  const have=new Set(LIB.map(x=>x.file+"|"+x.size)),fail=[],neu=[];let ok=0,heil=0,dup=0,twins=0,i=0,row=0,stop="";
@@ -837,7 +891,7 @@ $("libBtn").onclick=openLib;$("lclose").onclick=closeLib;
 $("lpStop").onclick=()=>{impStop=true;$("lpStop").disabled=true};
 $("ladd").onclick=()=>{if(!busy)$("ndlg").hidden=false};$("nClose").onclick=()=>$("ndlg").hidden=true;
 $("nPdf").onclick=()=>{$("ndlg").hidden=true;$("libIn").click()};$("nZip").onclick=()=>{$("ndlg").hidden=true;$("zipIn").click()};
-$("zipIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
+$("zipIn").onchange=async e=>{const f=[...e.target.files];e.target.value="";if(!f.length)return;let a=false;try{for(const z of f)if(istZip(z)){const l=await zipList(z,true);if(!l.some(q=>q.path===KJ)&&l.some(q=>AUD[endung(q.name)]))a=true}}catch(_){}a?allesLaden(f):importPdfs(f)};
 $("libIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)importPdfs(f)};
 // ---------- Fehlende Dateien erkennen und nachladen (Titel, Projekte und Eintragungen bleiben) ----------
 const fehlt=new Set();let heilId=null;
@@ -1814,7 +1868,7 @@ document.addEventListener("paste",async e=>{if(/INPUT|TEXTAREA/.test(e.target.ta
 const mitDatei=e=>[...(e.dataTransfer?.types||[])].includes("Files");
 document.addEventListener("dragover",e=>{if(mitDatei(e)){e.preventDefault();e.dataTransfer.dropEffect="copy";$("drop").hidden=false}});
 for(const n of ["dragleave","dragend"])document.addEventListener(n,e=>{if(!e.relatedTarget)$("drop").hidden=true});
-document.addEventListener("drop",e=>{$("drop").hidden=true;const f=[...(e.dataTransfer?.files||[])];if(!f.length)return;e.preventDefault();$("ndlg").hidden=true;if(viewing()&&f.every(q=>/^audio/.test(q.type))){f[0].arrayBuffer().then(b=>anhaengen(viewId,b,f[0].type,f[0].name));return}if(viewing())closeView();inkOff();takeFiles(f)});
+document.addEventListener("drop",e=>{$("drop").hidden=true;const f=[...(e.dataTransfer?.files||[])];if(!f.length)return;e.preventDefault();$("ndlg").hidden=true;if(viewing()&&f.every(q=>/^audio/.test(q.type))){f[0].arrayBuffer().then(b=>anhaengen(viewId,b,f[0].type,f[0].name));return}if(viewing())closeView();inkOff();f.length>1||f.some(istZip)?allesLaden(f):takeFiles(f)});
 
 // ---------- Stimmgerät: Mikrofon, Tonhöhe nach YIN, Anzeige in Cent ----------
 let tS=null,tK=null,tR=0,tT=0,tLauf=0,tV=[],tNote=null,tNeu=0,tZuletzt=0,tPos=0;
