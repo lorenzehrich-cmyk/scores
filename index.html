@@ -145,6 +145,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 #mX{padding:0;font-size:18px}#mTap{border:1px solid var(--line);padding:0 14px;touch-action:manipulation}#mGo{background:var(--acc);color:#fff;font-weight:700;padding:0 20px;min-width:92px}#mGo.an{background:var(--ink)}#met .thz button{touch-action:manipulation}
 .tfu span:not(#tU){white-space:nowrap;flex:none}#tU{font-size:15px;color:var(--ink);text-align:center}
 .vbar button.on,.vbar button.on small{color:var(--acc);font-weight:600}
+#ptBtn{color:var(--acc);font-weight:600;padding:0 10px}#ptBtn[hidden]{display:none}@media(max-width:640px){#ptBtn{display:none}}.seg button.ptm{padding:0 14px;color:var(--acc);font-weight:600}#ptF{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:#fff}#ptF[hidden]{display:none}
 #pbOff{display:none}@media(min-width:760px){#pbOff{display:inline-flex}}
 .eine .desk,.eine .vpages{touch-action:none;overflow:hidden}
 .ibar.wart{visibility:hidden}#lfB,#vHeil{background:var(--acc);color:#fff;font-weight:600;border-radius:24px;padding:0 20px;min-height:46px}.ibar.oben:not([hidden])~#tip{top:calc(150px + env(safe-area-inset-top))}.ibar.oben{bottom:auto!important;top:calc(10px + env(safe-area-inset-top))}
@@ -195,7 +196,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 <header class="top">
  <div class="kopf"><div class="ks"><button id="libBtn" aria-label="Bibliothek öffnen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="kw" id="letBtn" aria-expanded="false" aria-controls="letGrid"><span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button></div>
   <b class="kt" id="libName"></b>
-  <div class="ks kr"><button class="kw" id="partBtn" aria-expanded="false" aria-controls="parts"><span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button><button id="optBtn" aria-label="Weitere Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.200" fill="currentColor"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/><circle cx="19" cy="12" r="1.200" fill="currentColor"/></svg></button></div></div>
+  <div class="ks kr"><button id="ptBtn" hidden aria-label="Partitur öffnen">Partitur</button><button class="kw" id="partBtn" aria-expanded="false" aria-controls="parts"><span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button><button id="optBtn" aria-label="Weitere Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.200" fill="currentColor"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/><circle cx="19" cy="12" r="1.200" fill="currentColor"/></svg></button></div></div>
  <nav class="tabs" id="dTabs" aria-label="Zuletzt gespielt" hidden></nav>
  <div class="pbz"><button class="tog on" id="follow" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v12M8 12h11M15 8l4 4-4 4"/></svg><span>Mitlaufen</span></button><button id="here" title="Zum aktuellen Takt" aria-label="Zum aktuellen Takt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>Zum Takt</span></button><button id="muteBtn" aria-pressed="false" title="Stumm: Antippen startet nichts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Stumm</span></button><button id="inkBtn"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800 4 20z"/></svg><span>Eintragen</span></button></div>
  <div class="unter"><nav class="letters card zu" id="letGrid" aria-label="Zu Buchstabe springen"></nav><div class="card seg zu" id="parts" role="tablist" aria-label="Stimme"></div></div>
@@ -297,7 +298,7 @@ svg.ink{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;overflow:visibl
 PDF teilen, „An Noten-App“ antippen, hier + Noten und „Geteiltes PDF einfügen“. Fragt das iPad nach, auf „Einsetzen“ tippen.</div>
  <button type="button" class="alt" id="nPdf">Einzelne PDFs auswählen</button>
  <p class="sp">Für ein paar Stücke. Das iPad kopiert sie erst, so lange bleibt das Dateien-Fenster offen.</p>
- <div class="row"><small class="sp" id="nVer">Version 29.12., 19:40 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
+ <div class="row"><small class="sp" id="nVer">Version 30.12., 20:10 Uhr</small><button type="button" id="nSich">Sicherung</button><button type="button" id="nClose">Schließen</button></div>
 </form></div>
 <div class="dlg" id="sdlg" hidden><form id="sform" onsubmit="return false">
  <b>Noten automatisch sortieren</b>
@@ -374,7 +375,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")for(const k in klB)k
 function showPiece(i){
  au.pause();if(P&&au.getAttribute("src"))posMem[P.id]=au.currentTime||0;st.piece=i;P=PIECES[i];target=null;save();$("libName").textContent=BUILTIN.find(b=>b.pi===P.id)?.title||P.title.split(" · ")[0];
  if(urls[P.id]){au.src=urls[P.id];au.load();const pm=posMem[P.id];if(pm)au.addEventListener("loadedmetadata",()=>{au.currentTime=pm;ui(true)},{once:true})}else{au.removeAttribute("src");au.load()}
- $("parts").innerHTML=`<span>Horn</span>`+P.parts.map((p,j)=>`<button role="tab" data-p="${j}" aria-label="${p.name}">${p.name.replace("Horn ","")}</button>`).join("");
+ $("parts").innerHTML=`<span>Horn</span>`+P.parts.map((p,j)=>`<button role="tab" data-p="${j}" aria-label="${p.name}">${p.name.replace("Horn ","")}</button>`).join("")+(P.id==="brahms1"?`<button class="ptm" data-pt="1">Partitur</button>`:"");$("ptBtn").hidden=P.id!=="brahms1";
  const chip=(lab,k)=>`<button data-k="${k}">${lab}</button>`;
  $("letGrid").innerHTML=(P.movs?P.movs.map((name,mi)=>`${mi?"<i></i>":""}<button class="mv" data-mv="1" data-k="${K(mi+1,1)}" aria-label="Anfang ${ROM[mi+1]}. Satz, ${name}">${ROM[mi+1]}. Satz</button>`+P.letters.filter(l=>km(l[1])===mi+1).map(([lab,k])=>chip(lab,k)).join("")).join(""):P.letters.map(([lab,k])=>chip(lab,k)).join(""));
  curChip=null;letLbl();
@@ -510,6 +511,7 @@ async function loadScan(id,n){
   if(!v){noPdf[s]=true;goneNote(key,pdfLabel(id,n))}else{if(isCur(id,n))redraw();const im=await renderPdf(v.buf,id,n);setMark(key,{name:v.name||"",size:v.buf.byteLength});if(!scans[s])scans[s]=im}
  }catch(e){noPdf[s]=true;goneNote(key,pdfLabel(id,n),e)}
  loading[s]=false;if(isCur(id,n))redraw()}
+const PTG=6169821; // Größe der Brahms-Partitur aus dem Chat
 const horn=f=>{const h=/horn[ _\-]*([1-4])/i.exec(f.name||"");return h?+h[1]:0};
 const pieceOf=name=>/brahms/i.test(name)?"brahms1":/lady|weill/i.test(name)?"lady":/karneval|carni|dvo/i.test(name)?"karneval":null;
 const pdfPiece=f=>{const p=pieceOf(f.name||"");return p&&pieceBy(p).local?p:P.local?P.id:"lady"};
@@ -537,6 +539,7 @@ async function audioPiece(f){const n=pieceOf(f.name||"");if(n)return n;const d=a
 // Eine Auswahl für alles: MP3 und PDFs zusammen, Zuordnung nach Typ, Name und Länge
 const builtinPdf=f=>/brahms.*(klavierkonzert|piano.?concerto)|lady.?in.?the.?dark|weill.*horn/i.test((f.name||"").replace(/[_]+/g," "));
 async function takeFiles(files,forPiece){
+ const pt=files.find(f=>f.size===PTG||(/partitur/i.test(f.name||"")&&/brahms/i.test(f.name||"")));if(pt){files=files.filter(f=>f!==pt);const i=PIECES.findIndex(p=>p.id==="brahms1");if(P.id!=="brahms1")showPiece(i);ptAuf(pt);if(!files.length)return}
  const zips=files.filter(f=>/\.zip$/i.test(f.name||"")||/zip/.test(f.type||""));if(zips.length){await importPdfs(zips);files=files.filter(f=>!zips.includes(f));if(!files.length)return}
  const isPdf=f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name||"");
  const all=files.filter(isPdf),auds=files.filter(f=>!isPdf(f));
@@ -563,7 +566,7 @@ function toggleSharp(){st.scharf=!st.scharf;save();applyToggles();
 function applyToggles(){const l=L();$("sharp").classList.toggle("on",st.scharf);$("sharp").setAttribute("aria-pressed",st.scharf);$("loopBtn").classList.toggle("on",l.on||!!pick);$("loopBtn").setAttribute("aria-pressed",!!l.on);$("loopTxt").textContent=pick?"Abbrechen":l.ls==null?"Schleife":l.on?"an":"aus";$("follow").classList.toggle("on",st.follow);$("follow").setAttribute("aria-pressed",st.follow);$("muteBtn").classList.toggle("on",st.mute);$("muteBtn").setAttribute("aria-pressed",st.mute);$("oPb").classList.toggle("on",st.pb);$("oPb").setAttribute("aria-pressed",st.pb);$("fileLbl").parentNode.hidden=!st.pb&&!P.local}
 
 // Bedienung
-$("parts").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;klZu("parts");showPart(+b.dataset.p);requestAnimationFrame(()=>{const el=st.pb&&document.querySelector(".m.cur");if(el)goTo(el,true);else $("desk").scrollTop=0})};
+$("parts").onclick=e=>{if(e.target.closest("[data-pt]")){klZu("parts");ptAuf();return}const b=e.target.closest("[data-p]");if(!b)return;klZu("parts");showPart(+b.dataset.p);requestAnimationFrame(()=>{const el=st.pb&&document.querySelector(".m.cur");if(el)goTo(el,true);else $("desk").scrollTop=0})};
 $("here").onclick=()=>{holdUntil=0;const el=document.querySelector(".m.cur");if(el)goTo(el)};
 for(const ev of ["wheel","touchmove"])$("desk").addEventListener(ev,()=>{holdUntil=Date.now()+4000},{passive:true});
 $("sharp").onclick=()=>{toggleSharp();if(st.scharf&&P.local)tip("Scharf: gescannte Noten bekommen mehr Kontrast, aber nicht mehr Details als der Scan.")};
@@ -1623,6 +1626,17 @@ function hop(k){const f=findMeasure(k);if(!f)return;const el=document.querySelec
  if(st.pb)goTo(el);else{const p=el.closest(".page");if(p.offsetHeight<=root().clientHeight-padTop()+6)root().scrollTop=yOf(p);else goTo(el,true)}
  el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}
 $("muteBtn").onclick=()=>setMute(!st.mute);
+// ---------- Partitur (eigene Seite im Unterordner, liegt als Fenster über der Stimme) ----------
+let ptF=null,ptS=null;
+const ptStelle=()=>{const d=$("desk").getBoundingClientRect(),o=d.top+(st.pb?document.querySelector(".top").offsetHeight:0)-4,da=e=>{const q=e.getBoundingClientRect();return q.top>=o-6&&q.top<d.bottom},c=document.querySelector("#stack .m.cur");if(c&&da(c)&&hasAudio()){const i=idxAt(au.currentTime);if(target)return target.k;if(i>=0)return P.EV[i].k}const m=[...document.querySelectorAll("#stack .m")].find(da);return m?+m.dataset.k:null};
+function ptAuf(f){if(inkOn)inkOff();cZu();tZu();mZu(1);aZu(1);aEnde();au.pause();pick=null;if(!$("lib").hidden)closeLib();const z={k:ptStelle(),n:P.parts[partIdx()].n,f};
+ if(!ptF){ptS=z;ptF=document.createElement("iframe");ptF.id="ptF";ptF.title="Partitur Brahms Klavierkonzert Nr. 1";ptF.src="partitur/index.html";document.body.appendChild(ptF)}else{ptF.hidden=false;const w=ptF.contentWindow.partitur;if(w)w.auf(z.k,z.n,z.f);else ptS=z}ptF.focus()}
+$("ptBtn").onclick=()=>ptAuf();
+window.hornApp={au,start:()=>{const z=ptS||{};ptS=null;return z},audio:()=>P.id==="brahms1"&&st.pb&&hasAudio(),wach:()=>{wZeit=Date.now();wRuhe();wach()},
+ zu(k){au.pause();ptF.hidden=true;window.focus();if(P.id!=="brahms1")return;if(st.pb&&hasAudio()){target=null;au.currentTime=tKey(k);ui(true)}holdUntil=0;hop(k)},
+ zeile(k,n){const pt=pieceBy("brahms1").parts.find(p=>p.n===n),s=sk("brahms1",n),im=scans[s];if(!im){if(!loading[s]&&!noPdf[s])loadScan("brahms1",n).then(()=>{if(scans[s]&&ptF&&!ptF.hidden)ptF.contentWindow.partitur?.auf()});return null}
+  for(let i=0;i<pt.pages.length;i++)for(const m of pt.pages[i].m){const a=K(m[6]||1,m[4]);if(k>=a&&k<a+m[5])return {img:im[i],h:pt.pages[i].h,x0:m[0],x1:m[1],y0:m[2]*pt.pages[i].h,y1:m[3]*pt.pages[i].h}}return null},
+ async suche(){if(!libLoaded)await loadLib();const x=LIB.find(e=>e.size===PTG);if(!x)return null;const b=await pdfGet(x.id);return b?new Blob([b],{type:"application/pdf"}):null}};
 $("optBtn").onclick=()=>{tzUi(docId());$("odlg").hidden=false};$("oClose").onclick=()=>$("odlg").hidden=true;
 $("oPb").onclick=()=>{setPb(!st.pb);$("odlg").hidden=true;tip(st.pb?"Playback ist wieder an.":"Playback ist aus. Tippen blendet die Leisten aus und wieder ein. Rechts und links am Rand blättert, oben am Rand springt es ans Ende oder an den Anfang.",7000)};
 $("oPdf").onclick=()=>{$("odlg").hidden=true;openMenu(bId())};
@@ -2010,7 +2024,7 @@ $("kIn").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)
 dichtSeiten();au.muted=st.mute;document.body.classList.toggle("nopb",!st.pb);applySpeed();showPiece(st.piece);PIECES.forEach(p=>restoreOne(p.id));
 if(tabs.o.some(id=>!id.startsWith("b:")&&!tabs.t[id]))setTimeout(async()=>{if(!libLoaded)await loadLib();tabsUi()},600);
 // Neue Version: sofort laden, wenn gerade nichts läuft, sonst beim nächsten Mal
-if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&$("kdlg").hidden&&$("tun").hidden&&!mK&&!aR&&$("aufn").hidden&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
+if("serviceWorker" in navigator){let neu=false,hatte=!!navigator.serviceWorker.controller;const los=()=>{if(neu&&!busy&&(!ptF||ptF.hidden)&&$("kdlg").hidden&&$("tun").hidden&&!mK&&!aR&&$("aufn").hidden&&!Object.keys(unsaved).length&&au.paused&&$("dlg").hidden&&$("sdlg").hidden&&!document.querySelector(".dlg:not([hidden])")&&!inkOn&&!Object.values(DOCS).some(D=>D.dirty||D.saving)&&$("view").hidden){neu=false;location.reload()}};
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hatte){hatte=true;return}neu=true;los();setInterval(los,4000)});
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(g=>{const u=()=>g.update().catch(()=>{});u();document.addEventListener("visibilitychange",()=>{if(!document.hidden)u()})}).catch(()=>{})}
 }
